@@ -1,0 +1,168 @@
+{
+    "name": "Wolvy Video",
+    "slug": "wolvy-video",
+    "version": "1.1.1",
+    "author": "<a href=\"https://profiles.wordpress.org/wolvy/\">wolvy</a>",
+    "author_profile": "https://profiles.wordpress.org/wolvy/",
+    "contributors": {
+        "wolvy": {
+            "profile": "https://profiles.wordpress.org/wolvy/",
+            "avatar": "https://secure.gravatar.com/avatar/674990c68975369d355ba238e65744b6d3b6b710ba449d0008a3c5bb9f4f406e?s=96&d=monsterid&r=g",
+            "display_name": "wolvy"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/wolvy-video/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-11-28 15:24:00",
+    "added": "2026-08-31",
+    "homepage": "https://wolvy.net/plugins/wordpress/",
+    "sections": {
+        "description": "<p>Wolvy hosts, encodes and DRM-protects your video. This plugin puts it on your WordPress site.</p>\n<p>Once you have added your signing secret, every player it renders for a signed-in viewer carries a <strong>signed viewer token</strong>: an identifier for the person watching, signed with your Wolvy account&#8217;s secret so the viewer cannot edit it and watch as somebody else. Wolvy records that verified identifier against each playback session, which is what lets a copy found elsewhere be traced back to the account it came from.</p>\n<p><strong>You need a Wolvy account to use this plugin.</strong> It is a client for that service, not a standalone video host.</p>\n<h4>What it does</h4>\n<ul>\n<li><strong>Block, shortcode, Elementor widget and template tag</strong> — insert a video however you build pages.</li>\n<li><strong>Library browser</strong> — search your Wolvy library, filter by folder and status, copy a shortcode, without leaving wp-admin.</li>\n<li><strong>Signed playback</strong> — viewer tokens are generated on your server with your account&#8217;s signing secret. Signing itself never contacts Wolvy.</li>\n<li><strong>Analytics</strong> — views, watch time, countries and per-video figures, plus recent viewer sessions resolved back to WordPress accounts.</li>\n<li><strong>Health checks</strong> — a domain allowlist, a referrer policy, a rotated secret and page caching all break playback silently. This screen names the cause.</li>\n<li><strong>Webhooks</strong> — optional. Wolvy tells the site when a video finishes encoding.</li>\n</ul>\n<h4>Who can watch</h4>\n<p>Anyone, by default. A signed-in visitor is identified by a signed token — once a signing secret is configured — so the on-screen watermark and your Wolvy session records name them; a visitor who is not signed in gets an unsigned embed, which Wolvy plays unless your account has watermark enforcement switched on.</p>\n<p>If you want playback restricted, turn on <strong>Require visitors to sign in</strong> under Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings, and choose what everyone else sees. Developers can decide per video with the <code>wolvy_can_view</code> filter.</p>\n<h4>Privacy</h4>\n<p>Playing a video loads a player from Wolvy&#8217;s servers, so Wolvy receives your visitor&#8217;s IP address and user agent. When the viewer is signed in and a signing secret is configured, this site also sends Wolvy an identifier for them — by default a random code only your site can link back to a person, though you may configure it to be a username or email address instead. Visitors who are not signed in are not identified.</p>\n<p>The plugin adds suggested text to <strong>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Privacy</strong>, and registers the stored identifier with WordPress&#8217;s own personal-data export and erase tools.</p>\n<h3>External services</h3>\n<p>This plugin relies on the Wolvy video platform, a third-party service, and cannot work without it.</p>\n<p><strong>1. Wolvy Developer API — <code>https://api.wolvy.net</code></strong></p>\n<p>Used in wp-admin only, and only when you have entered an API key. Called when you browse your video library, open the analytics or health screens, register a webhook, or verify your credentials.</p>\n<p><em>Data sent:</em> your API key, and the parameters of what you asked for — video identifiers, search terms, folder and status filters, date ranges. Requests carry a user-agent string containing your site&#8217;s address and its WordPress version. No visitor data is ever sent to this endpoint.</p>\n<p><em>When:</em> in wp-admin, whenever you load one of the plugin&#8217;s screens, open the Elementor panel, or press one of its buttons. On the front end, the plugin also looks up a video&#8217;s title and poster image the first time that video is rendered — the title becomes the player&#8217;s accessible name, and the poster is used in click-to-play mode. That lookup is cached (10 minutes by default), so it happens at most once per video per cache period, and it contains no information about the visitor.</p>\n<p><strong>2. Wolvy player embed — <code>https://embed.wolvy.stream</code></strong></p>\n<p>The video player itself, loaded in an iframe on any page where you have placed a video.</p>\n<p><em>Data sent:</em> the visitor&#8217;s browser connects to Wolvy directly, so Wolvy receives their IP address, user agent and referring page, as any embedded media provider would. The embed URL also carries your Wolvy account number, the video identifier, and a signed identifier for the signed-in viewer (see <em>Privacy</em> above). Wolvy uses these to record a viewing session and, if you have enabled it, to draw a watermark.</p>\n<p><em>When:</em> whenever a visitor loads a page containing a video. In click-to-play mode, only once they click.</p>\n<p><strong>3. Wolvy CDN — <code>https://*.wolvy-cdn.net</code></strong></p>\n<p>Video segments — and the poster images shown in click-to-play mode, in the WordPress admin library and in the block picker — are fetched from Wolvy&#8217;s CDN by the browser. Same data as above, by virtue of the connection.</p>\n<p>If you enable webhooks under Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings, the plugin sends Wolvy this site&#8217;s REST endpoint address, and Wolvy then posts signed event notifications (video.ready, video.failed, video.deleted, caption.ready) back to it. Remove the endpoint on the same screen to stop them.</p>\n<p>Wolvy&#8217;s terms of service: https://wolvy.net/legal/terms<br />\nWolvy&#8217;s privacy policy: https://wolvy.net/legal/privacy</p>\n<p>The plugin also makes one request to <strong>your own site&#8217;s home page</strong> on the Health screen, to read its <code>Referrer-Policy</code> header. Nothing leaves your server in that request.</p>\n",
+        "installation": "<ol>\n<li>Upload the <code>wolvy-video</code> folder to <code>/wp-content/plugins/</code>, or install the zip from Plugins <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Upload.</li>\n<li>Activate it.</li>\n<li>Go to <strong>Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings</strong>, paste your API key, and press <strong>Verify API key</strong> — this discovers your account number automatically.</li>\n<li>Paste your viewer signing secret from the Wolvy dashboard and press <strong>Verify signing secret</strong>.</li>\n<li>Check <strong>Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Health</strong> before you publish anything.</li>\n</ol>\n<p>For the strongest setup, keep the secrets out of the database by defining them in <code>wp-config.php</code>:</p>\n<pre><code>define( 'WOLVY_API_KEY', 'wv_live_…' );\ndefine( 'WOLVY_VIEWER_SIGN_SECRET', '…' );\n</code></pre>\n",
+        "faq": "\n<h4>\nDo I need a Wolvy account?\n</h4>\n<p>\n<p>Yes. This plugin is a client for the Wolvy video platform. Without an account there is nothing for it to display.</p>\n</p>\n<h4>\nThe player is blank, or redirects to an error page.\n</h4>\n<p>\n<p>Almost always one of three things, all of which <strong>Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Health</strong> checks:</p>\n<ol>\n<li>Your site&#8217;s domain is not on your Wolvy account&#8217;s allowed-domains list.</li>\n<li>Your site sends <code>Referrer-Policy: no-referrer</code>. Wolvy refuses embeds that arrive without a referrer.</li>\n<li>The signing secret here no longer matches your account&#8217;s, because it was rotated in the Wolvy dashboard.</li>\n</ol>\n</p>\n<h4>\nCan I autoplay, hide controls, or change the player&#8217;s colours?\n</h4>\n<p>\n<p>Those are account settings in the Wolvy dashboard, and they apply to every embed. The plugin tells you when you have used a shortcode attribute it cannot honour, rather than ignoring it.</p>\n</p>\n<h4>\nDoes this work with a caching plugin?\n</h4>\n<p>\n<p>Yes. A page rendered for a signed-in visitor carries a token belonging to that one viewer, so the plugin marks it uncacheable with <code>DONOTCACHEPAGE</code> and a <code>Cache-Control: private, no-store</code> header (and tells LiteSpeed Cache directly). A page rendered for everyone else carries no token, is identical for every visitor, and caches normally. Every major caching plugin bypasses logged-in visitors by default; if you have deliberately enabled caching for logged-in users, exclude pages with videos.</p>\n</p>\n<h4>\nCan I upload to Wolvy from WordPress?\n</h4>\n<p>\n<p>Not in this version. Upload in the Wolvy dashboard; the library here picks it up.</p>\n</p>\n<h4>\nWhere does the plugin store my API key?\n</h4>\n<p>\n<p>In the options table, encrypted with a key derived from your site&#8217;s <code>wp-config.php</code> salts. That protects it if your database alone is exposed. On the rare host with neither libsodium nor OpenSSL it is stored unencrypted, and <strong>Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Health</strong> says so. To keep it out of the database entirely, define <code>WOLVY_API_KEY</code> in <code>wp-config.php</code> instead — the constant always wins. If the salts change, the saved secrets can no longer be read; <strong>Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Health</strong> and a notice on the Wolvy screens say so, and you enter them again.</p>\n</p>\n<h4>\nWhat data does it store about my visitors?\n</h4>\n<p>\n<p>One identifier per signed-in user, in user meta, so a watermark seen on a leaked copy can be traced back to an account. It is registered with WordPress&#8217;s personal-data export and erase tools.</p>\n</p>\n\n",
+        "changelog": "<h4>1.1.1</h4>\n<ul>\n<li>Tested with WordPress 7.2.</li>\n<li>The block&#8217;s search and folder fields are styled through the plugin&#8217;s own class instead of the editor&#8217;s internal markup, as WordPress 7.2 asks, and the block&#8217;s fields use the editor&#8217;s current spacing and size.</li>\n</ul>\n<h4>1.1.0</h4>\n<ul>\n<li>Change: every viewer token now names the one video it plays. Wolvy refuses tokens that name no video since 22 November 2026, so sites on 1.0.1 stop playing signed videos until they update. A token copied out of one lesson can no longer open another lesson the visitor may not watch.</li>\n<li>Change: <code>wolvy_viewer_token()</code> needs the video id. Called without one it returns an empty string and raises a <code>_doing_it_wrong</code> notice. Each video on a page gets its own token; tokens are cached per viewer and video.</li>\n</ul>\n<h4>1.0.1</h4>\n<ul>\n<li>Fix: in block themes the player&#8217;s stylesheet and script were not loaded, so click-to-play players never started.</li>\n<li>Fix: lessons loaded in place by AJAX or the REST API (some LMS course players) now get a player that works without the plugin&#8217;s stylesheet and script.</li>\n<li>Fix: <code>wolvy_video_embed_url()</code> and <code>wolvy_viewer_token()</code> now apply the same access rule as the player and mark the page as not cacheable. <code>wolvy_viewer_token()</code> takes an optional video id.</li>\n<li>Fix: the no-cache header is now sent before the page starts, for posts that contain a player.</li>\n<li>Fix: a signed-in visitor refused by a membership or LMS rule is told they have no access, instead of being asked to sign in. <code>wolvy_guest_notice_html</code> now also receives the video id and the reason.</li>\n<li>Fix: <code>wolvy_webhook_event</code> handlers run after Wolvy has been answered, where the server allows it, so a slow handler no longer makes deliveries fail.</li>\n<li>Fix: on a multisite network, each site keeps its own viewer ids instead of overwriting each other&#8217;s.</li>\n<li>Fix: erasing a user&#8217;s personal data in pseudonymous mode now gives them a new id, so past sessions can no longer be traced to them. The erasure message is accurate in the other modes.</li>\n<li>Fix: long viewer ids in non-Latin scripts are cut on a character boundary.</li>\n<li>Fix: shortcode values like <code>lazy=\"false\"</code> and <code>facade=\"no\"</code> were read as on.</li>\n<li>Fix: blocks now follow the site&#8217;s &#8220;Lazy load&#8221; setting unless set otherwise in the block.</li>\n<li>Fix: a cached viewer token is reused only while at least half its lifetime remains.</li>\n<li>Fix: a page view waits at most 3 seconds for a video&#8217;s title or poster, and the answer is kept for an hour.</li>\n<li>Fix: lists refresh when a video becomes ready or fails, and cached answers never carry over to a different API key.</li>\n<li>Fix: every folder is listed (not only the first 100), with sub-folders shown under their parent.</li>\n<li>Fix: Health no longer warns about <code>Referrer-Policy: no-referrer-when-downgrade</code>, asks Wolvy whether the webhook endpoint is still active, checks the <code>usage:read</code> scope, and says when saved secrets can no longer be read.</li>\n<li>Fix: the countries panel for a single video is labelled &#8220;all time&#8221;, which is what Wolvy reports.</li>\n<li>Fix: the settings text about changing what the watermark shows now matches what happens.</li>\n<li>New filter <code>wolvy_allowed_html</code> for markup printed by the template tag and the Elementor widget.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
+    },
+    "short_description": "Embed videos hosted on Wolvy, with a signed token identifying each viewer, a library browser and analytics inside WordPress.",
+    "description": "<p>Wolvy hosts, encodes and DRM-protects your video. This plugin puts it on your WordPress site.</p>\n<p>Once you have added your signing secret, every player it renders for a signed-in viewer carries a <strong>signed viewer token</strong>: an identifier for the person watching, signed with your Wolvy account&#8217;s secret so the viewer cannot edit it and watch as somebody else. Wolvy records that verified identifier against each playback session, which is what lets a copy found elsewhere be traced back to the account it came from.</p>\n<p><strong>You need a Wolvy account to use this plugin.</strong> It is a client for that service, not a standalone video host.</p>\n<h4>What it does</h4>\n<ul>\n<li><strong>Block, shortcode, Elementor widget and template tag</strong> — insert a video however you build pages.</li>\n<li><strong>Library browser</strong> — search your Wolvy library, filter by folder and status, copy a shortcode, without leaving wp-admin.</li>\n<li><strong>Signed playback</strong> — viewer tokens are generated on your server with your account&#8217;s signing secret. Signing itself never contacts Wolvy.</li>\n<li><strong>Analytics</strong> — views, watch time, countries and per-video figures, plus recent viewer sessions resolved back to WordPress accounts.</li>\n<li><strong>Health checks</strong> — a domain allowlist, a referrer policy, a rotated secret and page caching all break playback silently. This screen names the cause.</li>\n<li><strong>Webhooks</strong> — optional. Wolvy tells the site when a video finishes encoding.</li>\n</ul>\n<h4>Who can watch</h4>\n<p>Anyone, by default. A signed-in visitor is identified by a signed token — once a signing secret is configured — so the on-screen watermark and your Wolvy session records name them; a visitor who is not signed in gets an unsigned embed, which Wolvy plays unless your account has watermark enforcement switched on.</p>\n<p>If you want playback restricted, turn on <strong>Require visitors to sign in</strong> under Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings, and choose what everyone else sees. Developers can decide per video with the <code>wolvy_can_view</code> filter.</p>\n<h4>Privacy</h4>\n<p>Playing a video loads a player from Wolvy&#8217;s servers, so Wolvy receives your visitor&#8217;s IP address and user agent. When the viewer is signed in and a signing secret is configured, this site also sends Wolvy an identifier for them — by default a random code only your site can link back to a person, though you may configure it to be a username or email address instead. Visitors who are not signed in are not identified.</p>\n<p>The plugin adds suggested text to <strong>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Privacy</strong>, and registers the stored identifier with WordPress&#8217;s own personal-data export and erase tools.</p>\n<h3>External services</h3>\n<p>This plugin relies on the Wolvy video platform, a third-party service, and cannot work without it.</p>\n<p><strong>1. Wolvy Developer API — <code>https://api.wolvy.net</code></strong></p>\n<p>Used in wp-admin only, and only when you have entered an API key. Called when you browse your video library, open the analytics or health screens, register a webhook, or verify your credentials.</p>\n<p><em>Data sent:</em> your API key, and the parameters of what you asked for — video identifiers, search terms, folder and status filters, date ranges. Requests carry a user-agent string containing your site&#8217;s address and its WordPress version. No visitor data is ever sent to this endpoint.</p>\n<p><em>When:</em> in wp-admin, whenever you load one of the plugin&#8217;s screens, open the Elementor panel, or press one of its buttons. On the front end, the plugin also looks up a video&#8217;s title and poster image the first time that video is rendered — the title becomes the player&#8217;s accessible name, and the poster is used in click-to-play mode. That lookup is cached (10 minutes by default), so it happens at most once per video per cache period, and it contains no information about the visitor.</p>\n<p><strong>2. Wolvy player embed — <code>https://embed.wolvy.stream</code></strong></p>\n<p>The video player itself, loaded in an iframe on any page where you have placed a video.</p>\n<p><em>Data sent:</em> the visitor&#8217;s browser connects to Wolvy directly, so Wolvy receives their IP address, user agent and referring page, as any embedded media provider would. The embed URL also carries your Wolvy account number, the video identifier, and a signed identifier for the signed-in viewer (see <em>Privacy</em> above). Wolvy uses these to record a viewing session and, if you have enabled it, to draw a watermark.</p>\n<p><em>When:</em> whenever a visitor loads a page containing a video. In click-to-play mode, only once they click.</p>\n<p><strong>3. Wolvy CDN — <code>https://*.wolvy-cdn.net</code></strong></p>\n<p>Video segments — and the poster images shown in click-to-play mode, in the WordPress admin library and in the block picker — are fetched from Wolvy&#8217;s CDN by the browser. Same data as above, by virtue of the connection.</p>\n<p>If you enable webhooks under Wolvy <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings, the plugin sends Wolvy this site&#8217;s REST endpoint address, and Wolvy then posts signed event notifications (video.ready, video.failed, video.deleted, caption.ready) back to it. Remove the endpoint on the same screen to stop them.</p>\n<p>Wolvy&#8217;s terms of service: https://wolvy.net/legal/terms<br />\nWolvy&#8217;s privacy policy: https://wolvy.net/legal/privacy</p>\n<p>The plugin also makes one request to <strong>your own site&#8217;s home page</strong> on the Health screen, to read its <code>Referrer-Policy</code> header. Nothing leaves your server in that request.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/wolvy-video.1.1.1.zip",
+    "upgrade_notice": {
+        "1.1.1": "<p>Tested with WordPress 7.2. Small editor-styling update for the block.</p>",
+        "1.1.0": "<p>Required: Wolvy now refuses viewer tokens that do not name their video, so signed videos stop playing on 1.0.1. Themes that call wolvy_viewer_token() must pass the video id.</p>",
+        "1.0.1": "<p>Fixes click-to-play in block themes, page caching for signed-in visitors, multisite viewer ids and personal-data erasure. Recommended for every site.</p>",
+        "1.0.0": "<p>First release.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/wolvy-video/assets/screenshot-1.png?rev=3674905",
+            "caption": "The video library inside wp-admin, with status and protection at a glance."
+        },
+        {
+            "src": "https://ps.w.org/wolvy-video/assets/screenshot-2.png?rev=3674905",
+            "caption": "Choosing a video from the block picker."
+        },
+        {
+            "src": "https://ps.w.org/wolvy-video/assets/screenshot-3.png?rev=3674905",
+            "caption": "Analytics — daily views and watch time, countries, and recent viewers."
+        },
+        {
+            "src": "https://ps.w.org/wolvy-video/assets/screenshot-4.png?rev=3674905",
+            "caption": "The health screen, naming what would break playback."
+        },
+        {
+            "src": "https://ps.w.org/wolvy-video/assets/screenshot-5.png?rev=3674905",
+            "caption": "Settings, including verification of the signing secret."
+        }
+    ],
+    "tags": {
+        "drm": "drm",
+        "player": "player",
+        "streaming": "streaming",
+        "video": "video",
+        "watermark": "watermark"
+    },
+    "stable_tag": "1.1.1",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/wolvy-video.1.0.0.zip",
+        "1.0.1": "https://downloads.wordpress.org/plugin/wolvy-video.1.0.1.zip",
+        "1.1.0": "https://downloads.wordpress.org/plugin/wolvy-video.1.1.0.zip",
+        "1.1.1": "https://downloads.wordpress.org/plugin/wolvy-video.1.1.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/wolvy-video.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/wolvy-video/assets/banner-772x250.png?rev=3674905",
+        "high": "https://ps.w.org/wolvy-video/assets/banner-1544x500.png?rev=3674905"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/wolvy-video/assets/icon-128x128.png?rev=3674905",
+        "2x": "https://ps.w.org/wolvy-video/assets/icon-256x256.png?rev=3674905"
+    },
+    "blocks": {
+        "wolvy/video": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "wolvy/video",
+            "version": "1.1.1",
+            "title": "Wolvy Video",
+            "category": "media",
+            "icon": "video-alt3",
+            "description": "Embed a Wolvy-hosted video with a per-viewer signed token.",
+            "keywords": [
+                "video",
+                "wolvy",
+                "drm",
+                "player",
+                "stream"
+            ],
+            "textdomain": "wolvy-video",
+            "supports": {
+                "html": false,
+                "align": [
+                    "wide",
+                    "full"
+                ],
+                "spacing": {
+                    "margin": true
+                }
+            },
+            "attributes": {
+                "videoId": {
+                    "type": "string",
+                    "default": ""
+                },
+                "title": {
+                    "type": "string",
+                    "default": ""
+                },
+                "poster": {
+                    "type": "string",
+                    "default": ""
+                },
+                "aspect": {
+                    "type": "string",
+                    "default": ""
+                },
+                "facade": {
+                    "type": "boolean",
+                    "default": false
+                },
+                "lazy": {
+                    "type": "boolean"
+                },
+                "maxWidth": {
+                    "type": "string",
+                    "default": ""
+                }
+            },
+            "editorScript": "file:./index.js",
+            "editorStyle": "file:./editor.css",
+            "style": "wolvy-video"
+        }
+    },
+    "block_assets": [],
+    "author_block_count": 1,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
