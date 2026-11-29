@@ -1,0 +1,163 @@
+{
+    "name": "Beziworld Lowest Price History for WooCommerce",
+    "slug": "beziworld-lowest-price-history-for-woocommerce",
+    "version": "1.0.1",
+    "author": "<a href=\"https://profiles.wordpress.org/beziworld/\">beziworld</a>",
+    "author_profile": "https://profiles.wordpress.org/beziworld/",
+    "contributors": {
+        "beziworld": {
+            "profile": "https://profiles.wordpress.org/beziworld/",
+            "avatar": "https://secure.gravatar.com/avatar/a1d3561844efbf931348bd485b2a5d90170ddd95ff41b2fe59b6adc080f253d4?s=96&d=monsterid&r=g",
+            "display_name": "beziworld"
+        }
+    },
+    "requires": "6.6",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/beziworld-lowest-price-history-for-woocommerce/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-11-29 12:30:00",
+    "added": "2026-11-29",
+    "homepage": "https://beziworld.eu/projekty/lowest-price-history",
+    "sections": {
+        "description": "<p>Beziworld Lowest Price History for WooCommerce records every price change of your WooCommerce products and shows the lowest price from the 30 days before the current discount, as the EU Omnibus Directive (Directive (EU) 2019/2161, Article 6a of Directive 98/6/EC) requires for announced price reductions. Everything is free: no Pro version, no locked features, no license key.</p>\n<h4>A history you can rely on</h4>\n<ul>\n<li>A dedicated, indexed database table. One row per price state with its start and end, written only when the price, the sale or the availability changes, so the table stays small even for large catalogues.</li>\n<li>Regular and sale price of simple products and of every variation, with tax-inclusive or tax-exclusive prices exactly as entered.</li>\n<li>Recorded from every path: product editor, quick edit, bulk edit, WooCommerce REST API, WP-CLI, the WooCommerce CSV importer, product duplication, scheduled sales and any importer that saves products the WooCommerce way. Code that writes the price meta directly or only changes the post status is caught at the end of the request.</li>\n<li>The source of every change is stored (editor, quick edit, REST, CSV import, scheduled sale, Beziworld Dropshipping XML, WP All Import, starting history and more).</li>\n<li>Scheduled sales are dated at their planned start and end, even when the daily WooCommerce job runs late. An hourly check records sales that started or ended.</li>\n<li>All dates in UTC, shown in the time zone of the site.</li>\n<li>Starting history on activation in background batches: every product gets its current price as the starting point. For a scheduled sale that has already started, the regular price is written as the price before the sale start. A tool and <code>wp bwom backfill</code> run it again at any time.</li>\n</ul>\n<h4>Correct legal logic</h4>\n<ul>\n<li>The reference period is the 30 days (or more) before the price reduction was introduced, not before today.</li>\n<li>Progressive reductions: during an uninterrupted sale whose price only goes down, the period ends at the first step.</li>\n<li>A sale price raised during a sale starts a new reduction, so the earlier lower price is shown.</li>\n<li>Products offered for less than 30 days use the shorter period.</li>\n<li>Periods when the product could not be bought (unpublished or out of stock) are left out; a product back in stock uses the last price at which it was offered.</li>\n<li>A product introduced directly on sale has no earlier price; choose what to show (current price, regular price or nothing).</li>\n<li>Settings apply at once to the whole stored history; no product has to be saved again.</li>\n</ul>\n<h4>Display</h4>\n<ul>\n<li>Product page: below the price or at five other places of the classic template, or at a custom action hook. In block themes the message follows the Product Price block.</li>\n<li>Variable products: the message switches with the selected variation, in the classic form and in the add to cart blocks. Before a selection, the cheapest discounted variation or nothing.</li>\n<li>Product lists (shop, categories, related products, product collection blocks), optional.</li>\n<li>Cart, optional: classic cart and block cart (through the Store API).</li>\n<li>The &#8220;Omnibus lowest price&#8221; block and the <code>[bwom_lowest_price]</code> shortcode for any place, with an optional product id and custom text.</li>\n<li>Show only during a discount (as the directive requires) or always.</li>\n<li>Text with placeholders: {price}, {days}, {date}, {reduction_date}, {current_price}, {regular_price}, {discount}, {history_days}. Translatable with WPML and Polylang.</li>\n<li>Optional: use the lowest price of the reference period as the crossed-out price instead of the regular price.</li>\n<li>Exclusions per product and per category.</li>\n<li>A few lines of CSS that respect the theme, or none at all.</li>\n<li>Prices shown with the tax display setting of the shop.</li>\n<li>WooCommerce Multilingual &amp; Multicurrency (WCML, with or without WPML) supported out of the box: prices set manually per currency get their own history, prices from exchange rates are converted with the current WCML rate, and the message text is translatable with WPML String Translation.</li>\n</ul>\n<h4>Admin</h4>\n<ul>\n<li>Omnibus price history box on the product edit screen: summary, a chart of the price over time (inline SVG, no external library) and the latest changes of the product and each variation.</li>\n<li>Omnibus column in the product list with the lowest price and the start of the discount.</li>\n<li>Products &gt; Omnibus: price history of the whole store with filters, product search by id or SKU, settings, tools, diagnostics and an About tab.</li>\n<li>CSV export of the whole history or of one product.</li>\n<li>Retention setting that never removes rows needed by a running discount.</li>\n<li>Diagnostics: table, history coverage, products on sale without a known start, background jobs, the WooCommerce sale job, tax and currency settings.</li>\n</ul>\n<h4>Performance</h4>\n<ul>\n<li>The lowest price is cached in the product meta, which WordPress loads together with the products, and cleared with every price change. Product lists are calculated with a single history query, so there are no N+1 queries in shop loops.</li>\n</ul>\n<h4>For developers and add-ons</h4>\n<ul>\n<li><code>bwom_get_lowest_price( $product )</code> returns the lowest price for any channel.</li>\n<li>A channel registry (<code>bwom/register_channels</code>, <code>bwom/channels</code>) for add-ons such as a Google Merchant Center feed attribute, and the actions <code>bwom/price_recorded</code> and <code>bwom/lowest_price_invalidated</code>.</li>\n<li>Filters for the recorded state, the currencies, the source, the calculation options and result, the message and its placeholders, the display decision and every admin screen.</li>\n<li>Store API data (<code>extensions.bwom</code> on products and cart items), a read-only <code>bwom_lowest_price</code> field in the WooCommerce REST API, and REST routes under <code>bwom/v1</code>.</li>\n<li>WP-CLI: <code>wp bwom backfill [--all] [--background]</code>, <code>wp bwom history &lt;id&gt;</code>, <code>wp bwom lowest &lt;id&gt;</code>, <code>wp bwom record &lt;id&gt;</code>, <code>wp bwom sync</code>, <code>wp bwom prune</code>, <code>wp bwom export [--file=&lt;file&gt;]</code>, <code>wp bwom diagnose</code>.</li>\n<li>All front-end and admin views are templates a theme can override.</li>\n</ul>\n<p>Documentation and support: https://beziworld.eu/projekty/lowest-price-history</p>\n<h3>Privacy</h3>\n<p>The plugin stores product prices and dates. For each change it stores the id of the shop staff member who made it; the WordPress personal data exporter and eraser cover these entries. No data of customers or visitors is collected, and the plugin makes no requests to external services.</p>\n",
+        "installation": "<ol>\n<li>Install and activate WooCommerce.</li>\n<li>Upload the plugin folder to /wp-content/plugins/ or install it from the Plugins screen, then activate it.</li>\n<li>The starting history runs in the background. Check its progress in Products &gt; Omnibus &gt; Tools.</li>\n<li>Adjust the texts and the position in Products &gt; Omnibus &gt; Settings.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWhich price is shown as the lowest price?\n</h4>\n<p>\n<p>The lowest price at which the product was offered during the 30 days before the current price reduction was introduced. The period is counted back from the start of the reduction, not from today, so a reduction that has lasted two weeks still refers to the 30 days before it started.</p>\n</p>\n<h4>\nHow are progressive reductions handled?\n</h4>\n<p>\n<p>When a sale price is lowered step by step during one uninterrupted campaign, the period ends where the first step started, so the reference stays the price before the campaign. You can switch this off to treat every step as a new reduction.</p>\n</p>\n<h4>\nWhat about new products?\n</h4>\n<p>\n<p>For a product offered for less than 30 days, the shorter period since it was first offered is used. A product that was introduced directly on sale has no earlier price; you choose whether to show the current price, the regular price or no message.</p>\n</p>\n<h4>\nWhat about products that were out of stock?\n</h4>\n<p>\n<p>Periods when the product could not be bought (unpublished, a disabled variation or out of stock) are not counted, because no customer could buy at that price. When the product was not available at all during the period, the last price at which it was offered is used. You can switch this off.</p>\n</p>\n<h4>\nI installed the plugin while a sale was already running. What is shown?\n</h4>\n<p>\n<p>When the sale has a start date (&#8220;Sale price dates from&#8221;), the starting history writes the regular price as the price before the sale, so the correct reference is shown at once. Without a start date no earlier price is known and the fallback from the settings is shown; the diagnostics list these products.</p>\n</p>\n<h4>\nIs this legal advice?\n</h4>\n<p>\n<p>No. The plugin implements a common interpretation of Article 6a of Directive 98/6/EC as amended by Directive (EU) 2019/2161 and the European Commission guidance (2021/C 526/02), and national laws may add rules (for example for perishable goods or new products). It does not replace legal advice; check the requirements of your country and your offers with a lawyer.</p>\n</p>\n<h4>\nDoes it work with block themes and the block cart?\n</h4>\n<p>\n<p>Yes. The message follows the Product Price block on product pages and in product collections, the &#8220;Omnibus lowest price&#8221; block can be placed anywhere, and the block cart shows the message through the Store API.</p>\n</p>\n<h4>\nDoes it work with WPML and WooCommerce Multilingual &amp; Multicurrency?\n</h4>\n<p>\n<p>Yes, automatically when the multi-currency mode of WCML is on (WCML also works without WPML). Products with prices set manually for a currency get a separate history in that currency, including their own sale dates. Products whose prices are calculated from exchange rates use the history in the store currency converted with the current WCML rate, the same way WCML converts the current price. With WPML, custom message texts are translated in String Translation.</p>\n</p>\n<h4>\nDoes it work with other multi-currency plugins?\n</h4>\n<p>\n<p>The filters bwom/currencies and bwom/price_state keep a separate history per currency for plugins with fixed prices per currency, and bwom/convert_price converts the stored price into the visitor currency.</p>\n</p>\n<h4>\nDoes it slow down my shop?\n</h4>\n<p>\n<p>No. Results are cached in the product meta and loaded together with the products. Product lists are calculated with one query for the whole page.</p>\n</p>\n<h4>\nIs it compatible with HPOS?\n</h4>\n<p>\n<p>Yes. The plugin works with products only and declares compatibility with High-Performance Order Storage and the cart and checkout blocks.</p>\n</p>\n<h4>\nWhat happens when I delete the plugin?\n</h4>\n<p>\n<p>The history is kept by default, because it may serve as evidence of correct price information. Switch off &#8220;Keep the price history and settings&#8221; in the settings to remove everything on deletion.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.1</h4>\n<ul>\n<li>Polish and German translations included with the plugin.</li>\n<li>More space between the price history table and the links below it in the product editor.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "EU Omnibus price history for WooCommerce: the lowest price from the 30 days before a discount on product pages, variations, lists, blocks and cart.",
+    "description": "<p>Beziworld Lowest Price History for WooCommerce records every price change of your WooCommerce products and shows the lowest price from the 30 days before the current discount, as the EU Omnibus Directive (Directive (EU) 2019/2161, Article 6a of Directive 98/6/EC) requires for announced price reductions. Everything is free: no Pro version, no locked features, no license key.</p>\n<h4>A history you can rely on</h4>\n<ul>\n<li>A dedicated, indexed database table. One row per price state with its start and end, written only when the price, the sale or the availability changes, so the table stays small even for large catalogues.</li>\n<li>Regular and sale price of simple products and of every variation, with tax-inclusive or tax-exclusive prices exactly as entered.</li>\n<li>Recorded from every path: product editor, quick edit, bulk edit, WooCommerce REST API, WP-CLI, the WooCommerce CSV importer, product duplication, scheduled sales and any importer that saves products the WooCommerce way. Code that writes the price meta directly or only changes the post status is caught at the end of the request.</li>\n<li>The source of every change is stored (editor, quick edit, REST, CSV import, scheduled sale, Beziworld Dropshipping XML, WP All Import, starting history and more).</li>\n<li>Scheduled sales are dated at their planned start and end, even when the daily WooCommerce job runs late. An hourly check records sales that started or ended.</li>\n<li>All dates in UTC, shown in the time zone of the site.</li>\n<li>Starting history on activation in background batches: every product gets its current price as the starting point. For a scheduled sale that has already started, the regular price is written as the price before the sale start. A tool and <code>wp bwom backfill</code> run it again at any time.</li>\n</ul>\n<h4>Correct legal logic</h4>\n<ul>\n<li>The reference period is the 30 days (or more) before the price reduction was introduced, not before today.</li>\n<li>Progressive reductions: during an uninterrupted sale whose price only goes down, the period ends at the first step.</li>\n<li>A sale price raised during a sale starts a new reduction, so the earlier lower price is shown.</li>\n<li>Products offered for less than 30 days use the shorter period.</li>\n<li>Periods when the product could not be bought (unpublished or out of stock) are left out; a product back in stock uses the last price at which it was offered.</li>\n<li>A product introduced directly on sale has no earlier price; choose what to show (current price, regular price or nothing).</li>\n<li>Settings apply at once to the whole stored history; no product has to be saved again.</li>\n</ul>\n<h4>Display</h4>\n<ul>\n<li>Product page: below the price or at five other places of the classic template, or at a custom action hook. In block themes the message follows the Product Price block.</li>\n<li>Variable products: the message switches with the selected variation, in the classic form and in the add to cart blocks. Before a selection, the cheapest discounted variation or nothing.</li>\n<li>Product lists (shop, categories, related products, product collection blocks), optional.</li>\n<li>Cart, optional: classic cart and block cart (through the Store API).</li>\n<li>The &#8220;Omnibus lowest price&#8221; block and the <code>[bwom_lowest_price]</code> shortcode for any place, with an optional product id and custom text.</li>\n<li>Show only during a discount (as the directive requires) or always.</li>\n<li>Text with placeholders: {price}, {days}, {date}, {reduction_date}, {current_price}, {regular_price}, {discount}, {history_days}. Translatable with WPML and Polylang.</li>\n<li>Optional: use the lowest price of the reference period as the crossed-out price instead of the regular price.</li>\n<li>Exclusions per product and per category.</li>\n<li>A few lines of CSS that respect the theme, or none at all.</li>\n<li>Prices shown with the tax display setting of the shop.</li>\n<li>WooCommerce Multilingual &amp; Multicurrency (WCML, with or without WPML) supported out of the box: prices set manually per currency get their own history, prices from exchange rates are converted with the current WCML rate, and the message text is translatable with WPML String Translation.</li>\n</ul>\n<h4>Admin</h4>\n<ul>\n<li>Omnibus price history box on the product edit screen: summary, a chart of the price over time (inline SVG, no external library) and the latest changes of the product and each variation.</li>\n<li>Omnibus column in the product list with the lowest price and the start of the discount.</li>\n<li>Products &gt; Omnibus: price history of the whole store with filters, product search by id or SKU, settings, tools, diagnostics and an About tab.</li>\n<li>CSV export of the whole history or of one product.</li>\n<li>Retention setting that never removes rows needed by a running discount.</li>\n<li>Diagnostics: table, history coverage, products on sale without a known start, background jobs, the WooCommerce sale job, tax and currency settings.</li>\n</ul>\n<h4>Performance</h4>\n<ul>\n<li>The lowest price is cached in the product meta, which WordPress loads together with the products, and cleared with every price change. Product lists are calculated with a single history query, so there are no N+1 queries in shop loops.</li>\n</ul>\n<h4>For developers and add-ons</h4>\n<ul>\n<li><code>bwom_get_lowest_price( $product )</code> returns the lowest price for any channel.</li>\n<li>A channel registry (<code>bwom/register_channels</code>, <code>bwom/channels</code>) for add-ons such as a Google Merchant Center feed attribute, and the actions <code>bwom/price_recorded</code> and <code>bwom/lowest_price_invalidated</code>.</li>\n<li>Filters for the recorded state, the currencies, the source, the calculation options and result, the message and its placeholders, the display decision and every admin screen.</li>\n<li>Store API data (<code>extensions.bwom</code> on products and cart items), a read-only <code>bwom_lowest_price</code> field in the WooCommerce REST API, and REST routes under <code>bwom/v1</code>.</li>\n<li>WP-CLI: <code>wp bwom backfill [--all] [--background]</code>, <code>wp bwom history &lt;id&gt;</code>, <code>wp bwom lowest &lt;id&gt;</code>, <code>wp bwom record &lt;id&gt;</code>, <code>wp bwom sync</code>, <code>wp bwom prune</code>, <code>wp bwom export [--file=&lt;file&gt;]</code>, <code>wp bwom diagnose</code>.</li>\n<li>All front-end and admin views are templates a theme can override.</li>\n</ul>\n<p>Documentation and support: https://beziworld.eu/projekty/lowest-price-history</p>\n<h3>Privacy</h3>\n<p>The plugin stores product prices and dates. For each change it stores the id of the shop staff member who made it; the WordPress personal data exporter and eraser cover these entries. No data of customers or visitors is collected, and the plugin makes no requests to external services.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/beziworld-lowest-price-history-for-woocommerce.1.0.1.zip",
+    "upgrade_notice": {
+        "1.0.1": "<p>Adds Polish and German translations.</p>",
+        "1.0.0": "<p>First release.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-1.png?rev=3832982",
+            "caption": "Price history of a product: summary, chart and changes."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-2.png?rev=3832982",
+            "caption": "Latest price changes of the store with filters and CSV export."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-3.png?rev=3832982",
+            "caption": "Calculation settings."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-4.png?rev=3832982",
+            "caption": "Display settings."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-5.png?rev=3832982",
+            "caption": "Tools: starting history, scheduled sales, export and retention."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-6.png?rev=3832982",
+            "caption": "Diagnostics of the history and the background jobs."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-7.png?rev=3832982",
+            "caption": "The lowest price message on the product page."
+        },
+        {
+            "src": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/screenshot-8.png?rev=3832982",
+            "caption": "A variable product: the message follows the selected variation."
+        }
+    ],
+    "tags": {
+        "eu": "eu",
+        "lowest-price": "lowest price",
+        "omnibus": "omnibus",
+        "price-history": "price history",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.1",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/beziworld-lowest-price-history-for-woocommerce.1.0.0.zip",
+        "1.0.1": "https://downloads.wordpress.org/plugin/beziworld-lowest-price-history-for-woocommerce.1.0.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/beziworld-lowest-price-history-for-woocommerce.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/banner-772x250.png?rev=3832982",
+        "high": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/banner-1544x500.png?rev=3832982"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/icon.svg?rev=3832982",
+        "svg": "https://ps.w.org/beziworld-lowest-price-history-for-woocommerce/assets/icon.svg?rev=3832982"
+    },
+    "blocks": {
+        "beziworld/omnibus-lowest-price": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "beziworld/omnibus-lowest-price",
+            "version": "1.0.1",
+            "title": "Omnibus lowest price",
+            "category": "woocommerce",
+            "icon": "chart-line",
+            "description": "Shows the lowest price of the product in the reference period before the current discount (EU Omnibus Directive).",
+            "keywords": [
+                "omnibus",
+                "lowest price",
+                "price history"
+            ],
+            "textdomain": "beziworld-lowest-price-history-for-woocommerce",
+            "usesContext": [
+                "postId",
+                "postType",
+                "queryId"
+            ],
+            "attributes": {
+                "productId": {
+                    "type": "integer",
+                    "default": 0
+                },
+                "text": {
+                    "type": "string",
+                    "default": ""
+                }
+            },
+            "supports": {
+                "html": false,
+                "color": {
+                    "text": true,
+                    "background": false
+                },
+                "typography": {
+                    "fontSize": true
+                },
+                "spacing": {
+                    "margin": true
+                }
+            },
+            "editorScript": "file:./index.js"
+        }
+    },
+    "block_assets": [],
+    "author_block_count": 1,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
