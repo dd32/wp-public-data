@@ -1,0 +1,89 @@
+{
+    "name": "Germeo",
+    "slug": "germeo",
+    "version": "1.2.1",
+    "author": "<a href=\"https://profiles.wordpress.org/nomadesurrails/\">Jérémie samson</a>",
+    "author_profile": "https://profiles.wordpress.org/nomadesurrails/",
+    "contributors": {
+        "nomadesurrails": {
+            "profile": "https://profiles.wordpress.org/nomadesurrails/",
+            "avatar": "https://secure.gravatar.com/avatar/26f55491002ded3165a8d807afd46a357e0ec2f00f0e821db3da5c1bdda25bcd?s=96&d=monsterid&r=g",
+            "display_name": "Jérémie samson"
+        }
+    },
+    "requires": "5.6",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/germeo/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-11-29 19:19:00",
+    "added": "2026-11-27",
+    "homepage": "https://wpgermeo.fr/",
+    "sections": {
+        "description": "<p>WPGermeo (https://wpgermeo.fr/) is a mobile app that turns the follow-up of a site into a game. Germeo is its companion plugin, the part that runs on your site:</p>\n<ul>\n<li><strong>Instant detection</strong>: once the site is linked, when a post or page is published, updated, unpublished, trashed or deleted, the plugin sends a signed notice to WPGermeo, which collects the change within a minute instead of waiting for the hourly crawl.</li>\n<li><strong>Focus keyword</strong>: the REST API exposes a read-only <code>wpgermeo_focus_keyword</code> field on posts and pages, read from Yoast SEO, Content Audit Checker, Rank Math or SEOPress.</li>\n<li><strong>Link by domain, on your request</strong>: activating the plugin sends nothing. The link starts only when you click &#8220;Link this site&#8221; in Settings &gt; Germeo, after a summary of what is sent. WPGermeo then calls the site back on its own domain to prove you control it, and both sides derive the same signing key (X25519) without ever sending it.</li>\n</ul>\n<p>The focus keyword is public SEO metadata: it is returned to anyone who can read the post through the REST API, like the title or the excerpt. It is hidden for password-protected posts, except for users who can edit them.</p>\n<p>The site must already be tracked in your WPGermeo account with the same domain. WPGermeo is an external service: see the External services section below.</p>\n<h3>External services</h3>\n<p>This plugin connects to the WPGermeo service, run by Jérémie Samson, to tell it when the content of your site changes. Without it, WPGermeo only sees your changes at its hourly crawl. The service address is <code>https://wpgermeo.fr</code>, or the URL set by the <code>WPGERMEO_SERVER_URL</code> constant or the <code>wpgermeo_server_url</code> filter. All requests go over HTTPS to that address only. No request is made when the plugin is activated: everything below starts after you link the site.</p>\n<ul>\n<li><strong>Link request</strong> (<code>/api/v1/wordpress/register</code>): sent only when you click &#8220;Link this site&#8221; or &#8220;Run the link again&#8221; in Settings &gt; Germeo, or run <code>wp germeo link</code>, and once an hour later if the service asked to retry that request. It contains the home URL, the site URL, the plugin version, a random nonce, a public key generated for this link and the current timestamp.</li>\n<li><strong>Domain proof</strong>: after a link request, WPGermeo calls your site back on its own domain, at the REST route <code>/wp-json/wpgermeo/v1/proof</code>, with the nonce and its own public key. The plugin answers with a proof derived from both keys. No secret is ever transmitted: each side derives the same signing key.</li>\n<li><strong>Status check</strong> (<code>/api/v1/wordpress/status</code>): sent 30 seconds and 2 minutes after a link request, when you open Settings &gt; Germeo while a link is pending, and when you run <code>wp germeo status</code> or <code>wp germeo link</code>. It contains the home URL and the current timestamp, signed with the derived key.</li>\n<li><strong>Change notices</strong> (<code>/api/v1/hooks/wordpress</code>): sent once the site is linked, when a public post, page or other public content type is published, updated, unpublished, trashed or deleted. It contains the home URL, the current timestamp, and for each changed content its ID, its URL, its post type and the kind of change (publish, update, unpublish, trash, delete), at most 50 per request, signed with the derived key.</li>\n</ul>\n<p>WPGermeo also reads the public REST API of your site, including the <code>wpgermeo_focus_keyword</code> field, as any visitor could.</p>\n<p>Terms of use: https://wpgermeo.fr/cgu<br />\nPrivacy policy: https://wpgermeo.fr/confidentialite</p>\n",
+        "installation": "<ol>\n<li>Install the plugin from Plugins &gt; Add New, or upload the <code>germeo</code> folder to <code>/wp-content/plugins/</code>.</li>\n<li>Activate the plugin. Nothing is sent at this point.</li>\n<li>Open Settings &gt; Germeo, read what the link sends, then click &#8220;Link this site&#8221;. The status turns to &#8220;Linked&#8221; within a minute.</li>\n</ol>\n<p>With WP-CLI: <code>wp plugin install germeo --activate</code>, then <code>wp germeo link</code> and <code>wp germeo status</code>.</p>\n",
+        "faq": "\n<h4>\nDoes the plugin contact a server when I activate it?\n</h4>\n<p>\n<p>No. The plugin only contacts WPGermeo after you click &#8220;Link this site&#8221; in Settings &gt; Germeo or run <code>wp germeo link</code>. Before that, the only exception is a site that already defines the <code>WPGERMEO_HOOK_URL</code> and <code>WPGERMEO_HOOK_SECRET</code> constants by hand (see below).</p>\n</p>\n<h4>\nWhich server does the plugin talk to?\n</h4>\n<p>\n<p>The WPGermeo server set by the <code>WPGERMEO_SERVER_URL</code> constant, or the <code>wpgermeo_server_url</code> filter, or the default one (https://wpgermeo.fr).</p>\n</p>\n<h4>\nWhat is sent?\n</h4>\n<p>\n<p>See the External services section. Never any post content, user data or secret.</p>\n</p>\n<h4>\nHow do I stop sending data?\n</h4>\n<p>\n<p>Deactivate the plugin. Deleting it also removes the link and its signing key from your database.</p>\n</p>\n<h4>\nI used the wpgermeo-ping mu-plugin\n</h4>\n<p>\n<p>The plugin replaces it and switches its hooks off. The <code>WPGERMEO_HOOK_URL</code> and <code>WPGERMEO_HOOK_SECRET</code> constants, which you added to wp-config.php yourself, keep working until the link succeeds, then can be removed.</p>\n</p>\n\n",
+        "changelog": "<h4>1.2.1</h4>\n<ul>\n<li>New &#8220;Google Search Console verification&#8221; card in Settings &gt; Germeo: paste the HTML tag given by Search Console, Germeo adds it to the head of your site. Hidden when Yoast SEO, Rank Math or SEOPress already handles it.</li>\n<li>A link that WPGermeo does not answer within two minutes now ends with a clear message (domain followed by several accounts, or not tracked with this exact domain) instead of waiting forever.</li>\n</ul>\n<h4>1.2.0</h4>\n<ul>\n<li>Renamed Germeo (slug <code>germeo</code>, WP-CLI command <code>wp germeo</code>). Settings and link state are kept.</li>\n<li>Activation no longer contacts WPGermeo: the link starts only when you click &#8220;Link this site&#8221;, after a summary of what is sent.</li>\n<li>Translations now come from translate.wordpress.org.</li>\n</ul>\n<h4>1.1.0</h4>\n<ul>\n<li>The focus keyword field is now public, like the rest of the post SEO metadata, so WPGermeo reads it without credentials. It stays hidden on password-protected posts.</li>\n<li>Admin notices without query arguments, auto-refresh script enqueued, External services section in this readme.</li>\n</ul>\n<h4>1.0.2</h4>\n<ul>\n<li>The default server is now https://wpgermeo.fr.</li>\n</ul>\n<h4>1.0.1</h4>\n<ul>\n<li>Redesigned settings page: link status at a glance, readable result of the last signal, focus keyword sources found on the site.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First version: instant detection, focus keyword (Yoast SEO, Content Audit Checker, Rank Math, SEOPress), link by domain proof, settings page, WP-CLI commands.</li>\n</ul>\n"
+    },
+    "short_description": "Companion plugin of the WPGermeo app: instant detection of published and updated content, and the focus keyword of each post.",
+    "description": "<p>WPGermeo (https://wpgermeo.fr/) is a mobile app that turns the follow-up of a site into a game. Germeo is its companion plugin, the part that runs on your site:</p>\n<ul>\n<li><strong>Instant detection</strong>: once the site is linked, when a post or page is published, updated, unpublished, trashed or deleted, the plugin sends a signed notice to WPGermeo, which collects the change within a minute instead of waiting for the hourly crawl.</li>\n<li><strong>Focus keyword</strong>: the REST API exposes a read-only <code>wpgermeo_focus_keyword</code> field on posts and pages, read from Yoast SEO, Content Audit Checker, Rank Math or SEOPress.</li>\n<li><strong>Link by domain, on your request</strong>: activating the plugin sends nothing. The link starts only when you click &#8220;Link this site&#8221; in Settings &gt; Germeo, after a summary of what is sent. WPGermeo then calls the site back on its own domain to prove you control it, and both sides derive the same signing key (X25519) without ever sending it.</li>\n</ul>\n<p>The focus keyword is public SEO metadata: it is returned to anyone who can read the post through the REST API, like the title or the excerpt. It is hidden for password-protected posts, except for users who can edit them.</p>\n<p>The site must already be tracked in your WPGermeo account with the same domain. WPGermeo is an external service: see the External services section below.</p>\n<h3>External services</h3>\n<p>This plugin connects to the WPGermeo service, run by Jérémie Samson, to tell it when the content of your site changes. Without it, WPGermeo only sees your changes at its hourly crawl. The service address is <code>https://wpgermeo.fr</code>, or the URL set by the <code>WPGERMEO_SERVER_URL</code> constant or the <code>wpgermeo_server_url</code> filter. All requests go over HTTPS to that address only. No request is made when the plugin is activated: everything below starts after you link the site.</p>\n<ul>\n<li><strong>Link request</strong> (<code>/api/v1/wordpress/register</code>): sent only when you click &#8220;Link this site&#8221; or &#8220;Run the link again&#8221; in Settings &gt; Germeo, or run <code>wp germeo link</code>, and once an hour later if the service asked to retry that request. It contains the home URL, the site URL, the plugin version, a random nonce, a public key generated for this link and the current timestamp.</li>\n<li><strong>Domain proof</strong>: after a link request, WPGermeo calls your site back on its own domain, at the REST route <code>/wp-json/wpgermeo/v1/proof</code>, with the nonce and its own public key. The plugin answers with a proof derived from both keys. No secret is ever transmitted: each side derives the same signing key.</li>\n<li><strong>Status check</strong> (<code>/api/v1/wordpress/status</code>): sent 30 seconds and 2 minutes after a link request, when you open Settings &gt; Germeo while a link is pending, and when you run <code>wp germeo status</code> or <code>wp germeo link</code>. It contains the home URL and the current timestamp, signed with the derived key.</li>\n<li><strong>Change notices</strong> (<code>/api/v1/hooks/wordpress</code>): sent once the site is linked, when a public post, page or other public content type is published, updated, unpublished, trashed or deleted. It contains the home URL, the current timestamp, and for each changed content its ID, its URL, its post type and the kind of change (publish, update, unpublish, trash, delete), at most 50 per request, signed with the derived key.</li>\n</ul>\n<p>WPGermeo also reads the public REST API of your site, including the <code>wpgermeo_focus_keyword</code> field, as any visitor could.</p>\n<p>Terms of use: https://wpgermeo.fr/cgu<br />\nPrivacy policy: https://wpgermeo.fr/confidentialite</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/germeo.1.2.1.zip",
+    "upgrade_notice": {
+        "1.2.0": "<p>The plugin is now called Germeo. Nothing is sent to WPGermeo until you click &quot;Link this site&quot;.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/germeo/assets/screenshot-1.png?rev=3829196",
+            "caption": "Settings &gt; Germeo once the site is linked: last signal received by WPGermeo and focus keyword sources found on the site."
+        },
+        {
+            "src": "https://ps.w.org/germeo/assets/screenshot-2.png?rev=3829196",
+            "caption": "Before linking: what the link sends, shown before anything leaves the site."
+        }
+    ],
+    "tags": {
+        "focus-keyword": "focus keyword",
+        "gamification": "gamification",
+        "notifications": "Notifications",
+        "seo": "seo"
+    },
+    "stable_tag": "1.2.1",
+    "versions": {
+        "1.2.0": "https://downloads.wordpress.org/plugin/germeo.1.2.0.zip",
+        "1.2.1": "https://downloads.wordpress.org/plugin/germeo.1.2.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/germeo.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/germeo/assets/banner-772x250.png?rev=3829196",
+        "high": "https://ps.w.org/germeo/assets/banner-1544x500.png?rev=3829196"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/germeo/assets/icon-128x128.png?rev=3829196",
+        "2x": "https://ps.w.org/germeo/assets/icon-256x256.png?rev=3829196"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

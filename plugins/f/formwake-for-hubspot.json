@@ -1,0 +1,188 @@
+{
+    "name": "FormWake for HubSpot",
+    "slug": "formwake-for-hubspot",
+    "version": "0.8.0",
+    "author": "<a href=\"https://profiles.wordpress.org/cedricborkowski/\">borkolabs</a>",
+    "author_profile": "https://profiles.wordpress.org/cedricborkowski/",
+    "contributors": {
+        "cedricborkowski": {
+            "profile": "https://profiles.wordpress.org/cedricborkowski/",
+            "avatar": "https://secure.gravatar.com/avatar/37e892dc97ceddcd149f478545718a4f2df74fbd9b9ff46258e0e84dfe3eccf2?s=96&d=monsterid&r=g",
+            "display_name": "borkolabs"
+        }
+    },
+    "requires": "6.3",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/formwake-for-hubspot/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-11-29 20:15:00",
+    "added": "2026-11-28",
+    "homepage": "https://borkolabs.de/formwake",
+    "sections": {
+        "description": "<p>FormWake for HubSpot embeds HubSpot forms (from the updated and the legacy form editor) and HubSpot meeting schedulers without the official HubSpot plugin. It focuses on three things:</p>\n<ul>\n<li><strong>Performance:</strong> the HubSpot form script is only loaded when a form comes close to the viewport (IntersectionObserver). A placeholder with a fixed minimum height prevents layout shift (CLS).</li>\n<li><strong>Cookie banners:</strong> pick your cookie banner in the settings and the scripts are exempted from marketing consent blocking, so forms keep working for visitors who decline marketing cookies. Other consent tools: via a filter.</li>\n<li><strong>GTM tracking:</strong> form events are pushed to <code>window.dataLayer</code> as <code>hubspot_form_ready</code>, <code>hubspot_form_submit</code> and <code>hubspot_form_error</code> (names configurable). Only IDs and the page path are sent – never field values or other personal data.</li>\n</ul>\n<p>Assets are only loaded on pages that actually contain a form. No jQuery, no build step, no HTTP requests from PHP.</p>\n<h4>Benchmark</h4>\n<p>The same landing page with two HubSpot forms below the fold, once with HubSpot&#8217;s official embed code and once with FormWake. Simulated mid-range phone (4x CPU slowdown, 1.6 Mbit/s, 150 ms latency, empty cache), visitor stays at the top for 10 seconds. Median of 5 runs.</p>\n<p>HubSpot embed <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake:</p>\n<ul>\n<li><strong>Transferred data:</strong> 2,486 KB <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 367 KB (−85 %)</li>\n<li><strong>Requests to HubSpot:</strong> 72 <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 0</li>\n<li><strong>Page fully loaded (load event):</strong> 14.7 s <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 3.6 s (−76 %)</li>\n<li><strong>Largest Contentful Paint:</strong> 3.8 s <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 3.4 s (−10 %)</li>\n<li><strong>Total Blocking Time:</strong> 203 ms <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 30 ms (−85 %)</li>\n</ul>\n<p>The forms still load as soon as a visitor scrolls towards them. If a form is visible right away, FormWake cannot make that form faster – it still skips the forms further down the page (−45 % transferred data in the same test). Results depend on your page, theme and hosting.</p>\n<p>This plugin is not affiliated with or endorsed by HubSpot, Inc.</p>\n<h4>Requirements in HubSpot</h4>\n<ul>\n<li>Forms from the <strong>updated</strong> HubSpot form editor work as they are. For forms from the <strong>legacy</strong> editor, add <code>legacy=\"1\"</code> to the shortcode.</li>\n<li>Add your website domain in HubSpot under the tracking code / domain settings. HubSpot marks submissions from domains that are not added as spam.</li>\n<li>The developer embed (no iframe) requires a Marketing Hub or Content Hub Professional or Enterprise subscription.</li>\n</ul>\n<h4>Usage</h4>\n<p>Enter your portal ID and region under <strong>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake</strong>.</p>\n<p><strong>Block editor:</strong> add the block &#8220;HubSpot form (FormWake)&#8221; or &#8220;HubSpot meeting (FormWake)&#8221; and paste the embed code from HubSpot (or the form ID / meeting link). The editor shows a placeholder and loads nothing from HubSpot; on the page the block behaves exactly like the shortcode.</p>\n<p><strong>Shortcode</strong> (Elementor, Divi, classic content and the block editor&#8217;s Shortcode block):</p>\n<pre><code>[formwake id=\"FORM-UUID\" min_height=\"400\"]\n</code></pre>\n<ul>\n<li><code>id</code> (required): the form ID (UUID) from the HubSpot embed code (<code>data-form-id</code>).</li>\n<li><code>min_height</code> (optional, default 400, max 3000): placeholder height in pixels to avoid layout shift.</li>\n<li><code>legacy</code> (optional): set to <code>1</code> for a form from HubSpot&#8217;s legacy form editor. Its embed code contains <code>hbspt.forms.create</code>.</li>\n</ul>\n<p>For a HubSpot meeting scheduler, use your meeting link from HubSpot <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Meetings (no portal ID needed):</p>\n<pre><code>[formwake_meeting url=\"https://meetings-eu1.hubspot.com/your-name\"]\n</code></pre>\n<ul>\n<li><code>url</code> (required): your HubSpot meeting link (<code>meetings.hubspot.com</code> or <code>meetings-eu1.hubspot.com</code>). You can paste the <code>data-src</code> from HubSpot&#8217;s embed code – parameters such as prefilled properties (<code>?interesse_an=…</code>) are kept. Use fixed values only – never personal data like an email address, as the link is visible in the page source.</li>\n<li><code>min_height</code> (optional, default 700, max 3000): placeholder height in pixels.</li>\n</ul>\n<p>To prefill personal values (e.g. from a link in an email), add them to the page URL instead, e.g. <code>/contact/?email=…</code> – HubSpot&#8217;s meetings script passes the page&#8217;s URL parameters to the scheduler. Note that such URLs also end up in server logs and analytics tools.</p>\n<h4>dataLayer payload</h4>\n<pre><code>{ event, form_id, instance_id, page_path, conversion_id }\n</code></pre>\n<p>The <code>conversion_id</code> field is only included on successful submissions. Legacy forms send no <code>instance_id</code>. <code>page_path</code> contains the path without query string.</p>\n<h4>Cookie banner exceptions</h4>\n<p>Under Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Cookie banner, choose the consent tool your site uses. What each choice does:</p>\n<ul>\n<li><strong>Real Cookie Banner:</strong> adds <code>consent-skip-blocker=\"1\"</code>. Tested with FormWake.</li>\n<li><strong>CookieYes:</strong> blocks scripts by their address, so an attribute does not help. In CookieYes, open the Cookie Manager and move the HubSpot cookies (script URL pattern with hsforms.net) to &#8220;Necessary&#8221;. Tested with FormWake.</li>\n<li><strong>Cookiebot:</strong> adds <code>data-cookieconsent=\"ignore\"</code>. Based on Cookiebot&#8217;s documentation, not tested with FormWake yet.</li>\n<li><strong>Usercentrics:</strong> adds <code>data-uc-allowed=\"true\"</code>. Based on Usercentrics&#8217; documentation, not tested with FormWake yet.</li>\n<li><strong>OneTrust:</strong> adds <code>data-ot-ignore</code>. Based on OneTrust&#8217;s documentation, not tested with FormWake yet.</li>\n<li><strong>Complianz</strong> and <strong>Borlabs Cookie:</strong> nothing to add – they block scripts in the page HTML, while FormWake inserts the HubSpot scripts later in the browser. Not tested with FormWake yet; if forms are still blocked, check the HubSpot entries in your consent tool.</li>\n</ul>\n<p>The preset applies to forms only. Meeting schedulers keep following your cookie banner, because HubSpot loads its own tracking code inside the scheduler iframe (in our tests, forms did not load HubSpot&#8217;s tracking code). FormWake never touches the HubSpot tracking code itself – the <code>hubspotutk</code> cookie stays under your cookie banner&#8217;s control.</p>\n<p>The settings page also shows which cookie banner plugins it detected on your site – it never chooses one for you. If you keep forms blocked until consent instead, FormWake loads them as soon as the visitor consents, without a page reload.</p>\n<p>For other consent tools, use the <code>formwake_script_attributes</code> filter to add the attributes they need to leave the scripts alone (it receives the attributes of the chosen preset and can change them):</p>\n<pre><code>add_filter( 'formwake_script_attributes', function ( $attributes, $context ) {\n    $attributes['data-cookieconsent'] = 'ignore'; // Cookiebot\n    return $attributes;\n}, 10, 2 );\n</code></pre>\n<p>The <code>$context</code> parameter is <code>loader</code> (this plugin&#8217;s own script tags), <code>embed</code> (the HubSpot form scripts) or <code>meetings</code> (the HubSpot meetings script; it gets no preset). Please check with your legal advisor whether loading the HubSpot form script without consent is acceptable for your use case.</p>\n<h3>External services</h3>\n<p>This plugin embeds forms from <strong>HubSpot</strong> (HubSpot, Inc.), an external service. Without it, the plugin has no function.</p>\n<ul>\n<li><strong>What is loaded:</strong> the HubSpot form embed script from <code>js.hsforms.net</code> (region na1) or <code>js-{region}.hsforms.net</code> (e.g. <code>js-eu1.hsforms.net</code>), for legacy forms HubSpot&#8217;s <code>v2.js</code> from the same host. This script then loads the form and further resources from HubSpot domains.</li>\n<li><strong>When:</strong> only on pages that contain the <code>[formwake]</code> shortcode – with lazy loading enabled, only once a form comes close to the visible area of the page.</li>\n<li><strong>What data is sent:</strong> loading the script transmits the visitor&#8217;s IP address, browser information and the page URL to HubSpot, as with any external resource. When a visitor submits a form, the entered form data is sent to HubSpot and stored in the site owner&#8217;s HubSpot account. The plugin itself does not send any data to HubSpot from the server.</li>\n<li><strong>Meeting schedulers:</strong> the <code>[formwake_meeting]</code> shortcode loads HubSpot&#8217;s meetings embed script from <code>static.hsappstatic.net</code> and the scheduler page from <code>meetings.hubspot.com</code> / <code>meetings-{region}.hubspot.com</code> – only once the scheduler comes close to the visible area. When a visitor books a meeting, the entered data is sent to HubSpot and stored in the site owner&#8217;s HubSpot account.</li>\n<li><strong>Google reCAPTCHA:</strong> if CAPTCHA is enabled for a form in HubSpot, HubSpot&#8217;s form script also loads Google reCAPTCHA, which in turn loads fonts from <code>fonts.gstatic.com</code>. This transmits the visitor&#8217;s IP address and browser information to Google. FormWake cannot prevent this – turn off CAPTCHA in the form&#8217;s settings in HubSpot if you do not want it. Google terms of service: https://policies.google.com/terms – Google privacy policy: https://policies.google.com/privacy</li>\n<li>HubSpot terms of service: https://legal.hubspot.com/terms-of-service</li>\n<li>HubSpot privacy policy: https://legal.hubspot.com/privacy-policy</li>\n</ul>\n<p>The dataLayer events are only written to the <code>window.dataLayer</code> array in the visitor&#8217;s browser. No data is sent to Google or any other service unless the site owner has installed Google Tag Manager (or a similar tool) separately.</p>\n",
+        "installation": "<ol>\n<li>Upload the plugin folder to <code>/wp-content/plugins/</code> or install it via Plugins <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New.</li>\n<li>Activate the plugin.</li>\n<li>Configure it under Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes it work with legacy HubSpot forms?\n</h4>\n<p>\n<p>Yes. Add <code>legacy=\"1\"</code> to the shortcode, e.g. <code>[formwake id=\"FORM-UUID\" legacy=\"1\"]</code>. You can tell a legacy form by its embed code: it calls <code>hbspt.forms.create</code>. Lazy loading, popups and the dataLayer events work the same way; the submit event never contains the entered values.</p>\n</p>\n<h4>\nWhere do I find the form ID and region?\n</h4>\n<p>\n<p>In HubSpot, open the form and click &#8220;Get embed code&#8221;. The code contains <code>data-form-id</code>, <code>data-portal-id</code> and <code>data-region</code>. Easier: paste the whole embed code into the box under Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake – it creates the shortcode for you (also for legacy forms and meeting schedulers) and tells you if the portal ID or region does not match your settings. This runs in your browser only; nothing is sent anywhere.</p>\n</p>\n<h4>\nDo multiple forms on one page work?\n</h4>\n<p>\n<p>Yes. Each form loads on its own when it comes close to the viewport, so a form further down the page costs nothing until the visitor scrolls there. The HubSpot script itself is loaded only once per page.</p>\n</p>\n<h4>\nDoes it work in popups, tabs and accordions?\n</h4>\n<p>\n<p>Yes. A form inside a hidden element (closed popup, inactive tab, collapsed accordion) loads when it becomes visible. Forms that a theme or page builder inserts later via JavaScript are detected automatically. If a custom script needs it, call <code>window.formwake.scan( element )</code> after inserting the form markup.</p>\n</p>\n<h4>\nWhich dataLayer event does a meeting booking send?\n</h4>\n<p>\n<p>{ event: &#8220;hubspot_meeting_booked&#8221;, page_path } (event name configurable under Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake). The booking message from HubSpot also contains the visitor&#8217;s name and email – FormWake only reads the success flag and never forwards personal data. Messages from other origins are ignored.</p>\n<p>With several schedulers, turn on &#8220;Meeting link&#8221; under Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake: the event then also contains <code>meeting</code> with the path of the booked meeting link, e.g. <code>\"/jane/demo\"</code>. The path comes from your shortcode, not from HubSpot&#8217;s message; parameters such as prefilled properties are left out.</p>\n</p>\n<h4>\nDebug mode shows nothing\n</h4>\n<p>\n<p>Debug output is only printed for logged-in administrators. If you use a page cache that also caches pages for logged-in users, exclude administrators from caching.</p>\n</p>\n\n",
+        "changelog": "<h4>0.8.0</h4>\n<ul>\n<li>New: blocks &#8220;HubSpot form (FormWake)&#8221; and &#8220;HubSpot meeting (FormWake)&#8221; for the block editor – paste the embed code from HubSpot, set the placeholder height in the sidebar. The editor loads nothing from HubSpot.</li>\n<li>New: paste a HubSpot embed code on the settings page and get the FormWake shortcode – for forms, legacy forms and meeting schedulers. Warns when the portal ID or region does not match your settings and can fill them in.</li>\n</ul>\n<h4>0.7.1</h4>\n<ul>\n<li>Change: the cookie banner preset no longer applies to meeting schedulers – HubSpot loads its tracking code inside the scheduler, so it keeps following your cookie banner. The filter receives the new context <code>meetings</code>.</li>\n</ul>\n<h4>0.7.0</h4>\n<ul>\n<li>New: setting &#8220;Cookie banner&#8221; with presets for Real Cookie Banner, CookieYes, Cookiebot, Usercentrics, OneTrust, Complianz and Borlabs Cookie; the settings page shows which cookie banner plugins are active.</li>\n<li>Fix: when a consent tool held back FormWake&#8217;s configuration and released it after consent, forms only appeared after a page reload.</li>\n</ul>\n<h4>0.6.0</h4>\n<ul>\n<li>New: setting &#8220;Meeting link&#8221; (off by default) adds the path of the booked meeting link to <code>hubspot_meeting_booked</code> as <code>meeting</code>, to tell several schedulers apart.</li>\n<li>Plugin and author links to borkolabs.de.</li>\n</ul>\n<h4>0.5.0</h4>\n<ul>\n<li>New: forms from HubSpot&#8217;s legacy form editor via <code>[formwake id=\"…\" legacy=\"1\"]</code> – lazy-loaded, with the same dataLayer events (ready, submit with conversion ID, error). Entered values are never pushed.</li>\n<li>Fix: a second form or scheduler that appeared while HubSpot&#8217;s script was still loading could stay empty.</li>\n</ul>\n<h4>0.4.0</h4>\n<ul>\n<li>New: HubSpot meeting schedulers via <code>[formwake_meeting url=\"…\"]</code> – lazy-loaded like forms, also in popups and tabs.</li>\n<li>New: dataLayer event <code>hubspot_meeting_booked</code> (name configurable) when a visitor books a meeting. Only the event and the page path are sent – never the visitor&#8217;s name or email.</li>\n</ul>\n<h4>0.3.0</h4>\n<ul>\n<li>Each form now loads on its own when it comes close to the viewport (previously all forms loaded with the first one).</li>\n<li>Forms in popups, tabs and accordions load when they become visible.</li>\n<li>Forms inserted later via JavaScript are detected automatically; new <code>window.formwake.scan()</code> for custom scripts.</li>\n</ul>\n<h4>0.2.0</h4>\n<ul>\n<li>Settings page redesign: status box, sections as cards, help sidebar with copy-to-clipboard shortcode, GTM and cookie banner tips.</li>\n<li>Admin CSS/JS are loaded on the FormWake settings page only.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>Initial release: settings page, shortcode, lazy loading, dataLayer events, script attribute filter.</li>\n</ul>\n"
+    },
+    "short_description": "Lazy-load HubSpot forms and meeting schedulers, keep them working with cookie banners and send clean dataLayer events to GTM.",
+    "description": "<p>FormWake for HubSpot embeds HubSpot forms (from the updated and the legacy form editor) and HubSpot meeting schedulers without the official HubSpot plugin. It focuses on three things:</p>\n<ul>\n<li><strong>Performance:</strong> the HubSpot form script is only loaded when a form comes close to the viewport (IntersectionObserver). A placeholder with a fixed minimum height prevents layout shift (CLS).</li>\n<li><strong>Cookie banners:</strong> pick your cookie banner in the settings and the scripts are exempted from marketing consent blocking, so forms keep working for visitors who decline marketing cookies. Other consent tools: via a filter.</li>\n<li><strong>GTM tracking:</strong> form events are pushed to <code>window.dataLayer</code> as <code>hubspot_form_ready</code>, <code>hubspot_form_submit</code> and <code>hubspot_form_error</code> (names configurable). Only IDs and the page path are sent – never field values or other personal data.</li>\n</ul>\n<p>Assets are only loaded on pages that actually contain a form. No jQuery, no build step, no HTTP requests from PHP.</p>\n<h4>Benchmark</h4>\n<p>The same landing page with two HubSpot forms below the fold, once with HubSpot&#8217;s official embed code and once with FormWake. Simulated mid-range phone (4x CPU slowdown, 1.6 Mbit/s, 150 ms latency, empty cache), visitor stays at the top for 10 seconds. Median of 5 runs.</p>\n<p>HubSpot embed <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake:</p>\n<ul>\n<li><strong>Transferred data:</strong> 2,486 KB <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 367 KB (−85 %)</li>\n<li><strong>Requests to HubSpot:</strong> 72 <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 0</li>\n<li><strong>Page fully loaded (load event):</strong> 14.7 s <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 3.6 s (−76 %)</li>\n<li><strong>Largest Contentful Paint:</strong> 3.8 s <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 3.4 s (−10 %)</li>\n<li><strong>Total Blocking Time:</strong> 203 ms <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> 30 ms (−85 %)</li>\n</ul>\n<p>The forms still load as soon as a visitor scrolls towards them. If a form is visible right away, FormWake cannot make that form faster – it still skips the forms further down the page (−45 % transferred data in the same test). Results depend on your page, theme and hosting.</p>\n<p>This plugin is not affiliated with or endorsed by HubSpot, Inc.</p>\n<h4>Requirements in HubSpot</h4>\n<ul>\n<li>Forms from the <strong>updated</strong> HubSpot form editor work as they are. For forms from the <strong>legacy</strong> editor, add <code>legacy=\"1\"</code> to the shortcode.</li>\n<li>Add your website domain in HubSpot under the tracking code / domain settings. HubSpot marks submissions from domains that are not added as spam.</li>\n<li>The developer embed (no iframe) requires a Marketing Hub or Content Hub Professional or Enterprise subscription.</li>\n</ul>\n<h4>Usage</h4>\n<p>Enter your portal ID and region under <strong>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake</strong>.</p>\n<p><strong>Block editor:</strong> add the block &#8220;HubSpot form (FormWake)&#8221; or &#8220;HubSpot meeting (FormWake)&#8221; and paste the embed code from HubSpot (or the form ID / meeting link). The editor shows a placeholder and loads nothing from HubSpot; on the page the block behaves exactly like the shortcode.</p>\n<p><strong>Shortcode</strong> (Elementor, Divi, classic content and the block editor&#8217;s Shortcode block):</p>\n<pre><code>[formwake id=\"FORM-UUID\" min_height=\"400\"]\n</code></pre>\n<ul>\n<li><code>id</code> (required): the form ID (UUID) from the HubSpot embed code (<code>data-form-id</code>).</li>\n<li><code>min_height</code> (optional, default 400, max 3000): placeholder height in pixels to avoid layout shift.</li>\n<li><code>legacy</code> (optional): set to <code>1</code> for a form from HubSpot&#8217;s legacy form editor. Its embed code contains <code>hbspt.forms.create</code>.</li>\n</ul>\n<p>For a HubSpot meeting scheduler, use your meeting link from HubSpot <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Meetings (no portal ID needed):</p>\n<pre><code>[formwake_meeting url=\"https://meetings-eu1.hubspot.com/your-name\"]\n</code></pre>\n<ul>\n<li><code>url</code> (required): your HubSpot meeting link (<code>meetings.hubspot.com</code> or <code>meetings-eu1.hubspot.com</code>). You can paste the <code>data-src</code> from HubSpot&#8217;s embed code – parameters such as prefilled properties (<code>?interesse_an=…</code>) are kept. Use fixed values only – never personal data like an email address, as the link is visible in the page source.</li>\n<li><code>min_height</code> (optional, default 700, max 3000): placeholder height in pixels.</li>\n</ul>\n<p>To prefill personal values (e.g. from a link in an email), add them to the page URL instead, e.g. <code>/contact/?email=…</code> – HubSpot&#8217;s meetings script passes the page&#8217;s URL parameters to the scheduler. Note that such URLs also end up in server logs and analytics tools.</p>\n<h4>dataLayer payload</h4>\n<pre><code>{ event, form_id, instance_id, page_path, conversion_id }\n</code></pre>\n<p>The <code>conversion_id</code> field is only included on successful submissions. Legacy forms send no <code>instance_id</code>. <code>page_path</code> contains the path without query string.</p>\n<h4>Cookie banner exceptions</h4>\n<p>Under Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> FormWake <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Cookie banner, choose the consent tool your site uses. What each choice does:</p>\n<ul>\n<li><strong>Real Cookie Banner:</strong> adds <code>consent-skip-blocker=\"1\"</code>. Tested with FormWake.</li>\n<li><strong>CookieYes:</strong> blocks scripts by their address, so an attribute does not help. In CookieYes, open the Cookie Manager and move the HubSpot cookies (script URL pattern with hsforms.net) to &#8220;Necessary&#8221;. Tested with FormWake.</li>\n<li><strong>Cookiebot:</strong> adds <code>data-cookieconsent=\"ignore\"</code>. Based on Cookiebot&#8217;s documentation, not tested with FormWake yet.</li>\n<li><strong>Usercentrics:</strong> adds <code>data-uc-allowed=\"true\"</code>. Based on Usercentrics&#8217; documentation, not tested with FormWake yet.</li>\n<li><strong>OneTrust:</strong> adds <code>data-ot-ignore</code>. Based on OneTrust&#8217;s documentation, not tested with FormWake yet.</li>\n<li><strong>Complianz</strong> and <strong>Borlabs Cookie:</strong> nothing to add – they block scripts in the page HTML, while FormWake inserts the HubSpot scripts later in the browser. Not tested with FormWake yet; if forms are still blocked, check the HubSpot entries in your consent tool.</li>\n</ul>\n<p>The preset applies to forms only. Meeting schedulers keep following your cookie banner, because HubSpot loads its own tracking code inside the scheduler iframe (in our tests, forms did not load HubSpot&#8217;s tracking code). FormWake never touches the HubSpot tracking code itself – the <code>hubspotutk</code> cookie stays under your cookie banner&#8217;s control.</p>\n<p>The settings page also shows which cookie banner plugins it detected on your site – it never chooses one for you. If you keep forms blocked until consent instead, FormWake loads them as soon as the visitor consents, without a page reload.</p>\n<p>For other consent tools, use the <code>formwake_script_attributes</code> filter to add the attributes they need to leave the scripts alone (it receives the attributes of the chosen preset and can change them):</p>\n<pre><code>add_filter( 'formwake_script_attributes', function ( $attributes, $context ) {\n    $attributes['data-cookieconsent'] = 'ignore'; // Cookiebot\n    return $attributes;\n}, 10, 2 );\n</code></pre>\n<p>The <code>$context</code> parameter is <code>loader</code> (this plugin&#8217;s own script tags), <code>embed</code> (the HubSpot form scripts) or <code>meetings</code> (the HubSpot meetings script; it gets no preset). Please check with your legal advisor whether loading the HubSpot form script without consent is acceptable for your use case.</p>\n<h3>External services</h3>\n<p>This plugin embeds forms from <strong>HubSpot</strong> (HubSpot, Inc.), an external service. Without it, the plugin has no function.</p>\n<ul>\n<li><strong>What is loaded:</strong> the HubSpot form embed script from <code>js.hsforms.net</code> (region na1) or <code>js-{region}.hsforms.net</code> (e.g. <code>js-eu1.hsforms.net</code>), for legacy forms HubSpot&#8217;s <code>v2.js</code> from the same host. This script then loads the form and further resources from HubSpot domains.</li>\n<li><strong>When:</strong> only on pages that contain the <code>[formwake]</code> shortcode – with lazy loading enabled, only once a form comes close to the visible area of the page.</li>\n<li><strong>What data is sent:</strong> loading the script transmits the visitor&#8217;s IP address, browser information and the page URL to HubSpot, as with any external resource. When a visitor submits a form, the entered form data is sent to HubSpot and stored in the site owner&#8217;s HubSpot account. The plugin itself does not send any data to HubSpot from the server.</li>\n<li><strong>Meeting schedulers:</strong> the <code>[formwake_meeting]</code> shortcode loads HubSpot&#8217;s meetings embed script from <code>static.hsappstatic.net</code> and the scheduler page from <code>meetings.hubspot.com</code> / <code>meetings-{region}.hubspot.com</code> – only once the scheduler comes close to the visible area. When a visitor books a meeting, the entered data is sent to HubSpot and stored in the site owner&#8217;s HubSpot account.</li>\n<li><strong>Google reCAPTCHA:</strong> if CAPTCHA is enabled for a form in HubSpot, HubSpot&#8217;s form script also loads Google reCAPTCHA, which in turn loads fonts from <code>fonts.gstatic.com</code>. This transmits the visitor&#8217;s IP address and browser information to Google. FormWake cannot prevent this – turn off CAPTCHA in the form&#8217;s settings in HubSpot if you do not want it. Google terms of service: https://policies.google.com/terms – Google privacy policy: https://policies.google.com/privacy</li>\n<li>HubSpot terms of service: https://legal.hubspot.com/terms-of-service</li>\n<li>HubSpot privacy policy: https://legal.hubspot.com/privacy-policy</li>\n</ul>\n<p>The dataLayer events are only written to the <code>window.dataLayer</code> array in the visitor&#8217;s browser. No data is sent to Google or any other service unless the site owner has installed Google Tag Manager (or a similar tool) separately.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.8.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/formwake-for-hubspot/assets/screenshot-1.png?rev=3833667",
+            "caption": "Settings page: status box, cookie banner preset, all options in clear sections, and a sidebar that turns a pasted HubSpot embed code into the shortcode."
+        },
+        {
+            "src": "https://ps.w.org/formwake-for-hubspot/assets/screenshot-2.png?rev=3831222",
+            "caption": "A HubSpot form embedded with the [formwake] shortcode. The HubSpot script only loads when the form comes close to the viewport."
+        },
+        {
+            "src": "https://ps.w.org/formwake-for-hubspot/assets/screenshot-3.png?rev=3831222",
+            "caption": "Google Tag Manager preview: the hubspot_form_submit event with form_id, instance_id, conversion_id and page_path."
+        },
+        {
+            "src": "https://ps.w.org/formwake-for-hubspot/assets/screenshot-4.png?rev=3831222",
+            "caption": "A GTM Custom Event trigger on hubspot_form_submit – all you need to fire GA4 or Google Ads conversion tags."
+        },
+        {
+            "src": "https://ps.w.org/formwake-for-hubspot/assets/screenshot-5.png?rev=3833667",
+            "caption": "Block editor: the \"HubSpot form (FormWake)\" block with its settings. Paste the embed code from HubSpot – the editor shows a placeholder and loads nothing from HubSpot."
+        }
+    ],
+    "tags": {
+        "datalayer": "datalayer",
+        "forms": "forms",
+        "google-tag-manager": "google tag manager",
+        "hubspot": "hubspot",
+        "lazy-load": "lazy load"
+    },
+    "stable_tag": "0.8.0",
+    "versions": {
+        "0.1.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.1.0.zip",
+        "0.2.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.2.0.zip",
+        "0.3.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.3.0.zip",
+        "0.4.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.4.0.zip",
+        "0.5.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.5.0.zip",
+        "0.6.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.6.0.zip",
+        "0.7.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.7.0.zip",
+        "0.7.1": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.7.1.zip",
+        "0.8.0": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.0.8.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/formwake-for-hubspot.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/formwake-for-hubspot/assets/banner-772x250.png?rev=3831222",
+        "high": "https://ps.w.org/formwake-for-hubspot/assets/banner-1544x500.png?rev=3831222"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/formwake-for-hubspot/assets/icon-128x128.png?rev=3831222",
+        "2x": "https://ps.w.org/formwake-for-hubspot/assets/icon-256x256.png?rev=3831222"
+    },
+    "blocks": {
+        "formwake/meeting": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "formwake/meeting",
+            "title": "HubSpot meeting (FormWake)",
+            "category": "embed",
+            "icon": "calendar-alt",
+            "description": "A HubSpot meeting scheduler that loads only when it comes close to the visible area.",
+            "keywords": [
+                "hubspot",
+                "meeting",
+                "calendar",
+                "booking"
+            ],
+            "textdomain": "formwake-for-hubspot",
+            "attributes": {
+                "url": {
+                    "type": "string",
+                    "default": ""
+                },
+                "minHeight": {
+                    "type": "number",
+                    "default": 700
+                }
+            },
+            "supports": {
+                "html": false
+            },
+            "editorScript": "formwake-blocks"
+        },
+        "formwake/form": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "formwake/form",
+            "title": "HubSpot form (FormWake)",
+            "category": "embed",
+            "icon": "feedback",
+            "description": "A HubSpot form that loads only when it comes close to the visible area.",
+            "keywords": [
+                "hubspot",
+                "form",
+                "lazy"
+            ],
+            "textdomain": "formwake-for-hubspot",
+            "attributes": {
+                "formId": {
+                    "type": "string",
+                    "default": ""
+                },
+                "legacy": {
+                    "type": "boolean",
+                    "default": false
+                },
+                "minHeight": {
+                    "type": "number",
+                    "default": 400
+                }
+            },
+            "supports": {
+                "html": false
+            },
+            "editorScript": "formwake-blocks"
+        }
+    },
+    "block_assets": [],
+    "author_block_count": 1,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": [
+        {
+            "type": "plugin",
+            "slug": "formwake-for-hubspot",
+            "language": "de_DE",
+            "version": "0.8.0",
+            "updated": "2026-11-29 20:11:53",
+            "package": "https://downloads.wordpress.org/translation/plugin/formwake-for-hubspot/0.8.0/de_DE.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "formwake-for-hubspot",
+            "language": "de_DE_formal",
+            "version": "0.8.0",
+            "updated": "2026-11-29 19:39:15",
+            "package": "https://downloads.wordpress.org/translation/plugin/formwake-for-hubspot/0.8.0/de_DE_formal.zip"
+        }
+    ]
+}
