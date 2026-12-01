@@ -1,0 +1,75 @@
+{
+    "name": "Paiera Stablecoin Checkout for WooCommerce",
+    "slug": "paiera-stablecoin-checkout",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/paiera/\">paiera</a>",
+    "author_profile": "https://profiles.wordpress.org/paiera/",
+    "contributors": {
+        "paiera": {
+            "profile": "https://profiles.wordpress.org/paiera/",
+            "avatar": "https://secure.gravatar.com/avatar/a442cec6adb389ee9493665347a08a55d0ca85acf24305556254ead6ccb6b141?s=96&d=monsterid&r=g",
+            "display_name": "paiera"
+        }
+    },
+    "requires": "6.3",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/paiera-stablecoin-checkout/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-01 05:49:00",
+    "added": "2026-12-01",
+    "homepage": "https://docs.paiera.ai/api-reference/payments/create-payment",
+    "sections": {
+        "description": "<p>Accept stablecoin payments on Paiera Hosted Checkout using WooCommerce classic<br />\ncheckout or Checkout Blocks. WooCommerce creates the order in its store currency;<br />\nthe buyer chooses a supported stablecoin and network on the hosted checkout.</p>\n<p>For plugin support, contact support@paiera.ai.</p>\n<h3>External Services</h3>\n<p>This plugin relies on <a href=\"https://paiera.com/\" rel=\"nofollow ugc\">Paiera</a> to create and host stablecoin<br />\ncheckouts and confirm payments. A Paiera merchant account and API credentials<br />\nare required. Installing or activating the plugin alone does not send order<br />\ndata to Paiera.</p>\n<ul>\n<li>When a shopper selects Paiera and submits checkout, the store sends the<br />\npayment reference, order ID, amount, currency, description, product names,<br />\nquantities and prices, customer identifier and billing name (or billing<br />\ncompany as a fallback), valid billing email (when available), and the<br />\nstore&#8217;s return, cancellation and webhook URLs.<br />\nThe return URL includes the WooCommerce order key so the shopper can return<br />\nto the matching order. The store sends the merchant&#8217;s API key and API secret<br />\nto the Paiera API in an HTTP Basic authentication header over HTTPS.</li>\n<li>The store sends the payment reference to Paiera to retrieve payment status<br />\nafter a shopper returns or when an administrator checks the payment. The<br />\nstore also receives signed payment notifications from Paiera.</li>\n<li>Sandbox requests are sent to <code>api-test.paiera.com</code> and shoppers are redirected<br />\nto <code>checkout-test.paiera.com</code>. Production uses <code>api.paiera.com</code> and<br />\n  checkout.paiera.com.</li>\n</ul>\n<p>See the <a href=\"https://paiera.com/terms_and_conditions.html\" rel=\"nofollow ugc\">Paiera service terms</a>,<br />\n<a href=\"https://paiera.com/privacy_policy.html\" rel=\"nofollow ugc\">privacy policy</a>, and<br />\n<a href=\"https://docs.paiera.ai/api-reference/payments/create-payment\" rel=\"nofollow ugc\">payment API documentation</a>.</p>\n<h3>Payment behavior</h3>\n<ul>\n<li>POST /v1/payment/create creates a hosted checkout. Retries use the same<br />\nreference; ended payments require a new WooCommerce order.</li>\n<li>Browser returns and the order action &#8220;Check Paiera payment status&#8221; use<br />\nGET /v1/payment/retrieve. A browser redirect alone never marks an order paid.</li>\n<li>Signed payment webhooks validate the environment, order reference,<br />\ntransaction ID, amount and currency. Completion uses WooCommerce&#8217;s<br />\npayment_complete(); processing is held for confirmation, and an older event<br />\ncannot downgrade a paid order.</li>\n<li>WooCommerce does not initiate Paiera refunds from this version. Use the<br />\nmerchant&#8217;s Paiera refund workflow and reconcile the WooCommerce order as needed.</li>\n<li>Logs are under WooCommerce &gt; Status &gt; Logs (source: paiera-stablecoin).<br />\nThey contain diagnostic codes and trace IDs, not credentials or raw payloads.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Back up the existing plugin and its settings before upgrading. If switching<br />\nfrom another gateway, reconcile its outstanding payments before disabling it.</li>\n<li>Install this plugin, activate it alongside WooCommerce 8.3 or later, and open<br />\nWooCommerce &gt; Settings &gt; Payments &gt; Paiera Stablecoin Checkout. PHP OpenSSL<br />\nis required.</li>\n<li>Select the payment environment. Production is selected by default; choose<br />\nSandbox to test. Enter the API Key, API Secret and RSA Webhook<br />\nPublic Key for that environment from Paiera Portal &gt; Settings &gt; Developer.<br />\nThe Production and Sandbox tabs edit credentials only; the payment<br />\nenvironment setting determines where new orders are sent.<br />\nConfigure Paiera to sign webhooks and permit payment creation and retrieval.<br />\nKeep both credential sets configured if orders from both environments are<br />\nstill outstanding.</li>\n<li>Register the store&#8217;s HTTPS origin and server egress IP with Paiera as required.<br />\nAllow public HTTPS POST requests to the plugin&#8217;s webhook endpoints without login,<br />\nredirects, or cache interception. The plugin sends the appropriate URL as<br />\nnotify_url for each order; a second Portal subscription is not needed for these orders.</li>\n<li>The payment method is enabled by default, but only appears at checkout after<br />\nit is configured for the selected environment. Test a complete order in<br />\nSandbox, then switch to Production when ready. A currency accepted by<br />\nPaiera must be configured for the store. Use a separate test store to avoid<br />\nfulfilling sandbox orders in a live shop.</li>\n</ol>\n<p>To upgrade a prerelease installation, upload the new ZIP in WordPress and choose<br />\n&#8220;Replace current with uploaded&#8221;. If the old build used a different entry<br />\nfilename, activate Paiera Stablecoin Checkout for WooCommerce from the Plugins<br />\nscreen after replacement.</p>\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>Add Paiera Hosted Stablecoin Checkout.</li>\n<li>Add separate Sandbox and Production credentials, signed payment webhooks,<br />\nWooCommerce Checkout Blocks and HPOS support.</li>\n</ul>\n"
+    },
+    "short_description": "Accept stablecoin payments in WooCommerce with Paiera Hosted Checkout.",
+    "description": "<p>Accept stablecoin payments on Paiera Hosted Checkout using WooCommerce classic<br />\ncheckout or Checkout Blocks. WooCommerce creates the order in its store currency;<br />\nthe buyer chooses a supported stablecoin and network on the hosted checkout.</p>\n<p>For plugin support, contact support@paiera.ai.</p>\n<h3>External Services</h3>\n<p>This plugin relies on <a href=\"https://paiera.com/\" rel=\"nofollow ugc\">Paiera</a> to create and host stablecoin<br />\ncheckouts and confirm payments. A Paiera merchant account and API credentials<br />\nare required. Installing or activating the plugin alone does not send order<br />\ndata to Paiera.</p>\n<ul>\n<li>When a shopper selects Paiera and submits checkout, the store sends the<br />\npayment reference, order ID, amount, currency, description, product names,<br />\nquantities and prices, customer identifier and billing name (or billing<br />\ncompany as a fallback), valid billing email (when available), and the<br />\nstore&#8217;s return, cancellation and webhook URLs.<br />\nThe return URL includes the WooCommerce order key so the shopper can return<br />\nto the matching order. The store sends the merchant&#8217;s API key and API secret<br />\nto the Paiera API in an HTTP Basic authentication header over HTTPS.</li>\n<li>The store sends the payment reference to Paiera to retrieve payment status<br />\nafter a shopper returns or when an administrator checks the payment. The<br />\nstore also receives signed payment notifications from Paiera.</li>\n<li>Sandbox requests are sent to <code>api-test.paiera.com</code> and shoppers are redirected<br />\nto <code>checkout-test.paiera.com</code>. Production uses <code>api.paiera.com</code> and<br />\n  checkout.paiera.com.</li>\n</ul>\n<p>See the <a href=\"https://paiera.com/terms_and_conditions.html\" rel=\"nofollow ugc\">Paiera service terms</a>,<br />\n<a href=\"https://paiera.com/privacy_policy.html\" rel=\"nofollow ugc\">privacy policy</a>, and<br />\n<a href=\"https://docs.paiera.ai/api-reference/payments/create-payment\" rel=\"nofollow ugc\">payment API documentation</a>.</p>\n<h3>Payment behavior</h3>\n<ul>\n<li>POST /v1/payment/create creates a hosted checkout. Retries use the same<br />\nreference; ended payments require a new WooCommerce order.</li>\n<li>Browser returns and the order action &#8220;Check Paiera payment status&#8221; use<br />\nGET /v1/payment/retrieve. A browser redirect alone never marks an order paid.</li>\n<li>Signed payment webhooks validate the environment, order reference,<br />\ntransaction ID, amount and currency. Completion uses WooCommerce&#8217;s<br />\npayment_complete(); processing is held for confirmation, and an older event<br />\ncannot downgrade a paid order.</li>\n<li>WooCommerce does not initiate Paiera refunds from this version. Use the<br />\nmerchant&#8217;s Paiera refund workflow and reconcile the WooCommerce order as needed.</li>\n<li>Logs are under WooCommerce &gt; Status &gt; Logs (source: paiera-stablecoin).<br />\nThey contain diagnostic codes and trace IDs, not credentials or raw payloads.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/paiera-stablecoin-checkout.1.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "checkout": "checkout",
+        "payment-gateway": "payment gateway",
+        "stablecoin": "stablecoin",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/paiera-stablecoin-checkout.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/paiera-stablecoin-checkout.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "1x": "https://ps.w.org/paiera-stablecoin-checkout/assets/icon-128x128.png?rev=3836728",
+        "2x": "https://ps.w.org/paiera-stablecoin-checkout/assets/icon-256x256.png?rev=3836728"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

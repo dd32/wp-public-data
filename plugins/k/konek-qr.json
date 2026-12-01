@@ -1,0 +1,80 @@
+{
+    "name": "Konek QR",
+    "slug": "konek-qr",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/mochalvi/\">mochalvi</a>",
+    "author_profile": "https://profiles.wordpress.org/mochalvi/",
+    "contributors": {
+        "mochalvi": {
+            "profile": "https://profiles.wordpress.org/mochalvi/",
+            "avatar": "https://secure.gravatar.com/avatar/9b46223a09e321cd16b0fd02ea59d0c4e79459507d5c4bb5c9b0ba4e9fa0db88?s=96&d=monsterid&r=g",
+            "display_name": "mochalvi"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/konek-qr/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-01 04:39:00",
+    "added": "2026-12-01",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Konek QR turns the static QRIS you already have (from GoPay, ShopeePay, DANA, your bank and others) into a dynamic QRIS per order. Each order gets its own QR with a unique total, so the payment is recognised automatically by the Konek QR Listener app on your phone, which reads the payment notification of your merchant app.</p>\n<ul>\n<li>Payment method &#8220;QRIS&#8221; for the classic checkout and the Cart/Checkout blocks.</li>\n<li>The order-received page shows the QR, the exact amount to pay (including the unique code), a countdown, and updates by itself when the payment is detected.</li>\n<li>Signed webhooks (Standard Webhooks) mark the order paid, or cancel it when the QR expires unpaid.</li>\n<li>Test mode with a <code>kq_test_</code> API key: test QR codes cannot be paid, you simulate the payment in the Konek QR dashboard.</li>\n<li>Compatible with WooCommerce High-Performance Order Storage (HPOS).</li>\n</ul>\n<p>Konek QR never receives or holds your money: buyers pay your own QRIS, and the funds settle to your QRIS account through your QRIS provider as usual. Konek QR is an independent service and is not a payment service provider.</p>\n<h4>What you need</h4>\n<ul>\n<li>A Konek QR account with a verified QRIS: <a href=\"https://konekqr.web.id\" rel=\"nofollow ugc\">konekqr.web.id</a>.</li>\n<li>The Konek QR Listener app on an Android phone that receives your merchant app&#8217;s payment notifications.</li>\n<li>A store in Indonesian rupiah (IDR) with whole-rupiah totals.</li>\n</ul>\n<h3>External services</h3>\n<p>This plugin connects to the Konek QR service, which is required for it to work.</p>\n<ul>\n<li><strong>API (<code>https://api.konekqr.web.id</code>)</strong>: called from your server with your API key. When a buyer chooses QRIS, the plugin sends the order total, the invoice title (by default &#8220;Order&#8221; and the order number), a reference made from the order id, the WooCommerce order id in the invoice metadata, the chosen QRIS id if set, and the order-received URL. It does not send the buyer&#8217;s name, email, address or the cart contents. The plugin also reads the invoice status (while the payment page is open), cancels the invoice when the order is cancelled, and lists your QRIS when you press &#8220;Test connection&#8221;.</li>\n<li><strong>Webhooks</strong>: Konek QR sends signed payment events (payment.paid, payment.expired, payment.cancelled) to your site at <code>/wp-json/konek-qr/v1/webhook</code>.</li>\n<li><strong>Payment page and QR image (<code>https://pay.konekqr.web.id</code>)</strong>: the buyer&#8217;s browser loads the QR image of the invoice from this host and can open its payment page. This exposes the buyer&#8217;s IP address and browser details to Konek QR.</li>\n</ul>\n<p>Konek QR terms of service: https://konekqr.web.id/legal/terms<br />\nKonek QR privacy policy: https://konekqr.web.id/legal/privacy<br />\nKonek QR pricing: https://konekqr.web.id/pricing</p>\n",
+        "installation": "<ol>\n<li>Install and activate the plugin (WooCommerce must be active).</li>\n<li>In the Konek QR dashboard, create an API key (<code>kq_live_…</code>, or <code>kq_test_…</code> to try it first).</li>\n<li>Go to WooCommerce &gt; Settings &gt; Payments &gt; QRIS (Konek QR), paste the API key and save. Press &#8220;Test connection&#8221;.</li>\n<li>Copy the webhook URL shown in the settings. In the Konek QR dashboard, add it under Webhooks (live or test, matching your key) with the events payment.paid, payment.expired and payment.cancelled, then paste its signing secret (<code>whsec_…</code>) in the plugin settings and save.</li>\n<li>Enable the payment method.</li>\n</ol>\n<p>Your site must use https for webhooks. Without webhooks, the payment page still checks the invoice while the buyer keeps it open, but a buyer who closes the page early is only marked paid through webhooks.</p>\n",
+        "faq": "\n<h4>\nWhy does the buyer pay a slightly different amount?\n</h4>\n<p>\n<p>Each invoice adds a small unique code (Rp1 to Rp499) to the total so the payment can be matched to its order. The order-received page shows the exact amount, and the WooCommerce order keeps its original total; the order note records the amount paid.</p>\n</p>\n<h4>\nWhat happens when the QR expires?\n</h4>\n<p>\n<p>The order is cancelled and stock is returned (by the payment.expired webhook). If the buyer still paid within 24 hours of expiry, Konek QR reports it as paid late and the plugin completes the order with a note, so check stock before shipping.</p>\n</p>\n<h4>\nCan I test without real money?\n</h4>\n<p>\n<p>Yes. Use a <code>kq_test_</code> API key and a test webhook endpoint. Test QR codes cannot be paid; use &#8220;Simulasikan lunas&#8221; in the Konek QR dashboard and the order is marked paid.</p>\n</p>\n<h4>\nWhere do I see what happened?\n</h4>\n<p>\n<p>Order notes record every invoice and payment. Turn on &#8220;Debug log&#8221; to write events to WooCommerce &gt; Status &gt; Logs (source <code>konek-qr</code>). API keys and secrets are never logged.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "Accept QRIS in WooCommerce with a dynamic QR per order, made from your own static QRIS. Money goes straight to your QRIS account.",
+    "description": "<p>Konek QR turns the static QRIS you already have (from GoPay, ShopeePay, DANA, your bank and others) into a dynamic QRIS per order. Each order gets its own QR with a unique total, so the payment is recognised automatically by the Konek QR Listener app on your phone, which reads the payment notification of your merchant app.</p>\n<ul>\n<li>Payment method &#8220;QRIS&#8221; for the classic checkout and the Cart/Checkout blocks.</li>\n<li>The order-received page shows the QR, the exact amount to pay (including the unique code), a countdown, and updates by itself when the payment is detected.</li>\n<li>Signed webhooks (Standard Webhooks) mark the order paid, or cancel it when the QR expires unpaid.</li>\n<li>Test mode with a <code>kq_test_</code> API key: test QR codes cannot be paid, you simulate the payment in the Konek QR dashboard.</li>\n<li>Compatible with WooCommerce High-Performance Order Storage (HPOS).</li>\n</ul>\n<p>Konek QR never receives or holds your money: buyers pay your own QRIS, and the funds settle to your QRIS account through your QRIS provider as usual. Konek QR is an independent service and is not a payment service provider.</p>\n<h4>What you need</h4>\n<ul>\n<li>A Konek QR account with a verified QRIS: <a href=\"https://konekqr.web.id\" rel=\"nofollow ugc\">konekqr.web.id</a>.</li>\n<li>The Konek QR Listener app on an Android phone that receives your merchant app&#8217;s payment notifications.</li>\n<li>A store in Indonesian rupiah (IDR) with whole-rupiah totals.</li>\n</ul>\n<h3>External services</h3>\n<p>This plugin connects to the Konek QR service, which is required for it to work.</p>\n<ul>\n<li><strong>API (<code>https://api.konekqr.web.id</code>)</strong>: called from your server with your API key. When a buyer chooses QRIS, the plugin sends the order total, the invoice title (by default &#8220;Order&#8221; and the order number), a reference made from the order id, the WooCommerce order id in the invoice metadata, the chosen QRIS id if set, and the order-received URL. It does not send the buyer&#8217;s name, email, address or the cart contents. The plugin also reads the invoice status (while the payment page is open), cancels the invoice when the order is cancelled, and lists your QRIS when you press &#8220;Test connection&#8221;.</li>\n<li><strong>Webhooks</strong>: Konek QR sends signed payment events (payment.paid, payment.expired, payment.cancelled) to your site at <code>/wp-json/konek-qr/v1/webhook</code>.</li>\n<li><strong>Payment page and QR image (<code>https://pay.konekqr.web.id</code>)</strong>: the buyer&#8217;s browser loads the QR image of the invoice from this host and can open its payment page. This exposes the buyer&#8217;s IP address and browser details to Konek QR.</li>\n</ul>\n<p>Konek QR terms of service: https://konekqr.web.id/legal/terms<br />\nKonek QR privacy policy: https://konekqr.web.id/legal/privacy<br />\nKonek QR pricing: https://konekqr.web.id/pricing</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/konek-qr.1.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "indonesia": "indonesia",
+        "payment-gateway": "payment gateway",
+        "qr-code": "qr code",
+        "qris": "QRIS",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/konek-qr.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/konek-qr.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/konek-qr/assets/banner-772x250.png?rev=3836574",
+        "high": "https://ps.w.org/konek-qr/assets/banner-1544x500.png?rev=3836574"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/konek-qr/assets/icon-128x128.png?rev=3836574",
+        "2x": "https://ps.w.org/konek-qr/assets/icon-256x256.png?rev=3836574"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
