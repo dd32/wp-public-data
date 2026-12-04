@@ -1,0 +1,106 @@
+{
+    "name": "Pagehaven – Orphan Finder &amp; Link Inserter",
+    "slug": "pagehaven",
+    "version": "0.8.2",
+    "author": "<a href=\"https://profiles.wordpress.org/corvet/\">corvet</a>",
+    "author_profile": "https://profiles.wordpress.org/corvet/",
+    "contributors": {
+        "corvet": {
+            "profile": "https://profiles.wordpress.org/corvet/",
+            "avatar": "https://secure.gravatar.com/avatar/2a7969a3f4d01407f4ffb38ebe3697cab4e2b2993465b3cff4b373651338644e?s=96&d=monsterid&r=g",
+            "display_name": "corvet"
+        }
+    },
+    "requires": "5.8",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/pagehaven/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-04 03:38:00",
+    "added": "2026-11-23",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Pagehaven is an internal linking workflow for sites that write with AI or an editor, and want full control over every link.</p>\n<ol>\n<li><strong>Scan</strong> the site. The plugin counts inbound internal links for every article and lists the orphans (no inbound links) and the weak articles (one inbound link). The scan runs in small steps, so it is safe on slow hosting.</li>\n<li><strong>Export</strong> the article list (JSON or CSV): URL, category, Yoast focus keyword, word count, H2 headings, internal links in and out. For the donor articles you choose, export the full text too.</li>\n<li><strong>Ask any AI</strong> (ChatGPT, Claude, Gemini or a person) for link edits. Pick an orphan and the plugin builds a ready prompt with the best-matching donor articles and their text, so there is nothing to attach. For bigger batches, use the export files and the general prompt instead.</li>\n<li><strong>Apply</strong> the edits: upload the JSON file or paste the AI&#8217;s reply (code fences and chatter around the JSON are ignored). The plugin shows a preview of every insertion, you tick what to apply, and every change can be undone later from the history.</li>\n</ol>\n<p><strong>Why it is different</strong></p>\n<ul>\n<li>Bring your own AI. Nothing is sent anywhere, and there are no credits or subscriptions.</li>\n<li>Works in any language: the plugin does not analyse language, your AI writes the sentence in the language of the donor article.</li>\n<li>Nothing changes until you approve it in the preview.</li>\n<li>The inserted sentence is saved in the history and can be removed with one click. Each change also creates a normal post revision.</li>\n<li>Only simple HTML is allowed in an inserted sentence: a link, bold and italic.</li>\n</ul>\n<p><strong>What the preview checks</strong></p>\n<ul>\n<li>The donor article exists and you may edit it.</li>\n<li>The words the sentence goes after are found, and only once.</li>\n<li>The sentence is not placed inside an existing link.</li>\n<li>The article does not already contain this link.</li>\n</ul>\n<p><strong>Safe by design</strong></p>\n<ul>\n<li>Administrator-only screens, nonces on every action, capability checks per article on every edit.</li>\n<li>The uploaded file is read from the temporary upload location and is not stored on your server.</li>\n<li>No external requests, no tracking.</li>\n</ul>\n<h4>Edits file format</h4>\n<pre><code>{\n  \"edits\": [\n    {\n      \"post_id\": 123,\n      \"insert_after\": \"exact words from the donor article\",\n      \"text_html\": \"See also our guide to &lt;a href=\\\"https://example.com/target/\\\"&gt;the target topic&lt;/a&gt;.\",\n      \"note\": \"optional\"\n    }\n  ]\n}\n</code></pre>\n<p>Up to 200 edits and 1 MB per file.</p>\n<h3>For developers</h3>\n<p>The plugin has a few hooks that add-ons can use.</p>\n<ul>\n<li><code>pagehaven_max_edits</code> (filter): number of edits read from one file. Default 200.</li>\n<li><code>pagehaven_prompt_donors</code> (filter): number of donor articles in a built prompt. Default 3.</li>\n<li><code>pagehaven_prompt_pool</code> (filter): how many recent posts are searched for donors. Default 500.</li>\n<li><code>pagehaven_prompt_donor_chars</code> (filter): characters of each donor&#8217;s text in a built prompt. Default 6000.</li>\n<li><code>pagehaven_parsed_edits</code> (filter): the edits read from the uploaded file.</li>\n<li><code>pagehaven_evaluate_edit</code> (filter): the check result for one edit.</li>\n<li><code>pagehaven_export_data</code> (filter): the export data before it is sent.</li>\n<li><code>pagehaven_edit_applied</code> (action): after an edit was applied. Arguments: donor post ID, edit, target info.</li>\n<li><code>pagehaven_edit_undone</code> (action): after an edit was undone. Arguments: donor post ID, history entry.</li>\n<li><code>pagehaven_after_cards</code> (action): print your own card below the built-in ones.</li>\n</ul>\n",
+        "faq": "\n<h4>\nDoes it send my content to an AI service?\n</h4>\n<p>\n<p>No. The plugin only creates files you download and reads files you upload. You choose where to use them.</p>\n</p>\n<h4>\nWhat does the built prompt contain?\n</h4>\n<p>\n<p>The title and URL of the orphan article, and the text of up to three donor articles from the whole site that mention the same names as the orphan (for example place names from its title and focus keyword; common words such as &#8220;road&#8221; or &#8220;trip&#8221; are ignored). Articles that already link to the orphan are skipped. You copy the prompt yourself; the plugin sends nothing.</p>\n</p>\n<h4>\nDoes it need Yoast SEO?\n</h4>\n<p>\n<p>No. If Yoast SEO is active, the focus keyword is added to the export.</p>\n</p>\n<h4>\nWill a link stay if I deactivate the plugin?\n</h4>\n<p>\n<p>Yes. Links are written into the article content like any link you add by hand.</p>\n</p>\n<h4>\nHow do I undo a change?\n</h4>\n<p>\n<p>Open the history below the upload form and press Undo. If the article was edited afterwards and the sentence can no longer be found exactly once, restore the previous version from the post revisions.</p>\n</p>\n<h4>\nWhich content does it cover?\n</h4>\n<p>\n<p>Published posts and pages.</p>\n</p>\n\n",
+        "changelog": "<h4>0.8.2</h4>\n<ul>\n<li>New: &#8220;Build prompt&#8221; for an orphan. A self-contained prompt with the best-matching donor articles and their text, nothing to attach.</li>\n<li>New: paste the AI&#8217;s JSON reply into a box instead of saving a file. Code fences and text around the JSON are ignored.</li>\n</ul>\n<h4>0.7.2</h4>\n<ul>\n<li>First public release.</li>\n<li>Prompt and file format for your AI on the apply screen, &#8220;Copy IDs&#8221; for orphans.</li>\n<li>Preview, history and one-click undo for every inserted sentence.</li>\n<li>Hooks for add-ons.</li>\n</ul>\n"
+    },
+    "short_description": "Find orphan articles, build a ready prompt for any AI, then preview, apply and undo internal link insertions. No cloud, no subscription.",
+    "description": "<p>Pagehaven is an internal linking workflow for sites that write with AI or an editor, and want full control over every link.</p>\n<ol>\n<li><strong>Scan</strong> the site. The plugin counts inbound internal links for every article and lists the orphans (no inbound links) and the weak articles (one inbound link). The scan runs in small steps, so it is safe on slow hosting.</li>\n<li><strong>Export</strong> the article list (JSON or CSV): URL, category, Yoast focus keyword, word count, H2 headings, internal links in and out. For the donor articles you choose, export the full text too.</li>\n<li><strong>Ask any AI</strong> (ChatGPT, Claude, Gemini or a person) for link edits. Pick an orphan and the plugin builds a ready prompt with the best-matching donor articles and their text, so there is nothing to attach. For bigger batches, use the export files and the general prompt instead.</li>\n<li><strong>Apply</strong> the edits: upload the JSON file or paste the AI&#8217;s reply (code fences and chatter around the JSON are ignored). The plugin shows a preview of every insertion, you tick what to apply, and every change can be undone later from the history.</li>\n</ol>\n<p><strong>Why it is different</strong></p>\n<ul>\n<li>Bring your own AI. Nothing is sent anywhere, and there are no credits or subscriptions.</li>\n<li>Works in any language: the plugin does not analyse language, your AI writes the sentence in the language of the donor article.</li>\n<li>Nothing changes until you approve it in the preview.</li>\n<li>The inserted sentence is saved in the history and can be removed with one click. Each change also creates a normal post revision.</li>\n<li>Only simple HTML is allowed in an inserted sentence: a link, bold and italic.</li>\n</ul>\n<p><strong>What the preview checks</strong></p>\n<ul>\n<li>The donor article exists and you may edit it.</li>\n<li>The words the sentence goes after are found, and only once.</li>\n<li>The sentence is not placed inside an existing link.</li>\n<li>The article does not already contain this link.</li>\n</ul>\n<p><strong>Safe by design</strong></p>\n<ul>\n<li>Administrator-only screens, nonces on every action, capability checks per article on every edit.</li>\n<li>The uploaded file is read from the temporary upload location and is not stored on your server.</li>\n<li>No external requests, no tracking.</li>\n</ul>\n<h4>Edits file format</h4>\n<pre><code>{\n  \"edits\": [\n    {\n      \"post_id\": 123,\n      \"insert_after\": \"exact words from the donor article\",\n      \"text_html\": \"See also our guide to &lt;a href=\\\"https://example.com/target/\\\"&gt;the target topic&lt;/a&gt;.\",\n      \"note\": \"optional\"\n    }\n  ]\n}\n</code></pre>\n<p>Up to 200 edits and 1 MB per file.</p>\n<h3>For developers</h3>\n<p>The plugin has a few hooks that add-ons can use.</p>\n<ul>\n<li><code>pagehaven_max_edits</code> (filter): number of edits read from one file. Default 200.</li>\n<li><code>pagehaven_prompt_donors</code> (filter): number of donor articles in a built prompt. Default 3.</li>\n<li><code>pagehaven_prompt_pool</code> (filter): how many recent posts are searched for donors. Default 500.</li>\n<li><code>pagehaven_prompt_donor_chars</code> (filter): characters of each donor&#8217;s text in a built prompt. Default 6000.</li>\n<li><code>pagehaven_parsed_edits</code> (filter): the edits read from the uploaded file.</li>\n<li><code>pagehaven_evaluate_edit</code> (filter): the check result for one edit.</li>\n<li><code>pagehaven_export_data</code> (filter): the export data before it is sent.</li>\n<li><code>pagehaven_edit_applied</code> (action): after an edit was applied. Arguments: donor post ID, edit, target info.</li>\n<li><code>pagehaven_edit_undone</code> (action): after an edit was undone. Arguments: donor post ID, history entry.</li>\n<li><code>pagehaven_after_cards</code> (action): print your own card below the built-in ones.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/pagehaven.0.8.2.zip",
+    "upgrade_notice": {
+        "0.8.2": "<p>Adds a ready prompt per orphan and a paste box for the AI&#039;s reply.</p>",
+        "0.7.2": "<p>First public release.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/pagehaven/assets/screenshot-1.png?rev=3819593",
+            "caption": "Scan result: orphans, weak articles and progress."
+        },
+        {
+            "src": "https://ps.w.org/pagehaven/assets/screenshot-2.png?rev=3819593",
+            "caption": "Export of the article list or the full text of chosen donors."
+        },
+        {
+            "src": "https://ps.w.org/pagehaven/assets/screenshot-3.png?rev=3819593",
+            "caption": "Prompt for your AI and the edits file format."
+        },
+        {
+            "src": "https://ps.w.org/pagehaven/assets/screenshot-4.png?rev=3819593",
+            "caption": "Preview of insertions before anything is applied."
+        },
+        {
+            "src": "https://ps.w.org/pagehaven/assets/screenshot-5.png?rev=3819593",
+            "caption": "History with one-click undo."
+        }
+    ],
+    "tags": {
+        "internal-linking": "internal linking",
+        "internal-links": "internal links",
+        "links": "links",
+        "orphan-pages": "orphan pages",
+        "seo": "seo"
+    },
+    "stable_tag": "0.8.2",
+    "versions": {
+        "0.8.2": "https://downloads.wordpress.org/plugin/pagehaven.0.8.2.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/pagehaven.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/pagehaven/assets/banner-772x250.png?rev=3817399",
+        "high": "https://ps.w.org/pagehaven/assets/banner-1544x500.png?rev=3817399"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/pagehaven/assets/icon-128x128.png?rev=3817399",
+        "2x": "https://ps.w.org/pagehaven/assets/icon-256x256.png?rev=3817399"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [
+        {
+            "filename": "blueprint.json",
+            "url": "https://wordpress.org/plugins/wp-json/plugins/v1/plugin/pagehaven/blueprint.json?rev=3843690"
+        }
+    ],
+    "preview_link": "https://wordpress.org/plugins/pagehaven/?preview=1",
+    "language_packs": []
+}
