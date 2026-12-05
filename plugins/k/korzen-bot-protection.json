@@ -1,0 +1,88 @@
+{
+    "name": "Korzen Bot Protection",
+    "slug": "korzen-bot-protection",
+    "version": "3.2.0",
+    "author": "<a href=\"https://profiles.wordpress.org/korzen/\">korzen</a>",
+    "author_profile": "https://profiles.wordpress.org/korzen/",
+    "contributors": {
+        "korzen": {
+            "profile": "https://profiles.wordpress.org/korzen/",
+            "avatar": "https://secure.gravatar.com/avatar/b29267ca2b9dca6e7abf3f3021ec7c22a19f5cf52dbc4a973e1999b030edcf7f?s=96&d=monsterid&r=g",
+            "display_name": "korzen"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.1.5",
+    "requires_php": "8.2",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/korzen-bot-protection/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-05 13:27:00",
+    "added": "2026-12-05",
+    "homepage": "https://korzen.dev/bot-protection/docs/wordpress",
+    "sections": {
+        "description": "<p>Korzen Bot Protection distinguishes people from bots before the actions bots abuse: creating accounts (spam registrations and fake sign-ups), guessing passwords, and buying out stock or testing stolen cards at checkout. This plugin connects your site to it without code:</p>\n<ul>\n<li>It loads Korzen&#8217;s tag on your pages and the login page, which reads the browser itself.</li>\n<li>Before a login, a registration (WordPress&#8217;s and WooCommerce&#8217;s) and a WooCommerce checkout (classic and block), your server asks Bot Protection about the request.</li>\n<li>Comments, Contact Form 7&#8217;s forms and WPForms&#8217; forms are asked about too, once you turn each on, monitored first: a comment Bot Protection blocks goes to the spam queue, where you can still approve it; a Contact Form 7 form gets its spam message and sends no mail; a WPForms form shows the refusal and saves no entry.</li>\n<li>In <strong>monitor</strong> mode it only asks: everyone goes through, and the decisions show in your Korzen dashboard. In <strong>block</strong> mode it refuses what Bot Protection blocks.</li>\n<li>Optionally, the protected actions <strong>require the tag&#8217;s token</strong>: a script that never loads your pages is refused. Turn it on in monitor mode first, and watch who would be refused in your dashboard.</li>\n<li>There is <strong>no CAPTCHA</strong> and no puzzle: people register, log in and pay as before, while the tag reads the browser in the background.</li>\n</ul>\n<p>You need a Korzen account: https://korzen.dev/bot-protection</p>\n<p>The guide: https://korzen.dev/bot-protection/docs/wordpress</p>\n<h3>External services</h3>\n<p>This plugin connects to Korzen Bot Protection, a service by Korzen (https://korzen.dev), to tell people from bots.</p>\n<ul>\n<li>On every page and the login page, the visitor&#8217;s browser loads Korzen&#8217;s tag from korzen.dev, which sends Korzen what it reads of the browser and how the visitor uses the page, and keeps a token in the <code>_kz</code> cookie.</li>\n<li>Before a login, a registration, a checkout, and a comment or a contact form when you turn them on, your server sends Korzen the visitor&#8217;s IP address, User-Agent, a few request headers (Accept, Accept-Encoding, Accept-Language, the Sec-CH-UA and Sec-Fetch headers, Upgrade-Insecure-Requests), the names of the request&#8217;s headers in the order they came (never their values), the <code>_kz</code> token, the request&#8217;s method and which action it is. It never sends the password, the email, the order or what a comment or a form says.</li>\n</ul>\n<p>Terms: https://korzen.dev/legal/terms<br />\nPrivacy policy: https://korzen.dev/legal/privacy</p>\n",
+        "installation": "<ol>\n<li>Install and activate the plugin.</li>\n<li>In your Korzen dashboard, open the Set-up page and copy the site key and an API key.</li>\n<li>In WordPress, open Settings &gt; Korzen Bot Protection, paste both keys, and save. Start in monitor mode.</li>\n<li>Watch the decisions in your dashboard for a few days, then switch to block mode.</li>\n</ol>\n<p>To keep the API key out of the database, add it to wp-config.php instead:</p>\n<pre><code>define( 'KORZEN_API_KEY', 'your API key' );\n</code></pre>\n<p>Behind a load balancer, a proxy or Cloudflare, set &#8220;Visitor&#8217;s IP&#8221; to match, or every visitor looks like your proxy. Behind several proxies of your own (a CDN in front of your load balancer), choose the X-Forwarded-For entry and set &#8220;Proxies in front&#8221; to how many there are: the entry your outermost proxy wrote is read.</p>\n<p>Behind Amazon CloudFront, Azure Front Door, Vercel, bunny.net, Google Cloud&#8217;s load balancer or Fastly, set &#8220;CDN&#8221; to it, and turn on the header the settings page names: the CDN forwards the visitor&#8217;s TLS fingerprint (JA4), which Bot Protection reads. Name a CDN only if your server takes traffic from it alone: anyone who reaches the server another way could send that header.</p>\n<p>If a custom rule on your Korzen Custom rules page lets your own monitor or script through by a secret header, put that header&#8217;s name in &#8220;Custom rules&#8217; headers&#8221; (by commas, such as X-Monitor-Key): the plugin then sends it with each decision. A cookie, Authorization and the other headers a rule may not name are never sent.</p>\n",
+        "faq": "\n<h4>\nIs it an anti-spam plugin?\n</h4>\n<p>\n<p>For spam registrations, yes: it stops the scripts that create accounts on WordPress and WooCommerce, and the logins and checkouts they try next. For comments, Contact Form 7 and WPForms, it stops the bots that submit them, once you turn each on in the settings (monitor first, then block). Spam a person types is judged by its text, which a content filter such as Akismet does: use both.</p>\n</p>\n<h4>\nDoes each comment or contact form count as a decision?\n</h4>\n<p>\n<p>Yes: each one asked is one decision on your Korzen plan, as a login or a registration is. Turn on only the forms bots reach on your site, and watch them in monitor mode first.</p>\n</p>\n<h4>\nWhat happens if Korzen is down?\n</h4>\n<p>\n<p>Everyone goes through. The plugin waits at most 200 ms for an answer, and treats no answer as allow.</p>\n</p>\n<h4>\nWhat does a blocked visitor see?\n</h4>\n<p>\n<p>The form&#8217;s usual error area says the request was refused, without saying why, and gives the decision&#8217;s reference, so a person refused by mistake can give it to you; search it in your Korzen dashboard.</p>\n</p>\n<h4>\nDoes it protect XML-RPC or the REST API?\n</h4>\n<p>\n<p>XML-RPC logins, yes: the oldest way to try passwords in bulk. Each login on <code>xmlrpc.php</code> is asked as <code>/xmlrpc.php</code>, every one of a <code>system.multicall</code> in turn, without requiring the tag&#8217;s token, since the apps that use XML-RPC never run it. In block mode a block refuses one, and once one is refused the rest of that request are refused too. If nothing on your site uses XML-RPC, turn it off.</p>\n<p>REST API logins (application passwords) are not asked: they come from apps you set up, not from a form.</p>\n</p>\n<h4>\nWhat does the plugin store?\n</h4>\n<p>\n<p>Its settings, in one option: the API key (unless wp-config.php holds it), the site key, the mode, where the visitor&#8217;s IP comes from and behind how many proxies, the CDN in front, whether the tag&#8217;s token is required, the names of the custom rules&#8217; headers, and whether comments, Contact Form 7 and WPForms are asked about. Deleting the plugin removes them. It stores nothing about visitors.</p>\n</p>\n\n",
+        "changelog": "<h4>3.2.0</h4>\n<ul>\n<li>Comments, Contact Form 7 and WPForms are asked about, each once you turn it on in the settings: off by default, then monitor (nobody refused) or block. A comment Bot Protection blocks goes to the spam queue; a Contact Form 7 submission gets its spam message and sends no mail; a WPForms submission shows the refusal and saves no entry.</li>\n<li>&#8220;Proxies in front&#8221;: the visitor&#8217;s IP read behind several proxies of your own.</li>\n<li>A CORS preflight goes through with no decision, and a refusal names the decision&#8217;s reference.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>The first release: the tag on every page and the login page, and Bot Protection asked before a login, a registration (WordPress&#8217;s and WooCommerce&#8217;s) and a WooCommerce checkout (classic and block), in monitor or block mode, failing open (a challenge without a challenge page included); optionally, the tag&#8217;s token required on those actions; a decoyed refusal answered by the theme&#8217;s <code>korzen_bot_protection_decoy</code>, or else by the default decoy, <code>202</code> with <code>{}</code>.</li>\n</ul>\n"
+    },
+    "short_description": "Stops spam registrations, fake sign-ups, login attacks and comment and contact form bots on WordPress and WooCommerce, with no CAPTCHA.",
+    "description": "<p>Korzen Bot Protection distinguishes people from bots before the actions bots abuse: creating accounts (spam registrations and fake sign-ups), guessing passwords, and buying out stock or testing stolen cards at checkout. This plugin connects your site to it without code:</p>\n<ul>\n<li>It loads Korzen&#8217;s tag on your pages and the login page, which reads the browser itself.</li>\n<li>Before a login, a registration (WordPress&#8217;s and WooCommerce&#8217;s) and a WooCommerce checkout (classic and block), your server asks Bot Protection about the request.</li>\n<li>Comments, Contact Form 7&#8217;s forms and WPForms&#8217; forms are asked about too, once you turn each on, monitored first: a comment Bot Protection blocks goes to the spam queue, where you can still approve it; a Contact Form 7 form gets its spam message and sends no mail; a WPForms form shows the refusal and saves no entry.</li>\n<li>In <strong>monitor</strong> mode it only asks: everyone goes through, and the decisions show in your Korzen dashboard. In <strong>block</strong> mode it refuses what Bot Protection blocks.</li>\n<li>Optionally, the protected actions <strong>require the tag&#8217;s token</strong>: a script that never loads your pages is refused. Turn it on in monitor mode first, and watch who would be refused in your dashboard.</li>\n<li>There is <strong>no CAPTCHA</strong> and no puzzle: people register, log in and pay as before, while the tag reads the browser in the background.</li>\n</ul>\n<p>You need a Korzen account: https://korzen.dev/bot-protection</p>\n<p>The guide: https://korzen.dev/bot-protection/docs/wordpress</p>\n<h3>External services</h3>\n<p>This plugin connects to Korzen Bot Protection, a service by Korzen (https://korzen.dev), to tell people from bots.</p>\n<ul>\n<li>On every page and the login page, the visitor&#8217;s browser loads Korzen&#8217;s tag from korzen.dev, which sends Korzen what it reads of the browser and how the visitor uses the page, and keeps a token in the <code>_kz</code> cookie.</li>\n<li>Before a login, a registration, a checkout, and a comment or a contact form when you turn them on, your server sends Korzen the visitor&#8217;s IP address, User-Agent, a few request headers (Accept, Accept-Encoding, Accept-Language, the Sec-CH-UA and Sec-Fetch headers, Upgrade-Insecure-Requests), the names of the request&#8217;s headers in the order they came (never their values), the <code>_kz</code> token, the request&#8217;s method and which action it is. It never sends the password, the email, the order or what a comment or a form says.</li>\n</ul>\n<p>Terms: https://korzen.dev/legal/terms<br />\nPrivacy policy: https://korzen.dev/legal/privacy</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/korzen-bot-protection.3.2.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/korzen-bot-protection/assets/screenshot-1.png?rev=3845853",
+            "caption": "The settings: the two keys from your Korzen dashboard, monitor or block mode, where the visitor's IP comes from, and whether the tag's token is required."
+        },
+        {
+            "src": "https://ps.w.org/korzen-bot-protection/assets/screenshot-2.png?rev=3845853",
+            "caption": "In block mode, a checkout Bot Protection blocks: the shopper sees the store's usual error, never the reason."
+        }
+    ],
+    "tags": {
+        "anti-spam": "anti-spam",
+        "bot-protection": "bot protection",
+        "fake-signups": "fake signups",
+        "login-protection": "login protection",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "3.2.0",
+    "versions": {
+        "3.1.0": "https://downloads.wordpress.org/plugin/korzen-bot-protection.3.1.0.zip",
+        "3.2.0": "https://downloads.wordpress.org/plugin/korzen-bot-protection.3.2.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/korzen-bot-protection.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/korzen-bot-protection/assets/banner-772x250.png?rev=3845853",
+        "high": "https://ps.w.org/korzen-bot-protection/assets/banner-1544x500.png?rev=3845853"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/korzen-bot-protection/assets/icon-128x128.png?rev=3845853",
+        "2x": "https://ps.w.org/korzen-bot-protection/assets/icon-256x256.png?rev=3845853"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
