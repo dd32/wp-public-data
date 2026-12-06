@@ -1,0 +1,93 @@
+{
+    "name": "Evolurise Scoped API Keys for WooCommerce",
+    "slug": "evolurise-scoped-api-keys-for-woocommerce",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/evolurise/\">Walid Sadfi</a>",
+    "author_profile": "https://profiles.wordpress.org/evolurise/",
+    "contributors": {
+        "evolurise": {
+            "profile": "https://profiles.wordpress.org/evolurise/",
+            "avatar": "https://secure.gravatar.com/avatar/451cf6ef85c7dd7c2b0b9e0f534852de882f11c510f79c530007493865a28967?s=96&d=monsterid&r=g",
+            "display_name": "Walid Sadfi"
+        }
+    },
+    "requires": "6.4",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/evolurise-scoped-api-keys-for-woocommerce/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-06 11:25:00",
+    "added": "2026-12-06",
+    "homepage": "https://github.com/walidsadfi-evolurise/scoped-api-keys-for-woocommerce",
+    "sections": {
+        "description": "<p>A WooCommerce REST API key is either <em>read</em>, <em>write</em> or <em>read/write</em> — on <strong>everything</strong>: orders, customers (names, emails, addresses), products, coupons, settings, webhooks, system tools. The shipping-label tool that only needs orders, the price-comparison feed that only needs products, the agency contractor, the AI agent you are experimenting with: they all get the same master key.</p>\n<p>Scoped API Keys adds a policy on top of each key, without changing how keys are created:</p>\n<ul>\n<li><strong>Scopes</strong> — per resource (orders, products, customers, coupons, reports, settings, shipping, taxes, payment gateways, webhooks, system status, data, analytics, admin) and per action (read or write). <code>products:read</code> cannot list customers; <code>orders:write</code> cannot touch settings.</li>\n<li><strong>IP allowlist</strong> — single IPs or CIDR ranges, IPv4 and IPv6. Works behind Cloudflare and proxies once you set the client IP header.</li>\n<li><strong>Expiry date</strong> — a key for a 3-week project stops working after 3 weeks.</li>\n<li><strong>Rate limit</strong> — requests per minute per key; excess answers 429.</li>\n<li><strong>Disable</strong> a key without deleting it.</li>\n<li><strong>Usage log</strong> — route, method, status, outcome, IP, user agent per request, per key. See what an integration really uses before scoping it.</li>\n<li><strong>Monitor mode</strong> — turn it on, add policies, watch the log for a week: violations are recorded as <em>would_block</em> and nothing breaks. Then switch to Enforce.</li>\n<li><strong>WP-CLI</strong> — <code>wp wc scoped-keys set 12 --scopes=orders:read,products:read --ip=203.0.113.0/24 --expires=2027-01-31 --rate=120</code>.</li>\n</ul>\n<p>A key with no policy behaves exactly as before, so installing the plugin changes nothing until you decide to.</p>\n<h4>Why this matters now</h4>\n<p>AI agents and automation platforms are the new API consumers. They work best with a narrow, revocable, observable credential: a key that can read orders and products, from one IP, for one month, with every call logged. That is what this plugin gives you, inside WooCommerce, with no external gateway.</p>\n<h4>How enforcement works</h4>\n<p>WooCommerce authenticates the consumer key and secret as usual. Just before the request reaches the controller, the plugin resolves the route to a resource (<code>/wc/v3/orders/12/refunds</code> <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> <em>orders</em>), the method to an action (GET <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> read, anything else <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> write), and checks the key&#8217;s policy in this order: disabled <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> expired <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> IP <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> rate limit <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> scope. Violations answer a standard REST error (<code>evosak_scope</code>, <code>evosak_ip</code>, <code>evosak_expired</code>, <code>evosak_disabled</code>, <code>evosak_rate_limit</code>).</p>\n<p>Store API (<code>/wc/store/*</code>, public), cookie-authenticated admin requests and application passwords are never affected.</p>\n<h4>Hooks</h4>\n<ul>\n<li><code>evosak_violation( $key, $reason, $request, $blocked )</code> — react to a violation (alert, ban…).</li>\n</ul>\n<p>Compatible with High-Performance Order Storage.</p>\n",
+        "installation": "<ol>\n<li>Install and activate. WooCommerce 8.0+ must be active.</li>\n<li>Go to <strong>WooCommerce <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Scoped API Keys</strong>. Every existing key is listed as <em>unrestricted</em>.</li>\n<li>Optional but recommended: <strong>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Monitor mode</strong> and <strong>Log unmanaged keys</strong> for a few days to see what each integration calls.</li>\n<li><strong>Add policy</strong> on a key: tick the resources it needs, paste the caller&#8217;s IP, set an expiry.</li>\n<li>Switch to <strong>Enforce</strong>.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes it replace WooCommerce&#8217;s read/write permission?\n</h4>\n<p>\n<p>No. WooCommerce&#8217;s permission is checked first; scopes can only narrow it.</p>\n</p>\n<h4>\nWhat about the Store API and the admin?\n</h4>\n<p>\n<p>Untouched. Only requests authenticated with a consumer key on <code>/wc/*</code>, <code>/wc-analytics/*</code> and <code>/wc-admin/*</code> are evaluated.</p>\n</p>\n<h4>\nMy server is behind Cloudflare, the IP allowlist blocks everything\n</h4>\n<p>\n<p>Set the client IP header to <code>HTTP_CF_CONNECTING_IP</code> in Settings. Behind another proxy use <code>HTTP_X_FORWARDED_FOR</code> or <code>HTTP_X_REAL_IP</code>, only if the proxy overwrites the header.</p>\n</p>\n<h4>\nIs the rate limit precise?\n</h4>\n<p>\n<p>It is a per-minute fixed window stored in a transient (object cache if you have one). Good enough to stop a runaway script, not a replacement for a WAF.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
+    },
+    "short_description": "Per-key scopes, IP allowlist, expiry, rate limit and usage log for WooCommerce REST API keys. Stop handing out keys to the whole store.",
+    "description": "<p>A WooCommerce REST API key is either <em>read</em>, <em>write</em> or <em>read/write</em> — on <strong>everything</strong>: orders, customers (names, emails, addresses), products, coupons, settings, webhooks, system tools. The shipping-label tool that only needs orders, the price-comparison feed that only needs products, the agency contractor, the AI agent you are experimenting with: they all get the same master key.</p>\n<p>Scoped API Keys adds a policy on top of each key, without changing how keys are created:</p>\n<ul>\n<li><strong>Scopes</strong> — per resource (orders, products, customers, coupons, reports, settings, shipping, taxes, payment gateways, webhooks, system status, data, analytics, admin) and per action (read or write). <code>products:read</code> cannot list customers; <code>orders:write</code> cannot touch settings.</li>\n<li><strong>IP allowlist</strong> — single IPs or CIDR ranges, IPv4 and IPv6. Works behind Cloudflare and proxies once you set the client IP header.</li>\n<li><strong>Expiry date</strong> — a key for a 3-week project stops working after 3 weeks.</li>\n<li><strong>Rate limit</strong> — requests per minute per key; excess answers 429.</li>\n<li><strong>Disable</strong> a key without deleting it.</li>\n<li><strong>Usage log</strong> — route, method, status, outcome, IP, user agent per request, per key. See what an integration really uses before scoping it.</li>\n<li><strong>Monitor mode</strong> — turn it on, add policies, watch the log for a week: violations are recorded as <em>would_block</em> and nothing breaks. Then switch to Enforce.</li>\n<li><strong>WP-CLI</strong> — <code>wp wc scoped-keys set 12 --scopes=orders:read,products:read --ip=203.0.113.0/24 --expires=2027-01-31 --rate=120</code>.</li>\n</ul>\n<p>A key with no policy behaves exactly as before, so installing the plugin changes nothing until you decide to.</p>\n<h4>Why this matters now</h4>\n<p>AI agents and automation platforms are the new API consumers. They work best with a narrow, revocable, observable credential: a key that can read orders and products, from one IP, for one month, with every call logged. That is what this plugin gives you, inside WooCommerce, with no external gateway.</p>\n<h4>How enforcement works</h4>\n<p>WooCommerce authenticates the consumer key and secret as usual. Just before the request reaches the controller, the plugin resolves the route to a resource (<code>/wc/v3/orders/12/refunds</code> <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> <em>orders</em>), the method to an action (GET <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> read, anything else <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> write), and checks the key&#8217;s policy in this order: disabled <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> expired <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> IP <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> rate limit <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> scope. Violations answer a standard REST error (<code>evosak_scope</code>, <code>evosak_ip</code>, <code>evosak_expired</code>, <code>evosak_disabled</code>, <code>evosak_rate_limit</code>).</p>\n<p>Store API (<code>/wc/store/*</code>, public), cookie-authenticated admin requests and application passwords are never affected.</p>\n<h4>Hooks</h4>\n<ul>\n<li><code>evosak_violation( $key, $reason, $request, $blocked )</code> — react to a violation (alert, ban…).</li>\n</ul>\n<p>Compatible with High-Performance Order Storage.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/evolurise-scoped-api-keys-for-woocommerce.1.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/screenshot-1.png?rev=3847700",
+            "caption": "Keys with their scopes, allowlist, expiry, rate limit and block count."
+        },
+        {
+            "src": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/screenshot-2.png?rev=3847700",
+            "caption": "Policy editor: resource × read/write grid, IP allowlist, expiry, rate limit."
+        },
+        {
+            "src": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/screenshot-3.png?rev=3847700",
+            "caption": "Usage log with blocked and would-block outcomes."
+        }
+    ],
+    "tags": {
+        "api-keys": "api keys",
+        "integration": "integration",
+        "rest-api": "rest-api",
+        "security": "security",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/evolurise-scoped-api-keys-for-woocommerce.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/evolurise-scoped-api-keys-for-woocommerce.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/banner-772x250.png?rev=3847700",
+        "high": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/banner-1544x500.png?rev=3847700"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/icon-128x128.png?rev=3847700",
+        "2x": "https://ps.w.org/evolurise-scoped-api-keys-for-woocommerce/assets/icon-256x256.png?rev=3847700"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

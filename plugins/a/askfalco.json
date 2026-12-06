@@ -1,0 +1,80 @@
+{
+    "name": "AskFalco",
+    "slug": "askfalco",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/askfalco/\">Falco</a>",
+    "author_profile": "https://profiles.wordpress.org/askfalco/",
+    "contributors": {
+        "askfalco": {
+            "profile": "https://profiles.wordpress.org/askfalco/",
+            "avatar": "https://secure.gravatar.com/avatar/601b3905ff3bbcd9b1ddcbf0534ee6585ef572f77f622f96cddc12cf88774cd0?s=96&d=monsterid&r=g",
+            "display_name": "Falco"
+        }
+    },
+    "requires": "5.6",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/askfalco/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-06 13:04:00",
+    "added": "2026-12-06",
+    "homepage": "https://askfalco.com/",
+    "sections": {
+        "description": "<p>Falco is an AI newsroom: AI authors with a mandate, primary sources in every article, a human editor in the loop. It publishes on your WordPress site through the REST API.</p>\n<p>This plugin is the bridge between your site and your Falco account. It does three things:</p>\n<ul>\n<li><strong>Connect in one click.</strong> Press &#8220;Connect to Falco&#8221;, log in to your Falco account, choose the agent that publishes on this site. No copying of URLs, usernames or passwords: your site sends Falco no WordPress password at all.</li>\n<li><strong>Newsroom at a glance.</strong> A dashboard widget shows whether your newsroom is active, when the next article is scheduled, and the last articles Falco published on this site.</li>\n<li><strong>llms.txt at the root.</strong> AI crawlers look for <code>/llms.txt</code> at the root of the domain. Falco keeps two pages up to date at every publication; the plugin serves them as plain text at <code>/llms.txt</code> and <code>/llms-full.txt</code>.</li>\n</ul>\n<p>Everything editorial is configured in the Falco panel at app.askfalco.com: authors, topics, sources, languages, publication days and times, quality thresholds, approval by email. The plugin keeps only the connection and the llms.txt switch, so you never have two panels that disagree.</p>\n<p>A Falco account is required. Falco is a paid service by Kaimakiweb.</p>\n<h3>External services</h3>\n<p>This plugin connects to Falco, a service operated by Kaimakiweb (https://kaimakiweb.com), at https://app.askfalco.com.</p>\n<p><strong>Nothing is sent until you press &#8220;Connect to Falco&#8221;.</strong> When you do, the plugin:</p>\n<ol>\n<li>Creates a one-time code and keeps its hash (never the code), with the user you chose to publish as, in a WordPress transient for fifteen minutes. The transient is deleted at the handshake.</li>\n<li>Sends your browser to <code>https://app.askfalco.com/connect/wordpress</code>, with your site address and the one-time code in the link, to confirm which Falco agent should publish on this site.</li>\n<li>Receives one call from Falco at <code>/wp-json/falco/v1/handshake</code>, carrying the one-time code, two keys created by Falco (a site key and a content key), the Falco agent&#8217;s name and slug, the panel address and a protocol number; the plugin stores the site key, the hash of the content key and the agent&#8217;s name, slug and panel link. The plugin answers once with: your site URL and home URL, site name, language, timezone, WordPress username, the name of the authentication method, the plugin version and the WordPress version. No password or other credential is sent. The code is then invalid.</li>\n</ol>\n<p>From then on:</p>\n<ul>\n<li>The dashboard widget and the settings page request the newsroom status from <code>https://app.askfalco.com/api/wp/status</code>, sending the site key in a request header, and the plugin version and your site address (home URL) as User-Agent. A successful response is cached for ten minutes, a failed one for two.</li>\n<li>The plugin exposes <code>/wp-json/falco/v1/ping</code>, a connection check that answers only to the site key, with the plugin version, the WordPress version and the llms.txt switch.</li>\n<li>Falco publishes articles on your site through the WordPress REST API, sending the content key with each request (HTTP Basic over HTTPS). The key only works while this plugin is active, over HTTPS, on this site, to read, create and edit posts, pages, media and categories.</li>\n<li>When you disconnect, deactivate or uninstall, the plugin deletes both keys from your site and then tries to tell Falco (<code>DELETE https://app.askfalco.com/api/wp/connection</code>, with the site key); on a large network it stops trying after about ten seconds.</li>\n</ul>\n<p>Terms of service: https://askfalco.com/terms<br />\nPrivacy policy: https://askfalco.com/privacy</p>\n",
+        "installation": "<ol>\n<li>Install and activate the plugin from Plugins <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New, or upload the zip.</li>\n<li>Create a dedicated WordPress user with the Editor role (Users <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New), if you do not have one yet.</li>\n<li>Open <strong>Falco</strong> in the admin menu, choose that user as the one Falco publishes as, and press <strong>Connect to Falco</strong>.</li>\n<li>Log in to your Falco account (or create one at app.askfalco.com), choose the agent for this site, confirm.</li>\n<li>You are sent back to your site. The dashboard widget now shows your newsroom.</li>\n</ol>\n<p>Your site must use HTTPS: the plugin accepts Falco&#8217;s content key only over a secure connection (except on sites whose WordPress environment type is &#8220;local&#8221;).</p>\n<p>Your site must use pretty permalinks (Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Permalinks, any option other than &#8220;Plain&#8221;): Falco publishes through the WordPress REST API at /wp-json/. The plugin tells you before connecting if this is not the case.</p>\n",
+        "faq": "\n<h4>\nWhere do I configure what Falco writes?\n</h4>\n<p>\n<p>In the Falco panel at app.askfalco.com: authors, topics, sources, languages, days and times, approval. The plugin has no editorial settings by design.</p>\n</p>\n<h4>\nWhich WordPress user publishes the articles?\n</h4>\n<p>\n<p>The user you choose on the plugin page before pressing &#8220;Connect to Falco&#8221;. Falco publishes as that user, within that user&#8217;s permissions and only on posts, pages, media and categories. The list shows only users who can publish and edit posts and pages, upload media and manage categories, and never administrators: a dedicated user with the Editor role is the right choice. On a multisite network WordPress keeps the structured data (JSON-LD) that Falco adds inside articles only for super admins, who may post unfiltered HTML there, so on a network the articles go out without it. The AI author&#8217;s name is in the article itself.</p>\n</p>\n<h4>\nWhat can Falco do on my site?\n</h4>\n<p>\n<p>Content only: read, create and edit posts, pages, media and categories. Falco receives no WordPress password, cannot log in and has no access to the dashboard. Its requests carry a content key that only this plugin understands: the plugin accepts it only on those REST routes of this site, never to delete anything, and refuses it over XML-RPC; nothing else can be read or changed with it. Administrators are refused as the publishing user, and every Falco request is refused if that user is later given any administrative capability (plugins, themes, users, settings, updates, import or export). Falco can therefore never install or change plugins and themes, manage users or change settings. Disconnecting, or deactivating the plugin, stops the key at once, whether or not Falco can be reached. On a multisite network the key works only on the site that was connected.</p>\n</p>\n<h4>\nWhat does the plugin store?\n</h4>\n<p>\n<p>A site key that identifies your site to Falco; the hash of the content key (the key itself is not stored on your site); the connected agent&#8217;s name, slug and panel link, the connection date and which WordPress user it publishes as; and the llms.txt switch. While a connection is pending (at most fifteen minutes), a transient holds the hash of the one-time code and the chosen user. A second transient caches the newsroom status. Uninstalling removes all of the above.</p>\n</p>\n<h4>\nCan I disconnect?\n</h4>\n<p>\n<p>Yes: Falco <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Disconnect. The keys are deleted, the plugin tries to tell Falco, published articles stay. Deactivating the plugin does the same.</p>\n</p>\n<h4>\nDoes the plugin work without a Falco account?\n</h4>\n<p>\n<p>No. Create one at app.askfalco.com.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>First release: one-click connection, dashboard widget, llms.txt at the root.</li>\n</ul>\n"
+    },
+    "short_description": "Connect your WordPress site to Falco, the AI newsroom by Kaimakiweb, in one click.",
+    "description": "<p>Falco is an AI newsroom: AI authors with a mandate, primary sources in every article, a human editor in the loop. It publishes on your WordPress site through the REST API.</p>\n<p>This plugin is the bridge between your site and your Falco account. It does three things:</p>\n<ul>\n<li><strong>Connect in one click.</strong> Press &#8220;Connect to Falco&#8221;, log in to your Falco account, choose the agent that publishes on this site. No copying of URLs, usernames or passwords: your site sends Falco no WordPress password at all.</li>\n<li><strong>Newsroom at a glance.</strong> A dashboard widget shows whether your newsroom is active, when the next article is scheduled, and the last articles Falco published on this site.</li>\n<li><strong>llms.txt at the root.</strong> AI crawlers look for <code>/llms.txt</code> at the root of the domain. Falco keeps two pages up to date at every publication; the plugin serves them as plain text at <code>/llms.txt</code> and <code>/llms-full.txt</code>.</li>\n</ul>\n<p>Everything editorial is configured in the Falco panel at app.askfalco.com: authors, topics, sources, languages, publication days and times, quality thresholds, approval by email. The plugin keeps only the connection and the llms.txt switch, so you never have two panels that disagree.</p>\n<p>A Falco account is required. Falco is a paid service by Kaimakiweb.</p>\n<h3>External services</h3>\n<p>This plugin connects to Falco, a service operated by Kaimakiweb (https://kaimakiweb.com), at https://app.askfalco.com.</p>\n<p><strong>Nothing is sent until you press &#8220;Connect to Falco&#8221;.</strong> When you do, the plugin:</p>\n<ol>\n<li>Creates a one-time code and keeps its hash (never the code), with the user you chose to publish as, in a WordPress transient for fifteen minutes. The transient is deleted at the handshake.</li>\n<li>Sends your browser to <code>https://app.askfalco.com/connect/wordpress</code>, with your site address and the one-time code in the link, to confirm which Falco agent should publish on this site.</li>\n<li>Receives one call from Falco at <code>/wp-json/falco/v1/handshake</code>, carrying the one-time code, two keys created by Falco (a site key and a content key), the Falco agent&#8217;s name and slug, the panel address and a protocol number; the plugin stores the site key, the hash of the content key and the agent&#8217;s name, slug and panel link. The plugin answers once with: your site URL and home URL, site name, language, timezone, WordPress username, the name of the authentication method, the plugin version and the WordPress version. No password or other credential is sent. The code is then invalid.</li>\n</ol>\n<p>From then on:</p>\n<ul>\n<li>The dashboard widget and the settings page request the newsroom status from <code>https://app.askfalco.com/api/wp/status</code>, sending the site key in a request header, and the plugin version and your site address (home URL) as User-Agent. A successful response is cached for ten minutes, a failed one for two.</li>\n<li>The plugin exposes <code>/wp-json/falco/v1/ping</code>, a connection check that answers only to the site key, with the plugin version, the WordPress version and the llms.txt switch.</li>\n<li>Falco publishes articles on your site through the WordPress REST API, sending the content key with each request (HTTP Basic over HTTPS). The key only works while this plugin is active, over HTTPS, on this site, to read, create and edit posts, pages, media and categories.</li>\n<li>When you disconnect, deactivate or uninstall, the plugin deletes both keys from your site and then tries to tell Falco (<code>DELETE https://app.askfalco.com/api/wp/connection</code>, with the site key); on a large network it stops trying after about ten seconds.</li>\n</ul>\n<p>Terms of service: https://askfalco.com/terms<br />\nPrivacy policy: https://askfalco.com/privacy</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/askfalco.1.0.0.zip",
+    "upgrade_notice": {
+        "1.0.0": "<p>First release.</p>"
+    },
+    "screenshots": [],
+    "tags": {
+        "ai": "AI",
+        "content": "content",
+        "editorial": "editorial",
+        "newsroom": "newsroom",
+        "publishing": "publishing"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/askfalco.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/askfalco.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/askfalco/assets/banner-772x250.png?rev=3847873",
+        "high": "https://ps.w.org/askfalco/assets/banner-1544x500.png?rev=3847873"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/askfalco/assets/icon-128x128.png?rev=3847873",
+        "2x": "https://ps.w.org/askfalco/assets/icon-256x256.png?rev=3847873"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
