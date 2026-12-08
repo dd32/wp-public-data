@@ -1,0 +1,472 @@
+{
+    "name": "Axismundi Activities",
+    "slug": "axismundi-activities",
+    "version": "0.3.0",
+    "author": "<a href=\"https://profiles.wordpress.org/kimjiwoon/\">Jiwoon Kim</a>",
+    "author_profile": "https://profiles.wordpress.org/kimjiwoon/",
+    "contributors": {
+        "kimjiwoon": {
+            "profile": "https://profiles.wordpress.org/kimjiwoon/",
+            "avatar": "https://secure.gravatar.com/avatar/62655840fd27b0a4acf8570555c64e7aecfcf5a334203fa8333c351f85feb604?s=96&d=monsterid&r=g",
+            "display_name": "Jiwoon Kim"
+        }
+    },
+    "requires": "6.7",
+    "tested": "7.1.5",
+    "requires_php": "8.1",
+    "requires_plugins": [
+        "axismundi-actors",
+        "axismundi-object-projections"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/axismundi-activities/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-08 15:27:00",
+    "added": "2026-11-11",
+    "homepage": "https://github.com/Jiwoon-Kim/axismundi/tree/main/products/wordpress/plugins/axismundi-activities",
+    "sections": {
+        "description": "<p>Axismundi Activities is the <strong>ledger</strong>: an append-only, URI-keyed record of things that<br />\nhappened &#8212; somebody followed somebody, liked something, announced something, replied,<br />\nwithdrew one of those &#8212; and the relationship state derived from reading it back.</p>\n<p>It is deliberately not the thing that talks to other servers. There is no HTTP inbox here,<br />\nno outbox transport, no signatures, and no delivery queue. Those are somebody else&#8217;s job,<br />\nwhich is what lets this one be a plain, auditable record: an Activity is written once and<br />\nnever edited, and undoing something is a new Activity rather than a deletion.</p>\n<h4>What it needs</h4>\n<ul>\n<li><strong>Axismundi Actors</strong> is required. Every Activity names an actor by URI, and that registry<br />\nis the authority for those URIs.</li>\n<li><strong>Axismundi Object Projections</strong> is required for the shared ActivityStreams vocabulary.<br />\nLedger admission reads registered Activity ancestry and property exclusions instead of<br />\nmaintaining a second type list. It also supplies Object representation and local post<br />\nintegration; Activities retains ownership of ledger storage and action effects.</li>\n<li>Axismundi Emoji and Axismundi Dialogs are optional. Emoji reactions and the anonymous<br />\nremote-follow dialog use them where they are present.</li>\n</ul>\n<h4>What this version does</h4>\n<ul>\n<li>A limited <strong>ActivityPub C2S outbox POST</strong> for Like and Undo(Like), authenticated<br />\nusing WordPress REST cookies with a nonce or Application Passwords. Other C2S<br />\nverbs and bare Object creation are not implemented by this slice.</li>\n<li>\n<p>An Actor <strong>liked collection</strong>, private by default. Account operators can publish<br />\nits URI membership in Actor Profile settings. Publishing includes private-addressed<br />\nLikes; it does not disclose member bodies or grant permission to fetch them.</p>\n</li>\n<li>\n<p>An <strong>immutable, URI-keyed Activity ledger</strong> with a read-only administrator log.</p>\n</li>\n<li><strong>Follow and Block</strong> relation state, for local actors and for cached remote ones, with<br />\nthe accepted inverse edge tracked separately from the outgoing one.</li>\n<li><strong>Like, Dislike, emoji reactions, Announce, Reply and votes</strong>, each with its Undo, and<br />\neach keyed by the URI of the thing it is about rather than by a local row id.</li>\n<li><strong>FEP-044f QuoteRequest</strong> decisions, so a quote of somebody&#8217;s post is something they<br />\nagreed to rather than something that happened to them.</li>\n<li><strong>Object lifecycle recording</strong>: one Create when a projectable post is first published,<br />\nand a Delete from its stable identity when it goes.</li>\n<li><strong>Feed blocks</strong> &#8212; feed, loop, item template, tabs, filters, pagination, a density<br />\nswitch &#8212; plus follow, interaction and reaction-bar blocks.</li>\n<li>A <strong>public-safe outbox query</strong> for representation plugins: the stored payload stays<br />\nlossless while blind recipients and non-public Activities are kept out of anything<br />\npublic.</li>\n</ul>\n<h4>What this version does not do</h4>\n<p>No HTTP inbox, no S2S delivery transport, no HTTP signatures, no delivery queue, and no scheduled<br />\ntasks of any kind. It also does not own notifications or read state &#8212; who gets told about<br />\nan Activity, and whether they have seen it, belongs elsewhere. Uploading media stays<br />\ndeliberately silent: putting a file in the library is not an announcement.</p>\n<h4>What is kept, and for how long</h4>\n<p>The ledger is append-only. An Undo is recorded as its own Activity pointing at the one it<br />\nwithdraws; nothing is rewritten, because a record that can be edited afterwards is not<br />\nevidence of anything. State like &#8220;does A follow B&#8221; is read back from that history rather<br />\nthan stored as a fact that could drift from it.</p>\n<p>An Activity therefore outlives the actor it names. When an Actor is tombstoned, it stops<br />\nbeing something anybody can follow or react to, and the record that somebody once did stays<br />\nwhere it is &#8212; deleting an identity does not un-happen what it did.</p>\n<h3>External services</h3>\n<p><strong>This plugin makes no network request of its own.</strong> There is no HTTP client in it at all:<br />\nno inbox to receive from, no outbox to send from, nothing signed, nothing delivered. Where<br />\nAxismundi federates, it is the ActivityPub transport plugin that does it, and that plugin<br />\ndiscloses what it sends.</p>\n<p>There is exactly one place where using this plugin causes a request to leave your site, and<br />\nit is worth naming because a visitor rather than an administrator sets it off:</p>\n<ul>\n<li><strong>Following from another server.</strong> Somebody who is not a member of your site can press<br />\nFollow on a profile here and type their own Fediverse handle (<code>@you@example.com</code>). To<br />\nsend them back to their own server to finish the follow, this asks <strong>Axismundi Actors</strong> to<br />\nlook that handle up &#8212; a WebFinger request to the host in the handle they typed, made by<br />\nthat plugin under its own disclosure. What comes back is the address of their server&#8217;s<br />\nfollow page, which they are then redirected to. The handle is not stored and no account is<br />\ncreated here. To keep the endpoint from being used to make your site probe arbitrary<br />\nhosts, attempts are limited to ten a minute per visitor address; that address is used only<br />\nas the key of a one-minute counter and is not otherwise recorded.</li>\n</ul>\n<p>Nothing else here reaches outside this site.</p>\n",
+        "installation": "<p>ActivityPub federation requires pretty permalinks. Inbox signature verification does not support plain <code>?rest_route=</code> URLs.</p>\n<ol>\n<li>Install and activate <strong>Axismundi Actors</strong> and <strong>Axismundi Object Projections</strong>.</li>\n<li>Upload this plugin folder to <code>/wp-content/plugins/</code>, or install it through<br />\n<strong>Plugins &gt; Add New</strong>, then activate it.</li>\n<li>Place the follow, interaction, reaction or feed blocks where you want them. There is<br />\nnothing to configure first.</li>\n<li>The ledger is readable, read-only, from the administrator log.</li>\n</ol>\n<p>Activation creates this plugin&#8217;s own database tables. Nothing is contacted on the internet<br />\nduring installation, and no scheduled task is added.</p>\n",
+        "changelog": "<h4>0.3.0</h4>\n<ul>\n<li>Requires Axismundi Actors 0.3.0 and Object Projections 0.3.0. With an older version this plugin pauses, the rest of the site keeps running, and an admin notice says why. It resumes by itself once both are updated.</li>\n<li>The shared inbox is a registry collection at collections/{uuid} and a public live feed of what is public on this site: posts, local Objects, Activities and cached remote Objects.</li>\n<li>List site and Actor collections at collections?context=edit, and the collections of a post or Object by owner.</li>\n<li>Read the Activity ledger on the same path with ?context=edit.</li>\n<li>One effective Like per Actor and Object, whether it came through C2S or the web button.</li>\n<li>Replies, likes and shares of C2S local Objects and of posts live at collections/{uuid}. Interpret embedded C2S references.</li>\n<li>Upgrade the database schema to version 19.</li>\n</ul>\n<h4>0.2.0</h4>\n<ul>\n<li>Incompatible upgrade: local ids move to axismundi/activitypub/{actors,activities,objects,collections}/{uuid}. Remote servers see the new ids as new Actors; earlier follows and federated copies do not carry over.</li>\n<li>Serve the AP Session at axismundi/activitypub/v1/session as JSON-LD with JMAP Session names, discovered by a 307 from /.well-known/activitypub.</li>\n<li>Own the collection registry and routes at collections/{uuid}, including a signed inbox POST and the C2S outbox POST.</li>\n<li>Requires pretty permalinks.</li>\n</ul>\n<h4>0.1.7</h4>\n<ul>\n<li>Accept several attributedTo Actors and address a Group from the C2S composer.</li>\n<li>Publish polls as Create(Question) and submit referenced WordPress posts through the C2S outbox.</li>\n<li>Fix a post&#8217;s publishing authority to its first Create, and filter native post and media lists by publishing Actor.</li>\n<li>Publish an uploaded Video by reference, refuse an Update that has no Create, and name what a refused Update refused.</li>\n<li>Refuse a Delete whose object is not a local Object, and stop carrying an Accept or Reject through an Undo.</li>\n<li>Serve the C2S Session at the user route as an AS2 document listing the Actors the login may submit as.</li>\n<li>Page the admin activity history and label the admin outbox Sent, with a Created view.</li>\n</ul>\n<h4>0.1.6</h4>\n<ul>\n<li>Add object-based Sent membership and audience and reply filters independently of Outbox Activity history.</li>\n<li>Record Inbox receipt provenance for new deliveries without classifying historical receipts.</li>\n<li>Accept C2S submissions at protocol-named Outbox routes while keeping previous POST routes available.</li>\n<li>Sanitize named submitted fields and escape helper markup at output with local HTML allowlists.</li>\n<li>Preserve Interactivity context through block wrapper attributes instead of unescaped attribute output.</li>\n</ul>\n<h4>0.1.5</h4>\n<ul>\n<li>Serve and observe a Person&#8217;s featured collection, holding an unresolved member&#8217;s<br />\nposition instead of publishing a partial replacement.</li>\n<li>Give a Community its moderators as an observed collection, without turning moderation<br />\ninto a grant over the Group&#8217;s own account.</li>\n<li>Let a Community review what a remote Person submits to it, recording the decision as a<br />\nfurther Activity rather than as an edit.</li>\n<li>Record a reply addressed to a Group here rather than in a product plugin, and give a<br />\nCommunity&#8217;s moderators one screen to work from.</li>\n<li>Carry an existing group across to the Community contract only when an administrator<br />\nasks for it, never on activation.</li>\n<li>End a Follow by Block without letting the accepted inverse edge return.</li>\n<li>Sanitize the publication-selection nonce before verification, and name the escaping<br />\nauthority at every output boundary that defers to core.</li>\n</ul>\n<p>Earlier releases are recorded in changelog.txt.</p>\n"
+    },
+    "short_description": "Records ActivityStreams activities and derives social relationship state, without owning network transport or delivery.",
+    "description": "<p>Axismundi Activities is the <strong>ledger</strong>: an append-only, URI-keyed record of things that<br />\nhappened &#8212; somebody followed somebody, liked something, announced something, replied,<br />\nwithdrew one of those &#8212; and the relationship state derived from reading it back.</p>\n<p>It is deliberately not the thing that talks to other servers. There is no HTTP inbox here,<br />\nno outbox transport, no signatures, and no delivery queue. Those are somebody else&#8217;s job,<br />\nwhich is what lets this one be a plain, auditable record: an Activity is written once and<br />\nnever edited, and undoing something is a new Activity rather than a deletion.</p>\n<h4>What it needs</h4>\n<ul>\n<li><strong>Axismundi Actors</strong> is required. Every Activity names an actor by URI, and that registry<br />\nis the authority for those URIs.</li>\n<li><strong>Axismundi Object Projections</strong> is required for the shared ActivityStreams vocabulary.<br />\nLedger admission reads registered Activity ancestry and property exclusions instead of<br />\nmaintaining a second type list. It also supplies Object representation and local post<br />\nintegration; Activities retains ownership of ledger storage and action effects.</li>\n<li>Axismundi Emoji and Axismundi Dialogs are optional. Emoji reactions and the anonymous<br />\nremote-follow dialog use them where they are present.</li>\n</ul>\n<h4>What this version does</h4>\n<ul>\n<li>A limited <strong>ActivityPub C2S outbox POST</strong> for Like and Undo(Like), authenticated<br />\nusing WordPress REST cookies with a nonce or Application Passwords. Other C2S<br />\nverbs and bare Object creation are not implemented by this slice.</li>\n<li>\n<p>An Actor <strong>liked collection</strong>, private by default. Account operators can publish<br />\nits URI membership in Actor Profile settings. Publishing includes private-addressed<br />\nLikes; it does not disclose member bodies or grant permission to fetch them.</p>\n</li>\n<li>\n<p>An <strong>immutable, URI-keyed Activity ledger</strong> with a read-only administrator log.</p>\n</li>\n<li><strong>Follow and Block</strong> relation state, for local actors and for cached remote ones, with<br />\nthe accepted inverse edge tracked separately from the outgoing one.</li>\n<li><strong>Like, Dislike, emoji reactions, Announce, Reply and votes</strong>, each with its Undo, and<br />\neach keyed by the URI of the thing it is about rather than by a local row id.</li>\n<li><strong>FEP-044f QuoteRequest</strong> decisions, so a quote of somebody&#8217;s post is something they<br />\nagreed to rather than something that happened to them.</li>\n<li><strong>Object lifecycle recording</strong>: one Create when a projectable post is first published,<br />\nand a Delete from its stable identity when it goes.</li>\n<li><strong>Feed blocks</strong> &#8212; feed, loop, item template, tabs, filters, pagination, a density<br />\nswitch &#8212; plus follow, interaction and reaction-bar blocks.</li>\n<li>A <strong>public-safe outbox query</strong> for representation plugins: the stored payload stays<br />\nlossless while blind recipients and non-public Activities are kept out of anything<br />\npublic.</li>\n</ul>\n<h4>What this version does not do</h4>\n<p>No HTTP inbox, no S2S delivery transport, no HTTP signatures, no delivery queue, and no scheduled<br />\ntasks of any kind. It also does not own notifications or read state &#8212; who gets told about<br />\nan Activity, and whether they have seen it, belongs elsewhere. Uploading media stays<br />\ndeliberately silent: putting a file in the library is not an announcement.</p>\n<h4>What is kept, and for how long</h4>\n<p>The ledger is append-only. An Undo is recorded as its own Activity pointing at the one it<br />\nwithdraws; nothing is rewritten, because a record that can be edited afterwards is not<br />\nevidence of anything. State like &#8220;does A follow B&#8221; is read back from that history rather<br />\nthan stored as a fact that could drift from it.</p>\n<p>An Activity therefore outlives the actor it names. When an Actor is tombstoned, it stops<br />\nbeing something anybody can follow or react to, and the record that somebody once did stays<br />\nwhere it is &#8212; deleting an identity does not un-happen what it did.</p>\n<h3>External services</h3>\n<p><strong>This plugin makes no network request of its own.</strong> There is no HTTP client in it at all:<br />\nno inbox to receive from, no outbox to send from, nothing signed, nothing delivered. Where<br />\nAxismundi federates, it is the ActivityPub transport plugin that does it, and that plugin<br />\ndiscloses what it sends.</p>\n<p>There is exactly one place where using this plugin causes a request to leave your site, and<br />\nit is worth naming because a visitor rather than an administrator sets it off:</p>\n<ul>\n<li><strong>Following from another server.</strong> Somebody who is not a member of your site can press<br />\nFollow on a profile here and type their own Fediverse handle (<code>@you@example.com</code>). To<br />\nsend them back to their own server to finish the follow, this asks <strong>Axismundi Actors</strong> to<br />\nlook that handle up &#8212; a WebFinger request to the host in the handle they typed, made by<br />\nthat plugin under its own disclosure. What comes back is the address of their server&#8217;s<br />\nfollow page, which they are then redirected to. The handle is not stored and no account is<br />\ncreated here. To keep the endpoint from being used to make your site probe arbitrary<br />\nhosts, attempts are limited to ten a minute per visitor address; that address is used only<br />\nas the key of a one-minute counter and is not otherwise recorded.</li>\n</ul>\n<p>Nothing else here reaches outside this site.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/axismundi-activities.0.3.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "activitypub": "activitypub",
+        "activitystreams": "ActivityStreams",
+        "federation": "federation",
+        "social": "social"
+    },
+    "stable_tag": "0.3.0",
+    "versions": {
+        "0.1.6": "https://downloads.wordpress.org/plugin/axismundi-activities.0.1.6.zip",
+        "0.1.7": "https://downloads.wordpress.org/plugin/axismundi-activities.0.1.7.zip",
+        "0.2.0": "https://downloads.wordpress.org/plugin/axismundi-activities.0.2.0.zip",
+        "0.3.0": "https://downloads.wordpress.org/plugin/axismundi-activities.0.3.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/axismundi-activities.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "default": "https://s.w.org/plugins/geopattern-icon/axismundi-activities.svg"
+    },
+    "blocks": {
+        "axismundi/follow-button": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/follow-button",
+            "version": "0.0.30",
+            "title": "Follow Button",
+            "category": "widgets",
+            "icon": "admin-users",
+            "description": "Follows the current Actor profile as the active Axismundi Actor.",
+            "textdomain": "axismundi-activities",
+            "attributes": {
+                "actorUri": {
+                    "type": "string",
+                    "default": ""
+                }
+            },
+            "usesContext": [
+                "axismundi/actorId"
+            ],
+            "supports": {
+                "html": false,
+                "interactivity": true,
+                "color": {
+                    "text": true,
+                    "background": true
+                },
+                "spacing": {
+                    "margin": true,
+                    "padding": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "style": "file:./style.css",
+            "render": "file:./render.php",
+            "viewScriptModule": "file:./view.js"
+        },
+        "axismundi/reaction-bar": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/reaction-bar",
+            "version": "0.1.0",
+            "title": "Reaction Bar",
+            "category": "widgets",
+            "icon": "smiley",
+            "description": "The emoji reactions already on the current Object, each with the number of people behind it. Place it above Object Actions; the Reaction Button block adds new ones.",
+            "textdomain": "axismundi-activities",
+            "attributes": {
+                "objectUri": {
+                    "type": "string",
+                    "default": ""
+                }
+            },
+            "usesContext": [
+                "postId",
+                "postType"
+            ],
+            "supports": {
+                "html": false,
+                "anchor": true,
+                "interactivity": true,
+                "align": [
+                    "wide",
+                    "full"
+                ],
+                "color": {
+                    "text": true,
+                    "background": true,
+                    "__experimentalDefaultControls": {
+                        "text": true
+                    }
+                },
+                "spacing": {
+                    "margin": true,
+                    "padding": true,
+                    "blockGap": true
+                },
+                "typography": {
+                    "fontSize": true,
+                    "lineHeight": true,
+                    "__experimentalDefaultControls": {
+                        "fontSize": true
+                    }
+                },
+                "__experimentalBorder": {
+                    "radius": true,
+                    "color": true,
+                    "width": true,
+                    "style": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "style": "axismundi-activities-reactions",
+            "editorStyle": "axismundi-activities-reactions",
+            "render": "file:./render.php"
+        },
+        "axismundi/interaction": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/interaction",
+            "version": "0.0.3",
+            "title": "Interaction",
+            "category": "widgets",
+            "icon": "heart",
+            "description": "One control for acting on the current projected object: reply, like, dislike, announce, quote, react or vote.",
+            "textdomain": "axismundi-activities",
+            "attributes": {
+                "type": {
+                    "type": "string",
+                    "default": "like"
+                },
+                "objectUri": {
+                    "type": "string",
+                    "default": ""
+                },
+                "size": {
+                    "type": "string",
+                    "default": "sm"
+                },
+                "showLabel": {
+                    "type": "boolean",
+                    "default": false
+                },
+                "showCount": {
+                    "type": "boolean",
+                    "default": true
+                },
+                "announceMenu": {
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "usesContext": [
+                "postId",
+                "postType"
+            ],
+            "supports": {
+                "html": false,
+                "anchor": true,
+                "interactivity": true,
+                "spacing": {
+                    "margin": true,
+                    "padding": false
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "style": "file:./style.css",
+            "editorStyle": "file:./style.css",
+            "render": "file:./render.php"
+        },
+        "axismundi/feed": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed",
+            "version": "0.0.37",
+            "title": "Feed",
+            "category": "theme",
+            "icon": "list-view",
+            "description": "The Actor feed: it resolves which surface is being read, how it is walked, and hands that to the layouts inside it.",
+            "textdomain": "axismundi-activities",
+            "supports": {
+                "html": false,
+                "inserter": false,
+                "align": [
+                    "wide",
+                    "full"
+                ],
+                "spacing": {
+                    "margin": true,
+                    "padding": true
+                },
+                "interactivity": true
+            },
+            "style": "file:./style.css",
+            "editorScript": "file:./edit.js",
+            "render": "file:./render.php",
+            "viewScriptModule": "file:./view.js"
+        },
+        "axismundi/feed-loop": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-loop",
+            "version": "0.1.0",
+            "title": "Feed Loop",
+            "category": "theme",
+            "icon": "layout",
+            "description": "Repeats the feed's entries. It holds one item template per density; the first is the default, and a second adds the Card/Compact switch.",
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed-tab"
+            ],
+            "allowedBlocks": [
+                "axismundi/feed-item-template"
+            ],
+            "usesContext": [
+                "axismundi/feed"
+            ],
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js"
+        },
+        "axismundi/feed-tabs": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-tabs",
+            "version": "0.1.0",
+            "title": "Feed Tabs",
+            "category": "theme",
+            "icon": "table-row-before",
+            "description": "One editable layout per profile surface. The reader sees the tab they are on; an author edits each surface separately.",
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed"
+            ],
+            "allowedBlocks": [
+                "axismundi/feed-tab"
+            ],
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "render": "file:./render.php"
+        },
+        "axismundi/feed-density-switch": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-density-switch",
+            "version": "0.1.0",
+            "title": "Feed Density Switch",
+            "category": "theme",
+            "icon": "grid-view",
+            "description": "Where the Card/Compact control appears. It changes how the same entries are drawn, never which ones.",
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed-tab"
+            ],
+            "usesContext": [
+                "axismundi/feed"
+            ],
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "style": "file:./style.css",
+            "render": "file:./render.php"
+        },
+        "axismundi/feed-item-template": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-item-template",
+            "version": "0.1.0",
+            "title": "Feed Item Template",
+            "category": "theme",
+            "icon": "layout",
+            "description": "The card the feed repeats for every Object it lists. Edited once here; rendered once per Object, including the ones that arrive after Load more.",
+            "attributes": {
+                "density": {
+                    "type": "string",
+                    "default": "card"
+                }
+            },
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed-loop"
+            ],
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "render": "file:./render.php"
+        },
+        "axismundi/feed-filters": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-filters",
+            "version": "0.1.0",
+            "title": "Feed Filters",
+            "category": "theme",
+            "icon": "filter",
+            "description": "Renders the current surface's filters where the template places them.",
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed-tab"
+            ],
+            "usesContext": [
+                "axismundi/feed",
+                "axismundi/feedFilterStyle",
+                "axismundi/feedSurface"
+            ],
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "style": "file:./style.css",
+            "render": "file:./render.php"
+        },
+        "axismundi/feed-pagination": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-pagination",
+            "version": "0.1.0",
+            "title": "Feed Pagination",
+            "category": "theme",
+            "icon": "arrow-down-alt",
+            "description": "Where the timeline continues. A cursor feed has one direction and no page numbers, so this is Load more rather than a numbered pager.",
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed-tab"
+            ],
+            "usesContext": [
+                "axismundi/feed",
+                "axismundi/feedNavigation"
+            ],
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "style": "file:./style.css",
+            "render": "file:./render.php"
+        },
+        "axismundi/feed-tab": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "axismundi/feed-tab",
+            "version": "0.1.0",
+            "title": "Feed Tab",
+            "category": "theme",
+            "icon": "index-card",
+            "description": "The layout of one profile surface: its filters, its density switch, the cards it repeats and where its pager goes.",
+            "textdomain": "axismundi-activities",
+            "parent": [
+                "axismundi/feed-tabs"
+            ],
+            "attributes": {
+                "surface": {
+                    "type": "string",
+                    "default": "activity"
+                },
+                "navigation": {
+                    "type": "string",
+                    "default": ""
+                },
+                "filterStyle": {
+                    "type": "string",
+                    "default": ""
+                }
+            },
+            "providesContext": {
+                "axismundi/feedSurface": "surface",
+                "axismundi/feedNavigation": "navigation",
+                "axismundi/feedFilterStyle": "filterStyle"
+            },
+            "supports": {
+                "html": false,
+                "reusable": false,
+                "inserter": false,
+                "interactivity": {
+                    "clientNavigation": true
+                }
+            },
+            "editorScript": "file:./edit.js",
+            "render": "file:./render.php"
+        }
+    },
+    "block_assets": [],
+    "author_block_count": 1,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

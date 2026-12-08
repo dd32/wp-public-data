@@ -1,0 +1,98 @@
+{
+    "name": "Antispam by BotBlocker",
+    "slug": "botblocker-antispam",
+    "version": "2.0.1",
+    "author": "<a href=\"https://profiles.wordpress.org/globusstudio/\">Yevhen Leonidov</a>",
+    "author_profile": "https://profiles.wordpress.org/globusstudio/",
+    "contributors": {
+        "globusstudio": {
+            "profile": "https://profiles.wordpress.org/globusstudio/",
+            "avatar": "https://secure.gravatar.com/avatar/55d274753b10f7dbda5fc6a144af58b92ef5f8a4db3dc6026bc8fa1e2ba2d82e?s=96&d=monsterid&r=g",
+            "display_name": "Yevhen Leonidov"
+        }
+    },
+    "requires": "6.6",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/botblocker-antispam/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-08 14:43:00",
+    "added": "2026-12-08",
+    "homepage": "https://globus.studio/botblocker",
+    "sections": {
+        "description": "<p>Antispam by BotBlocker protects comments, registration, Contact Form 7, WPForms, Elementor Pro Forms, Gravity Forms, Ninja Forms, Fluent Forms, Forminator, WooCommerce checkout, bbPress, BuddyPress and custom forms.</p>\n<p>No external anti-spam service is required. Akismet, CleanTalk, Turnstile, hCaptcha and reCAPTCHA are not used. Every local layer works on your own server.</p>\n<p>The 2.0 admin interface uses the BotBlocker design system: a dashboard with real statistics and a protection score, a log review queue with a detail modal and bulk actions, 14 grouped settings tabs with search and deep links, and a Tools screen for diagnostics, maintenance and data export.</p>\n<h4>Protection layers</h4>\n<ul>\n<li>Honeypot with a site-salt field name and autofill-safe markup, rendered server-side where the form API allows it and injected for AJAX forms.</li>\n<li>Server-signed timing token with a 24-hour lifetime, compatible with full-page caches. Unsigned timestamps are ignored.</li>\n<li>Signed JavaScript token issued over AJAX, IP-bound, with a bounded retry budget for validation errors.</li>\n<li>Local proof-of-work challenge in a Web Worker, bound to IP and form. No external captcha.</li>\n<li>Language-agnostic heuristics with Unicode normalisation (NFKC, zero-width, hxxp, [dot], base64), homoglyph detection, user-agent and header signals, and a hard content-length cap.</li>\n<li>Disposable email, duplicate-content and sliding-window rate limiting, partitioned per form.</li>\n<li>Hold-for-moderation and per-form actions (spam, hold, discard).</li>\n<li>Local Naive Bayes classifier trained on reviewed logs; additive and bounded.</li>\n<li>Allowlist and blocklist for IP, email, domain and author identity. Free-text keyword allowlisting is intentionally not supported.</li>\n<li>Optional user-provided DNSBL zones. No DNSBL is bundled and the field is empty by default.</li>\n</ul>\n<h3>External services</h3>\n<p>By default the plugin makes no external requests. No external service is bundled and no endpoint is configured.</p>\n<h4>Optional AI analysis service</h4>\n<p>Disabled by default. When an administrator enables it and supplies an HTTPS endpoint, ambiguous submissions are sent to that endpoint: submitted content, author name and email (both redacted when PII redaction is on, default), URL, form type, request ID, timestamp, links count, content length and time to submit. The endpoint owner&#8217;s terms and privacy policy apply. The plugin bundles no service, API key or endpoint.</p>\n<h4>Privacy</h4>\n<ul>\n<li>Configurable log retention and daily cleanup.</li>\n<li>WordPress Privacy API exporter and eraser.</li>\n<li>Optional IP anonymisation and content logging switch.</li>\n<li>Data is kept on uninstall unless the administrator explicitly opts in to deletion.</li>\n</ul>\n<h3>Third-party resources</h3>\n<ul>\n<li>Chart.js 4.6.2, MIT license, https://github.com/chartjs/Chart.js. The bundled file is <code>admin/js/chartjs/chart.umd.min.js</code>; readable upstream source is available at the link above.</li>\n<li>Toastify JS 1.12.0, MIT license, https://github.com/apvarun/toastify-js. Readable upstream source is available at the link above.</li>\n<li>Manrope typeface, SIL Open Font License 1.1, https://fonts.google.com/specimen/Manrope. The wordmark uses converted outlines; the font file is not shipped.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Upload the plugin directory to <code>/wp-content/plugins/</code>.</li>\n<li>Activate the plugin through the Plugins screen.</li>\n<li>Open <strong>Antispam <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings</strong> and review the enabled forms.</li>\n<li>Use <strong>Antispam <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Logs</strong> to review events, and <strong>Tools <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Diagnostics</strong> for system information.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes it require an external service?\n</h4>\n<p>\n<p>No. All local layers work without any external request.</p>\n</p>\n<h4>\nDoes the honeypot work with page caching?\n</h4>\n<p>\n<p>Yes. Timing tokens are signed and valid for 24 hours. An unsigned <code>bb_start_time</code> value is ignored, and a missing token is not penalised unless &#8220;Require Tokens&#8221; is enabled.</p>\n</p>\n<h4>\nCan I use my own DNSBL?\n</h4>\n<p>\n<p>Yes. Enter one or more zones in the DNSBL field. Leaving the field empty disables the check. Lookups fail open and are cached.</p>\n</p>\n<h4>\nHow do I integrate a custom form?\n</h4>\n<p>\n<p>Use the public filter:</p>\n<pre><code>apply_filters( 'botblocker_custom_form', array(), array( 'content' =&gt; $content, 'form_type' =&gt; 'my-form', 'author_email' =&gt; $email ) );\n</code></pre>\n<p>The returned array contains <code>is_spam</code>, <code>spam_score</code>, <code>reasons</code> and <code>detection_method</code>.</p>\n</p>\n\n",
+        "changelog": "<h4>2.0.1</h4>\n<ul>\n<li>Renamed internal transients from the short <code>bb_</code> prefix to the plugin prefix <code>botblocker_</code>.</li>\n<li>Removed the global admin notice suppression so other plugins&#8217; notices are never hidden.</li>\n<li>Updated the bundled Chart.js to 4.6.2.</li>\n<li>Fixed the Manrope typeface reference in the third-party resources list.</li>\n<li>Stopped shipping .po/.mo translation files; translations are handled by translate.wordpress.org.</li>\n</ul>\n<h4>2.0.0</h4>\n<ul>\n<li>Rebuilt the admin interface on the BotBlocker Template design system under the <code>bbas-</code> prefix.</li>\n<li>New navigation: Dashboard, Logs, Settings, Tools and About, with a live held-submissions badge.</li>\n<li>New brand lock: Antispam by BotBlocker, supplied bug/envelope mark, WordPress.org icon and banner.</li>\n<li>Unified <code>BotBlocker_Settings_Schema</code> renders, sanitizes, searches and saves every setting. <code>classifier_min_samples</code> is now editable.</li>\n<li>Settings split into 7 groups and 14 tabs with search, simple/advanced mode, AJAX toggles, sticky save, dirty guard and deep links.</li>\n<li>Logs rebuilt as a review queue: 8 columns, URL filters, server-side pagination, bulk bar, detail modal, clear modal and CSV BOM/export protection.</li>\n<li>Tools screen adds diagnostics, maintenance, classifier retraining, table repair, cache reset, settings export/import and privacy links.</li>\n<li>About no longer duplicates the system status table.</li>\n<li>Real health score, notification feed and toasts replace demo data.</li>\n<li>Dashboard rail keeps the 1280–1439 breakpoint; no fake ratings or install counts.</li>\n<li>Removed the old admin CSS/JS/views and the duplicate Chart.js build.</li>\n<li>Updated PHPCS, PHPStan, PHPUnit and packaging checks.</li>\n</ul>\n<h4>1.4.1</h4>\n<ul>\n<li>Fixed the admin external analysis health AJAX action name and added the API key to health checks.</li>\n<li>Fixed external analysis endpoint validation for hostnames (previously only literal public IPs were accepted).</li>\n<li>Non-spam external analysis responses no longer raise the reported spam score above the local verdict.</li>\n<li>Client-side tokens and the honeypot now cover bbPress and Newsletter forms.</li>\n<li>Tests moved outside the plugin directory; PHPUnit coverage is 100% of <code>includes/</code>.</li>\n<li>Added e2e for bbPress/Newsletter client-side honeypot and token injection.</li>\n<li>CSV export without filesystem handles; log queries prepared with identifier placeholders.</li>\n<li>Public script loads with defer; clearer log-screen action buttons.</li>\n<li>Added WordPress.org External services and Third-party resources sections, refreshed ru_RU and directory assets.</li>\n<li>Plugin Check 2.2.0: 0 errors.</li>\n</ul>\n<p>Older releases: see <code>changelog.txt</code>.</p>\n"
+    },
+    "short_description": "Multi-layer anti-spam: honeypot, signed tokens, proof-of-work, heuristics, allowlists and rate limits.",
+    "description": "<p>Antispam by BotBlocker protects comments, registration, Contact Form 7, WPForms, Elementor Pro Forms, Gravity Forms, Ninja Forms, Fluent Forms, Forminator, WooCommerce checkout, bbPress, BuddyPress and custom forms.</p>\n<p>No external anti-spam service is required. Akismet, CleanTalk, Turnstile, hCaptcha and reCAPTCHA are not used. Every local layer works on your own server.</p>\n<p>The 2.0 admin interface uses the BotBlocker design system: a dashboard with real statistics and a protection score, a log review queue with a detail modal and bulk actions, 14 grouped settings tabs with search and deep links, and a Tools screen for diagnostics, maintenance and data export.</p>\n<h4>Protection layers</h4>\n<ul>\n<li>Honeypot with a site-salt field name and autofill-safe markup, rendered server-side where the form API allows it and injected for AJAX forms.</li>\n<li>Server-signed timing token with a 24-hour lifetime, compatible with full-page caches. Unsigned timestamps are ignored.</li>\n<li>Signed JavaScript token issued over AJAX, IP-bound, with a bounded retry budget for validation errors.</li>\n<li>Local proof-of-work challenge in a Web Worker, bound to IP and form. No external captcha.</li>\n<li>Language-agnostic heuristics with Unicode normalisation (NFKC, zero-width, hxxp, [dot], base64), homoglyph detection, user-agent and header signals, and a hard content-length cap.</li>\n<li>Disposable email, duplicate-content and sliding-window rate limiting, partitioned per form.</li>\n<li>Hold-for-moderation and per-form actions (spam, hold, discard).</li>\n<li>Local Naive Bayes classifier trained on reviewed logs; additive and bounded.</li>\n<li>Allowlist and blocklist for IP, email, domain and author identity. Free-text keyword allowlisting is intentionally not supported.</li>\n<li>Optional user-provided DNSBL zones. No DNSBL is bundled and the field is empty by default.</li>\n</ul>\n<h3>External services</h3>\n<p>By default the plugin makes no external requests. No external service is bundled and no endpoint is configured.</p>\n<h4>Optional AI analysis service</h4>\n<p>Disabled by default. When an administrator enables it and supplies an HTTPS endpoint, ambiguous submissions are sent to that endpoint: submitted content, author name and email (both redacted when PII redaction is on, default), URL, form type, request ID, timestamp, links count, content length and time to submit. The endpoint owner&#8217;s terms and privacy policy apply. The plugin bundles no service, API key or endpoint.</p>\n<h4>Privacy</h4>\n<ul>\n<li>Configurable log retention and daily cleanup.</li>\n<li>WordPress Privacy API exporter and eraser.</li>\n<li>Optional IP anonymisation and content logging switch.</li>\n<li>Data is kept on uninstall unless the administrator explicitly opts in to deletion.</li>\n</ul>\n<h3>Third-party resources</h3>\n<ul>\n<li>Chart.js 4.6.2, MIT license, https://github.com/chartjs/Chart.js. The bundled file is <code>admin/js/chartjs/chart.umd.min.js</code>; readable upstream source is available at the link above.</li>\n<li>Toastify JS 1.12.0, MIT license, https://github.com/apvarun/toastify-js. Readable upstream source is available at the link above.</li>\n<li>Manrope typeface, SIL Open Font License 1.1, https://fonts.google.com/specimen/Manrope. The wordmark uses converted outlines; the font file is not shipped.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/botblocker-antispam.2.0.1.zip",
+    "upgrade_notice": {
+        "2.0.1": "<p>Review compliance fixes: prefixed transients, no global admin notice suppression, Chart.js 4.6.2.</p>",
+        "2.0.0": "<p>Major admin redesign. Settings, logs, options, cron events, the public API and shortcodes stay compatible. The menu is now called Antispam.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/botblocker-antispam/assets/screenshot-1.jpg?rev=3852377",
+            "caption": "Dashboard with real statistics, activity chart and protection score."
+        },
+        {
+            "src": "https://ps.w.org/botblocker-antispam/assets/screenshot-2.jpg?rev=3852377",
+            "caption": "Log review queue with filters, detail modal and bulk actions."
+        },
+        {
+            "src": "https://ps.w.org/botblocker-antispam/assets/screenshot-3.jpg?rev=3852377",
+            "caption": "Grouped protection settings with search and deep links."
+        },
+        {
+            "src": "https://ps.w.org/botblocker-antispam/assets/screenshot-4.jpg?rev=3852377",
+            "caption": "Tools: diagnostics, maintenance, data export and import."
+        }
+    ],
+    "tags": {
+        "antispam": "antispam",
+        "comments": "comments",
+        "contact-form-7": "contact form 7",
+        "spam": "spam",
+        "wpforms": "WPForms"
+    },
+    "stable_tag": "2.0.1",
+    "versions": {
+        "2.0.1": "https://downloads.wordpress.org/plugin/botblocker-antispam.2.0.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/botblocker-antispam.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/botblocker-antispam/assets/banner-772x250.png?rev=3852377",
+        "high": "https://ps.w.org/botblocker-antispam/assets/banner-1544x500.png?rev=3852377"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/botblocker-antispam/assets/icon-128x128.png?rev=3852377",
+        "2x": "https://ps.w.org/botblocker-antispam/assets/icon-256x256.png?rev=3852377"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
