@@ -1,0 +1,98 @@
+{
+    "name": "Agentrue – Verified AI Agents for WooCommerce",
+    "slug": "agentrue",
+    "version": "0.2.1",
+    "author": "<a href=\"https://profiles.wordpress.org/ashrafaqela/\">ashrafaqela</a>",
+    "author_profile": "https://profiles.wordpress.org/ashrafaqela/",
+    "contributors": {
+        "ashrafaqela": {
+            "profile": "https://profiles.wordpress.org/ashrafaqela/",
+            "avatar": "https://secure.gravatar.com/avatar/d68ad0944960096dfa4563c444f0e3e6744eb1c36b2f1e269b3083c685d311f3?s=96&d=monsterid&r=g",
+            "display_name": "ashrafaqela"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/agentrue/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-10 21:28:00",
+    "added": "2026-11-09",
+    "homepage": "",
+    "sections": {
+        "description": "<p>AI assistants now browse and buy for shoppers. The catch is that a user agent is just text. Any bot can send &#8220;ChatGPT-User&#8221; and look like an AI agent.</p>\n<p>The real agents sign their requests. ChatGPT agent and Google agent use Web Bot Auth (HTTP Message Signatures, RFC 9421) with keys published on their own domain. Agents registered with Visa use the Visa Trusted Agent Protocol, which is built on the same standard. Agentrue checks these signatures on your own WordPress server. No account, and no third party sees your traffic.</p>\n<h4>What it does</h4>\n<ul>\n<li>Verifies Web Bot Auth signatures against the operator&#8217;s published key directory. ChatGPT agent and Google agent are trusted out of the box, and you can add other operators.</li>\n<li>Verifies Visa Trusted Agent Protocol signatures (agent-browser-auth and agent-payer-auth) against Visa&#8217;s published key set. Both Ed25519 and RSA-PSS keys work, and the 8 minute window from the spec is enforced.</li>\n<li>Stops replays. A signed request that adds to cart or pays can be used once. If someone captures it and sends it again, it is marked as a replay (and blocked in Enforce mode).</li>\n<li>Lets verified agents past CAPTCHA. Works with Simple Cloudflare Turnstile and Turnstile CAPTCHA for WooCommerce. Unsigned and forged requests still get the challenge.</li>\n<li>Shows an agent funnel for the last 30 days: visits, cart adds, checkout attempts, orders and revenue per agent, plus the most common reason checkouts failed (for example a CAPTCHA or a required field).</li>\n<li>Labels every order as Verified agent, Forged signature, Replayed request or Unsigned impostor. You get an Agent column in the orders list (HPOS and legacy), a box on each order and an order note.</li>\n<li>Monitor or Enforce. Monitor logs everything and blocks nothing. Enforce blocks forged and replayed requests, and can block unsigned &#8220;AI agents&#8221; at checkout.</li>\n<li>Counts AI crawlers such as GPTBot and ClaudeBot separately, so they are not mistaken for impostors.</li>\n<li>Self-test button that proves verification works on your server, including the replay check.</li>\n</ul>\n<p>Try it without installing: use the Live Preview button on this page. The source is on GitHub: https://github.com/ashrafaqela-commits/agentrue</p>\n<p>Developers can call <code>agentrue_is_verified_agent()</code> to treat verified agents differently anywhere else. Filters: <code>agentrue_should_block</code>, <code>agentrue_pre_directory_keys</code>, <code>agentrue_tap_jwks_urls</code>.</p>\n<p>The plugin also includes agent readiness checks for your product data, a product feed, an optional llms.txt and simple AI referral sales reporting.</p>\n<h4>Limitations</h4>\n<ul>\n<li>Only agents that sign their requests can be verified. Unsigned tools show up as unsigned.</li>\n<li>Mastercard Agent Pay is not supported yet, because Mastercard has not published a public key directory for merchants.</li>\n<li>Web Bot Auth requests that only read pages (GET) are not checked for replays, because some agents reuse a signature while browsing. Anything that changes the cart or places an order is checked.</li>\n<li>AI agent orders are still a small share of online sales. Monitor mode lets you see your own numbers before you block anything.</li>\n</ul>\n<h3>External services</h3>\n<p>Agentrue downloads public keys so it can check the signatures on requests from AI agents. It only does this when a signed request arrives, and it caches the keys for about an hour. Each download is a plain HTTPS GET from your server. No visitor, customer or order data is sent. The service sees your server&#8217;s IP address and a standard WordPress user agent.</p>\n<p>ChatGPT agent (OpenAI). When a request is signed by <code>https://chatgpt.com</code>, Agentrue fetches <code>https://chatgpt.com/.well-known/http-message-signatures-directory</code>. Terms: https://openai.com/policies/terms-of-use Privacy: https://openai.com/policies/privacy-policy</p>\n<p>Google agent (Google). When a request is signed by <code>https://agent.bot.goog</code>, Agentrue fetches <code>https://agent.bot.goog/.well-known/http-message-signatures-directory</code>. Terms: https://policies.google.com/terms Privacy: https://policies.google.com/privacy</p>\n<p>Visa Trusted Agent Protocol (Visa). When a request carries a signature tagged agent-browser-auth or agent-payer-auth, Agentrue fetches Visa&#8217;s key set at <code>https://mcp.visa.com/.well-known/jwks</code>. You can turn this off in Settings. Terms: https://developer.visa.com/terms Privacy: https://corporate.visa.com/en/legal/global-privacy-notice.html</p>\n<p>Operators you add yourself. If you add operators in Settings, or turn on &#8220;Verify any operator&#8221;, Agentrue fetches those operators&#8217; key directories the same way. Each one is run by that operator under its own terms and privacy policy.</p>\n<p>No other external service is used.</p>\n",
+        "installation": "<ol>\n<li>Install and activate the plugin. WooCommerce must be active.</li>\n<li>Go to WooCommerce &gt; Agentrue and click &#8220;Run verification self-test&#8221;.</li>\n<li>Leave it on Monitor for a week and look at the Agent traffic tab.</li>\n<li>When the numbers look right, switch to Enforce in Settings.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWill this block search engines or normal visitors?\n</h4>\n<p>\n<p>No. Only requests that carry an agent signature or claim to be an AI shopping agent are checked. Browsers and search engines are not affected, and Monitor mode blocks nothing.</p>\n</p>\n<h4>\nDoes it need an account or API key?\n</h4>\n<p>\n<p>No. Everything runs on your server.</p>\n</p>\n<h4>\nWhich agents can be verified?\n</h4>\n<p>\n<p>ChatGPT agent, Google agent, agents registered with Visa&#8217;s Trusted Agent Protocol, and any other operator that publishes a Web Bot Auth key directory you add in Settings.</p>\n</p>\n<h4>\nMy checkout has a CAPTCHA. Will agents get stuck?\n</h4>\n<p>\n<p>Unsigned ones will, same as now. Verified agents skip Simple Cloudflare Turnstile and Turnstile CAPTCHA for WooCommerce. For other CAPTCHA plugins, check <code>agentrue_is_verified_agent()</code> in your own code. The agent funnel shows you when a CAPTCHA is what stopped an agent.</p>\n</p>\n<h4>\nHow do I allow ChatGPT agent on my WooCommerce store?\n</h4>\n<p>\n<p>Install Agentrue and leave it on Monitor. ChatGPT agent signs its requests with Web Bot Auth, and Agentrue checks that signature against OpenAI&#8217;s published keys on your own server. Verified requests are labeled and can skip your Turnstile CAPTCHA, so the agent can finish checkout. If you also use Cloudflare, Akamai or another firewall, make sure it doesn&#8217;t block the agent before the request reaches WordPress.</p>\n</p>\n<h4>\nHow do I know a request really comes from ChatGPT and not a bot pretending?\n</h4>\n<p>\n<p>Look at the Agent traffic tab. A real ChatGPT agent request shows as Verified agent. A request that only says &#8220;ChatGPT-User&#8221; in its user agent, with no valid signature, shows as Unsigned impostor. A signature that doesn&#8217;t match shows as Forged signature.</p>\n</p>\n<h4>\nHow do I add the Visa Trusted Agent Protocol to WooCommerce?\n</h4>\n<p>\n<p>It&#8217;s on by default. Agentrue reads the agent-browser-auth and agent-payer-auth signatures, checks them against Visa&#8217;s published key set, enforces the 8 minute window and rejects reused nonces. You can turn it off under Settings.</p>\n</p>\n<h4>\nWhich of my orders came from AI agents?\n</h4>\n<p>\n<p>Open WooCommerce &gt; Orders. The Agent column shows Verified agent, Forged signature, Replayed request or Unsigned impostor for each order, and each order has a note with the details. The Agent traffic tab shows the same numbers per agent for the last 30 days.</p>\n</p>\n<h4>\nWhere is the source code?\n</h4>\n<p>\n<p>On GitHub: https://github.com/ashrafaqela-commits/agentrue. Bug reports and pull requests are welcome there or in the support forum.</p>\n</p>\n\n",
+        "changelog": "<h4>0.2.1</h4>\n<ul>\n<li>More answers in the FAQ: allowing ChatGPT agent, spotting impostors, Visa Trusted Agent Protocol and finding agent orders.</li>\n<li>Link to the public GitHub repository.</li>\n<li>Live Preview on WordPress.org.</li>\n</ul>\n<h4>0.2.0</h4>\n<ul>\n<li>New: Visa Trusted Agent Protocol verification (Ed25519 and RSA-PSS keys, 8 minute window, nonce check).</li>\n<li>New: replay protection for signed requests that change the cart or place an order.</li>\n<li>New: verified agents skip Simple Cloudflare Turnstile and Turnstile CAPTCHA for WooCommerce.</li>\n<li>New: agent funnel with visits, cart adds, checkout attempts, orders, revenue and failure reasons.</li>\n<li>New: Google agent is a trusted operator by default.</li>\n<li>AI crawlers (GPTBot, ClaudeBot and others) are counted as crawlers instead of impostors.</li>\n<li>X-Agentrue header on Store API responses for verified agents.</li>\n<li>Tested with WooCommerce 11.3.</li>\n</ul>\n<h4>0.1.1</h4>\n<ul>\n<li>Stricter sanitization of request data.</li>\n<li>Removed the experimental agent checkout endpoints.</li>\n<li>Clearer external services documentation.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "Check that AI shopping agents are who they say they are, let the real ones through your CAPTCHA, and see how far each agent gets toward an order.",
+    "description": "<p>AI assistants now browse and buy for shoppers. The catch is that a user agent is just text. Any bot can send &#8220;ChatGPT-User&#8221; and look like an AI agent.</p>\n<p>The real agents sign their requests. ChatGPT agent and Google agent use Web Bot Auth (HTTP Message Signatures, RFC 9421) with keys published on their own domain. Agents registered with Visa use the Visa Trusted Agent Protocol, which is built on the same standard. Agentrue checks these signatures on your own WordPress server. No account, and no third party sees your traffic.</p>\n<h4>What it does</h4>\n<ul>\n<li>Verifies Web Bot Auth signatures against the operator&#8217;s published key directory. ChatGPT agent and Google agent are trusted out of the box, and you can add other operators.</li>\n<li>Verifies Visa Trusted Agent Protocol signatures (agent-browser-auth and agent-payer-auth) against Visa&#8217;s published key set. Both Ed25519 and RSA-PSS keys work, and the 8 minute window from the spec is enforced.</li>\n<li>Stops replays. A signed request that adds to cart or pays can be used once. If someone captures it and sends it again, it is marked as a replay (and blocked in Enforce mode).</li>\n<li>Lets verified agents past CAPTCHA. Works with Simple Cloudflare Turnstile and Turnstile CAPTCHA for WooCommerce. Unsigned and forged requests still get the challenge.</li>\n<li>Shows an agent funnel for the last 30 days: visits, cart adds, checkout attempts, orders and revenue per agent, plus the most common reason checkouts failed (for example a CAPTCHA or a required field).</li>\n<li>Labels every order as Verified agent, Forged signature, Replayed request or Unsigned impostor. You get an Agent column in the orders list (HPOS and legacy), a box on each order and an order note.</li>\n<li>Monitor or Enforce. Monitor logs everything and blocks nothing. Enforce blocks forged and replayed requests, and can block unsigned &#8220;AI agents&#8221; at checkout.</li>\n<li>Counts AI crawlers such as GPTBot and ClaudeBot separately, so they are not mistaken for impostors.</li>\n<li>Self-test button that proves verification works on your server, including the replay check.</li>\n</ul>\n<p>Try it without installing: use the Live Preview button on this page. The source is on GitHub: https://github.com/ashrafaqela-commits/agentrue</p>\n<p>Developers can call <code>agentrue_is_verified_agent()</code> to treat verified agents differently anywhere else. Filters: <code>agentrue_should_block</code>, <code>agentrue_pre_directory_keys</code>, <code>agentrue_tap_jwks_urls</code>.</p>\n<p>The plugin also includes agent readiness checks for your product data, a product feed, an optional llms.txt and simple AI referral sales reporting.</p>\n<h4>Limitations</h4>\n<ul>\n<li>Only agents that sign their requests can be verified. Unsigned tools show up as unsigned.</li>\n<li>Mastercard Agent Pay is not supported yet, because Mastercard has not published a public key directory for merchants.</li>\n<li>Web Bot Auth requests that only read pages (GET) are not checked for replays, because some agents reuse a signature while browsing. Anything that changes the cart or places an order is checked.</li>\n<li>AI agent orders are still a small share of online sales. Monitor mode lets you see your own numbers before you block anything.</li>\n</ul>\n<h3>External services</h3>\n<p>Agentrue downloads public keys so it can check the signatures on requests from AI agents. It only does this when a signed request arrives, and it caches the keys for about an hour. Each download is a plain HTTPS GET from your server. No visitor, customer or order data is sent. The service sees your server&#8217;s IP address and a standard WordPress user agent.</p>\n<p>ChatGPT agent (OpenAI). When a request is signed by <code>https://chatgpt.com</code>, Agentrue fetches <code>https://chatgpt.com/.well-known/http-message-signatures-directory</code>. Terms: https://openai.com/policies/terms-of-use Privacy: https://openai.com/policies/privacy-policy</p>\n<p>Google agent (Google). When a request is signed by <code>https://agent.bot.goog</code>, Agentrue fetches <code>https://agent.bot.goog/.well-known/http-message-signatures-directory</code>. Terms: https://policies.google.com/terms Privacy: https://policies.google.com/privacy</p>\n<p>Visa Trusted Agent Protocol (Visa). When a request carries a signature tagged agent-browser-auth or agent-payer-auth, Agentrue fetches Visa&#8217;s key set at <code>https://mcp.visa.com/.well-known/jwks</code>. You can turn this off in Settings. Terms: https://developer.visa.com/terms Privacy: https://corporate.visa.com/en/legal/global-privacy-notice.html</p>\n<p>Operators you add yourself. If you add operators in Settings, or turn on &#8220;Verify any operator&#8221;, Agentrue fetches those operators&#8217; key directories the same way. Each one is run by that operator under its own terms and privacy policy.</p>\n<p>No other external service is used.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/agentrue.0.2.1.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/agentrue/assets/screenshot-1.png?rev=3853472",
+            "caption": "Agent traffic: funnel per agent, verified, forged and replayed requests."
+        },
+        {
+            "src": "https://ps.w.org/agentrue/assets/screenshot-2.png?rev=3853472",
+            "caption": "Orders list with the Agent column."
+        },
+        {
+            "src": "https://ps.w.org/agentrue/assets/screenshot-3.png?rev=3853472",
+            "caption": "Settings: mode, trusted operators, Visa Trusted Agent Protocol and CAPTCHA."
+        }
+    ],
+    "tags": {
+        "ai-agents": "ai agents",
+        "bot-verification": "bot verification",
+        "fraud": "fraud",
+        "web-bot-auth": "web bot auth",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "0.2.1",
+    "versions": {
+        "0.1.1": "https://downloads.wordpress.org/plugin/agentrue.0.1.1.zip",
+        "0.2.0": "https://downloads.wordpress.org/plugin/agentrue.0.2.0.zip",
+        "0.2.1": "https://downloads.wordpress.org/plugin/agentrue.0.2.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/agentrue.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/agentrue/assets/banner-772x250.png?rev=3793257",
+        "high": "https://ps.w.org/agentrue/assets/banner-1544x500.png?rev=3793257"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/agentrue/assets/icon-128x128.png?rev=3793257",
+        "2x": "https://ps.w.org/agentrue/assets/icon-256x256.png?rev=3793257"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [
+        {
+            "filename": "blueprint.json",
+            "url": "https://wordpress.org/plugins/wp-json/plugins/v1/plugin/agentrue/blueprint.json?rev=3860375"
+        }
+    ],
+    "preview_link": "https://wordpress.org/plugins/agentrue/?preview=1",
+    "language_packs": []
+}
