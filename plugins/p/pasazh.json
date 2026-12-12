@@ -1,7 +1,7 @@
 {
     "name": "Pasazh",
     "slug": "pasazh",
-    "version": "1.23",
+    "version": "1.25",
     "author": "<a href=\"https://profiles.wordpress.org/aliparsa/\">aliparsa</a>",
     "author_profile": "https://profiles.wordpress.org/aliparsa/",
     "contributors": {
@@ -12,9 +12,11 @@
         }
     },
     "requires": "5.0.3",
-    "tested": "7.1.5",
-    "requires_php": false,
-    "requires_plugins": [],
+    "tested": "7.2",
+    "requires_php": "7.2",
+    "requires_plugins": [
+        "woocommerce"
+    ],
     "compatibility": [],
     "rating": 0,
     "ratings": {
@@ -28,26 +30,29 @@
     "support_url": "https://wordpress.org/support/plugin/pasazh/",
     "support_threads": 0,
     "support_threads_resolved": 0,
-    "active_installs": 100,
-    "last_updated": "2026-11-28 05:06:00",
+    "active_installs": 90,
+    "last_updated": "2026-12-12 05:06:00",
     "added": "2022-05-07",
     "homepage": "https://epasazh.com",
     "sections": {
-        "description": "<p>This addon help you to connect your Woocommerce website to Pasazh. Pasazh is an Iranian Marketplace and you can import<br />\nyour products to Pasazh from your website. Just install and enable it. Then in your Pasazh dashboard type your website<br />\nurl and press &#8220;Connect&#8221;</p>\n",
-        "installation": "<p>This section describes how to install the plugin and get it working.<br />\ne.g.<br />\n1. Upload <code>pasazh</code> to the <code>/wp-content/plugins/</code> directory<br />\n1. Activate the plugin through the &#8216;Plugins&#8217; menu in WordPress</p>\n",
-        "faq": "\n<h4>\nDo i need to do coding to connect\n</h4>\n<p>\n<p>No. just install and enable it</p>\n</p>\n\n",
-        "changelog": "<h4>1.23</h4>\n<ul>\n<li>Variation names now use the attribute term label (e.g. &#8220;مشکی&#8221;) instead of the term slug (e.g. &#8220;black&#8221;).</li>\n</ul>\n<h4>1.22</h4>\n<ul>\n<li>Report prices before discount for variable products: each variation now sends its regular price plus its own discount percent.</li>\n<li>Set the product price/discount from the cheapest variation.</li>\n<li>Add <code>price_mode</code> (pre_discount) and <code>papi_version</code> to the <code>/products</code> meta and to <code>/info</code> so the receiver can tell the payload format apart.</li>\n</ul>\n<h4>1.21</h4>\n<ul>\n<li>Send each variation&#8217;s available quantity (max_qty) to Pasazh.</li>\n</ul>\n<h4>1.20</h4>\n<ul>\n<li>First release</li>\n</ul>\n"
+        "description": "<p>This add-on connects your WooCommerce store to Pasazh. Pasazh is an Iranian marketplace and you can import your products from your website into it. Just install and activate the plugin. Then open &#8220;WooCommerce &gt; پاساژ&#8221;, copy the connect token and paste it in the connection form of your Pasazh seller panel.</p>\n<p>Product updates are signed and only sent after the connect token has been verified. A store that has not been connected yet exposes no catalog data.</p>\n<h3>External services</h3>\n<p>This plugin relies on the Pasazh service to keep the store catalog in sync.</p>\n<ul>\n<li>Service: <a href=\"https://epasazh.com\" rel=\"nofollow ugc\">Pasazh</a></li>\n<li>What is sent: the store URL, a generated store identifier, the WooCommerce product ID and name, the event type (updated, deleted or skipped) and, for a skipped product, the reason. When Pasazh imports the catalog, the store responds with the product payload (name, prices, stock, images, descriptions and attributes).</li>\n<li>When: only after the seller has pasted the connect token in the Pasazh seller panel and Pasazh has verified it. Updates are sent when a product, its stock or an order changes, and when the seller runs a manual sync.</li>\n<li>Terms of use: <a href=\"https://epasazh.com/rules/seller\" rel=\"nofollow ugc\">Pasazh seller rules</a></li>\n<li>Privacy policy: <a href=\"https://epasazh.com/rules/buyer/%D8%AD%D8%B1%DB%8C%D9%85-%D8%AE%D8%B5%D9%88%D8%B5%DB%8C\" rel=\"nofollow ugc\">Pasazh privacy policy</a></li>\n</ul>\n",
+        "installation": "<ol>\n<li>Upload <code>pasazh</code> to the <code>/wp-content/plugins/</code> directory</li>\n<li>Activate the plugin through the &#8216;Plugins&#8217; menu in WordPress</li>\n<li>Open &#8220;WooCommerce &gt; پاساژ&#8221; and copy the connect token</li>\n<li>Paste the token in the WooCommerce connection form of your Pasazh panel</li>\n</ol>\n",
+        "faq": "\n<h4>\nDo I need to write code to connect?\n</h4>\n<p>\n<p>No. Install and activate the plugin, then paste the connect token in the Pasazh panel.</p>\n</p>\n<h4>\nDo I need the connect token?\n</h4>\n<p>\n<p>Yes. Since 1.24 the token proves that you own the store domain and it signs every product update so nobody else can send updates for your shop. 1.25 only sends updates over this signed channel.</p>\n</p>\n\n",
+        "changelog": "<h4>1.25</h4>\n<ul>\n<li>A new published product without a price, image or description is reported as &#8220;skipped&#8221; (throttled to once per reason per day) instead of creating a sync task; the product meta box shows the reason. Pasazh keeps it as a diagnostic row, never as a sync job.</li>\n<li>A draft, auto-draft or trashed product that was never announced sends nothing at all, not even a skip report.</li>\n<li>Update and skip webhooks now carry the product name too, so Pasazh sync tasks/backoffice show the name next to the WooCommerce id.</li>\n<li>Each variation now sends its own weight in <code>specifications</code>; when a variation has no weight, Pasazh falls back to the parent product weight.</li>\n<li>Disabling a variation (the &#8220;Enabled&#8221; checkbox) now only hides its Pasazh offer; price and stock stay intact and re-enabling it makes the same offer visible again. Deleting the variation in WooCommerce still removes it.</li>\n<li>Upgrading an existing store from 1.23 marks its current products as already announced automatically (one-time cut-off + background backfill). Products set to draft/trash, or with a cleared price/image/description, keep syncing without any seller action.</li>\n<li>Declares compatibility with WooCommerce HPOS (custom order tables) and Cart/Checkout Blocks, so WooCommerce no longer lists Pasazh as an incompatible active plugin.</li>\n<li>CRUD saves (WooCommerce REST API, WP-CLI, imports) are announced after their price/image/description meta is written; previously the insert-time save_post saw an empty product and a price-only update fired no save_post at all.</li>\n<li>&#8220;Add manually&#8221; / &#8220;create variations from attributes&#8221; no longer announces the parent product while WooCommerce is creating empty variation placeholders; the sync waits for the real &#8220;Save changes&#8221;.</li>\n<li>A product with no price yet (a new variable product whose variations are still being priced) is not announced; announcing it sent price 0 and an empty offer list.</li>\n<li>A cleared price on an already announced product still syncs: Pasazh keeps the last price and takes the product out of stock until the price returns. A brand-new product without a price is not announced.</li>\n<li>A draft, private or trashed product that was announced before is still sent even after its price is cleared, so Pasazh hides it immediately.</li>\n<li>A brand-new draft/auto-draft that was never announced is not sent at all; it has nothing to hide in Pasazh.</li>\n<li>A published product without any image is not announced until it gets one; a product that was announced before still syncs its price/stock.</li>\n<li>A published product without a description (content, short description or visible attributes) is not announced until it has one; a product that was announced before still syncs.</li>\n<li>Saving the variations of a draft product no longer announces it; the publish event syncs the whole product instead of a failed &#8220;images not found&#8221; sync.</li>\n<li>An auto-draft product is no longer announced (WooCommerce cannot read it back), so a new product creates one sync instead of a failed one.</li>\n<li>Fixed: the catalog endpoint now returns explicitly requested draft/auto-draft products that have no WooCommerce lookup row yet, so an unpublished new product no longer creates a failed &#8220;product not found&#8221; sync.</li>\n<li>A saved variation now re-syncs its parent product (stock and price changes on a variation were never sent before).</li>\n<li>Stock changes caused by an order (reduce / restore) are synced immediately, not only on payment or cancellation.</li>\n<li>The Pasazh endpoint is no longer an admin field: it is hardcoded and can only be changed from wp-config.php (<code>PASAZH_WEBHOOK_BASE_URL</code>) or a filter.</li>\n</ul>\n<h4>1.24</h4>\n<ul>\n<li>Connect token: every product update is signed with HMAC-SHA256, the catalog endpoints are locked behind it and Pasazh verifies the store domain before connecting.</li>\n<li>Admin screen under WooCommerce &gt; پاساژ: connection status, token, webhook address and a full &#8220;sync now&#8221; button.</li>\n<li>Product meta box with the sync state and a manual &#8220;sync this product&#8221; button (a plain nonce link, so the product form keeps saving normally).</li>\n<li>Deliveries are queued and retried instead of blocking <code>save_post</code>, nothing is lost when Pasazh is unreachable.</li>\n<li>Fixed: technical description showed taxonomy slugs and term ids instead of labels.</li>\n<li>Fixed: a one second global lock dropped updates when several products were saved together.</li>\n<li>Fixed: auto-completed orders (virtual products) never refreshed their stock.</li>\n<li>Fixed: stock is sent by the WooCommerce rules: in stock + managed stock sends the quantity, in stock without managed stock sends null for variations and 10 for simple products (the same Pasazh default), and out of stock always sends zero.</li>\n<li>Fixed: the weight is converted to the store unit instead of being sent raw.</li>\n<li>Performance: variations are read from the variation objects instead of the heavy <code>get_available_variations()</code> payload, images are capped at 5 and the catalog page size is limited.</li>\n</ul>\n<h4>1.23</h4>\n<ul>\n<li>Variation names now use the attribute term label (e.g. &#8220;مشکی&#8221;) instead of the term slug (e.g. &#8220;black&#8221;).</li>\n</ul>\n<h4>1.22</h4>\n<ul>\n<li>Report prices before discount for variable products: each variation now sends its regular price plus its own discount percent.</li>\n<li>Set the product price/discount from the cheapest variation.</li>\n<li>Add <code>price_mode</code> (pre_discount) and <code>papi_version</code> to the <code>/products</code> meta and to <code>/info</code> so the receiver can tell the payload format apart.</li>\n</ul>\n<h4>1.21</h4>\n<ul>\n<li>Send each variation&#8217;s available quantity (max_qty) to Pasazh.</li>\n</ul>\n<h4>1.20</h4>\n<ul>\n<li>First release</li>\n</ul>\n"
     },
-    "short_description": "Sync your Woocommerce website with Pasazh. export your products to Pasazh and keep them sync with each other",
-    "description": "<p>This addon help you to connect your Woocommerce website to Pasazh. Pasazh is an Iranian Marketplace and you can import<br />\nyour products to Pasazh from your website. Just install and enable it. Then in your Pasazh dashboard type your website<br />\nurl and press &#8220;Connect&#8221;</p>\n",
-    "download_link": "https://downloads.wordpress.org/plugin/pasazh.1.23.zip",
-    "upgrade_notice": [],
+    "short_description": "Connect your WooCommerce store to Pasazh, export your products to Pasazh and keep them in sync.",
+    "description": "<p>This add-on connects your WooCommerce store to Pasazh. Pasazh is an Iranian marketplace and you can import your products from your website into it. Just install and activate the plugin. Then open &#8220;WooCommerce &gt; پاساژ&#8221;, copy the connect token and paste it in the connection form of your Pasazh seller panel.</p>\n<p>Product updates are signed and only sent after the connect token has been verified. A store that has not been connected yet exposes no catalog data.</p>\n<h3>External services</h3>\n<p>This plugin relies on the Pasazh service to keep the store catalog in sync.</p>\n<ul>\n<li>Service: <a href=\"https://epasazh.com\" rel=\"nofollow ugc\">Pasazh</a></li>\n<li>What is sent: the store URL, a generated store identifier, the WooCommerce product ID and name, the event type (updated, deleted or skipped) and, for a skipped product, the reason. When Pasazh imports the catalog, the store responds with the product payload (name, prices, stock, images, descriptions and attributes).</li>\n<li>When: only after the seller has pasted the connect token in the Pasazh seller panel and Pasazh has verified it. Updates are sent when a product, its stock or an order changes, and when the seller runs a manual sync.</li>\n<li>Terms of use: <a href=\"https://epasazh.com/rules/seller\" rel=\"nofollow ugc\">Pasazh seller rules</a></li>\n<li>Privacy policy: <a href=\"https://epasazh.com/rules/buyer/%D8%AD%D8%B1%DB%8C%D9%85-%D8%AE%D8%B5%D9%88%D8%B5%DB%8C\" rel=\"nofollow ugc\">Pasazh privacy policy</a></li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/pasazh.1.25.zip",
+    "upgrade_notice": {
+        "1.25": "<p>Pasazh 1.25 requires a verified connect token. Open &quot;WooCommerce &gt; پاساژ&quot;, copy the token and paste it in your Pasazh seller panel. Product updates are paused until the token is verified; updates queued before that are sent after verification.</p>",
+        "1.24": "<p>Copy the connect token from &quot;WooCommerce &gt; پاساژ&quot; and paste it in your Pasazh panel to switch to signed, verified updates.</p>"
+    },
     "screenshots": [],
     "tags": {
         "pasazh": "pasazh",
         "woocommerce": "woocommerce"
     },
-    "stable_tag": "1.23",
+    "stable_tag": "1.25",
     "versions": {
         "1.10": "https://downloads.wordpress.org/plugin/pasazh.1.10.zip",
         "1.11": "https://downloads.wordpress.org/plugin/pasazh.1.11.zip",
@@ -64,6 +69,7 @@
         "1.21": "https://downloads.wordpress.org/plugin/pasazh.1.21.zip",
         "1.22": "https://downloads.wordpress.org/plugin/pasazh.1.22.zip",
         "1.23": "https://downloads.wordpress.org/plugin/pasazh.1.23.zip",
+        "1.25": "https://downloads.wordpress.org/plugin/pasazh.1.25.zip",
         "1.3": "https://downloads.wordpress.org/plugin/pasazh.1.3.zip",
         "1.4": "https://downloads.wordpress.org/plugin/pasazh.1.4.zip",
         "1.6": "https://downloads.wordpress.org/plugin/pasazh.1.6.zip",
@@ -77,12 +83,12 @@
     "guideline_labels": [],
     "donate_link": "",
     "banners": {
-        "low": "https://ps.w.org/pasazh/assets/banner-772×250.jpg?rev=2719761",
-        "high": false
+        "low": "https://ps.w.org/pasazh/assets/banner-772×250.jpg?rev=3863168",
+        "high": "https://ps.w.org/pasazh/assets/banner-1544x500.jpg?rev=3863168"
     },
     "icons": {
-        "1x": "https://ps.w.org/pasazh/assets/icon-128×128.jpg?rev=2719761",
-        "2x": "https://ps.w.org/pasazh/assets/icon-256×256.jpg?rev=2719761"
+        "1x": "https://ps.w.org/pasazh/assets/icon-128×128.jpg?rev=3863188",
+        "2x": "https://ps.w.org/pasazh/assets/icon-256×256.jpg?rev=3863188"
     },
     "blocks": [],
     "block_assets": [],
