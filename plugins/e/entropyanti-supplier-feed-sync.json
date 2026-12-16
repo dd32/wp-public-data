@@ -1,0 +1,104 @@
+{
+    "name": "EntropyAnti Supplier Feed Sync",
+    "slug": "entropyanti-supplier-feed-sync",
+    "version": "1.1.1",
+    "author": "<a href=\"https://profiles.wordpress.org/entropyanti/\">entropyanti</a>",
+    "author_profile": "https://profiles.wordpress.org/entropyanti/",
+    "contributors": {
+        "entropyanti": {
+            "profile": "https://profiles.wordpress.org/entropyanti/",
+            "avatar": "https://secure.gravatar.com/avatar/5d42bed233f506bed167c38e5f97d15c0d516e13d0fa87b958897c64f6c62ccb?s=96&d=monsterid&r=g",
+            "display_name": "entropyanti"
+        },
+        "freemius": {
+            "profile": "https://profiles.wordpress.org/freemius/",
+            "avatar": "https://secure.gravatar.com/avatar/a8fa402c1d48477b4ff77f381ec443b53c169a3649b3f457475fbd97cd38192e?s=96&d=monsterid&r=g",
+            "display_name": "Freemius"
+        }
+    },
+    "requires": "6.2",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/entropyanti-supplier-feed-sync/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-16 05:54:00",
+    "added": "2026-12-13",
+    "homepage": "https://entropyanti-feed-sync.pages.dev/",
+    "sections": {
+        "description": "<p>EntropyAnti Supplier Feed Sync updates existing WooCommerce products and variations by SKU from a supplier CSV URL, a public Google Sheet link, or an uploaded CSV file.</p>\n<p>It only touches the stock and price fields you map. Product titles, descriptions, categories, attributes, and images stay untouched.</p>\n<p><strong>What it does:</strong></p>\n<ul>\n<li><strong>CSV URL, Google Sheets, or File Upload:</strong> Paste a supplier CSV link, paste a public Google Sheet link (auto-converted to CSV export), or upload a <code>.csv</code>, <code>.tsv</code>, or <code>.txt</code> file up to 10 MB.</li>\n<li><strong>Column Mapper &amp; Markup Formula:</strong> Map your feed&#8217;s <code>SKU</code> column to WooCommerce Stock Quantity, Stock Status, Regular Price, and Sale Price. Apply an optional markup formula such as <code>price * 1.4</code> or <code>(price + 2) * 1.25</code> with <code>.99</code>, <code>.95</code>, or whole-number rounding.</li>\n<li><strong>Dry-Run Diff Preview:</strong> Every sync computes an exact before/after table before writing anything to your store. You see matched SKUs, pending updates, unchanged SKUs, and unmatched SKUs first.</li>\n<li><strong>Anomaly Guard:</strong> Automatically blocks the sync if a broken supplier feed would drop too many in-stock SKUs to zero (default 30%), introduce <code>$0</code> or negative prices, or slash any SKU price by 50% or more.</li>\n<li><strong>Batched Apply &amp; Audit Log:</strong> Applies updates in 50-SKU batches using WooCommerce&#8217;s native CRUD APIs (<code>wc_get_product_id_by_sku</code> and <code>$product-&gt;save()</code>) and logs the last 20 runs.</li>\n<li><strong>HPOS Native:</strong> Built for WooCommerce 8.0 through 11.3+ with declared High-Performance Order Storage (HPOS) and Cart/Checkout Blocks compatibility.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Upload the <code>entropyanti-supplier-feed-sync</code> folder to <code>/wp-content/plugins/</code> or install the ZIP file through Plugins &gt; Add New.</li>\n<li>Activate the plugin in WordPress.</li>\n<li>Open <strong>WooCommerce &gt; Supplier Feed Sync</strong>.</li>\n<li>Enter a supplier CSV URL, public Google Sheet link, or upload a CSV file, then click <strong>Fetch &amp; Read Columns</strong>.</li>\n<li>Map your SKU and target columns, click <strong>Run Dry-Run Diff Preview</strong>, review the diff, and click <strong>Apply Verified Sync</strong>.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes EntropyAnti Supplier Feed Sync create new products or overwrite descriptions?\n</h4>\n<p>\n<p>No. It only updates existing WooCommerce products and variations that match a SKU in your feed, and it only modifies the stock and price columns you map.</p>\n</p>\n<h4>\nHow do I connect a Google Sheet?\n</h4>\n<p>\n<p>Set your Google Sheet sharing to &#8220;Anyone with the link can view&#8221; and paste the normal spreadsheet URL into the Feed URL box. The plugin automatically converts <code>/edit</code> links to Google&#8217;s CSV export URL.</p>\n</p>\n<h4>\nWhat happens if my supplier sends a blank or corrupted CSV?\n</h4>\n<p>\n<p>Anomaly Guard checks every dry-run before you can apply it. If more than 30% of your currently in-stock SKUs would drop to 0, or if any mapped price evaluates to <code>$0</code> or drops by 50% or more, the Apply button stays locked unless you explicitly review and check the override box.</p>\n</p>\n<h4>\nIs this compatible with WooCommerce HPOS?\n</h4>\n<p>\n<p>Yes. EntropyAnti Supplier Feed Sync declares HPOS compatibility and uses WooCommerce CRUD methods exclusively without direct SQL queries on <code>wp_posts</code> or <code>wp_postmeta</code>.</p>\n</p>\n<h4>\nWill updated stock levels show immediately on my live product pages?\n</h4>\n<p>\n<p>Yes. Because updates run through WooCommerce&#8217;s native CRUD API (<code>$product-&gt;save()</code>), standard WooCommerce save hooks, stock status changes, and product lookup tables update automatically instead of leaving stale storefront inventory.</p>\n</p>\n<h4>\nDoes Google Sheet sync require OAuth, Google Cloud API keys, or Apps Script?\n</h4>\n<p>\n<p>No. You do not need Google Cloud credentials, OAuth consent screens, or Apps Script triggers. Share your supplier sheet as &#8220;Anyone with the link can view&#8221;, paste the URL, preview the diff, and apply updates with zero storefront bloat.</p>\n</p>\n\n",
+        "changelog": "<h4>1.1.1</h4>\n<ul>\n<li>Verified compatibility with WooCommerce 11.3 and WordPress 7.2.</li>\n<li>Hardened custom HTTP header sanitization in CSV Fetcher against CRLF injection.</li>\n<li>Added Pro Scheduled Feeds admin UI and fixed scheduled CSV parsing and audit logging in Pro builds.</li>\n</ul>\n<h4>1.1.0</h4>\n<ul>\n<li>Added Freemius SDK integration with explicit user opt-in and Pro upgrade support.</li>\n<li>Added optional authenticated HTTP header support in CSV Fetcher for private Pro supplier feeds.</li>\n<li>Added Pro modules (multi-feed profiles, scheduled auto-sync, and Anomaly Guard email alerts), cleanly stripped from the Free WordPress.org release via Freemius preprocessor.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>Initial release with CSV URL, public Google Sheets, and CSV upload support.</li>\n<li>Added visual column mapper, safe price markup formula evaluator, and rounding modes.</li>\n<li>Added mandatory Dry-Run Diff Preview and Anomaly Guard checks.</li>\n<li>Added chunked batched WooCommerce CRUD sync execution and last-20-runs Audit Log.</li>\n</ul>\n"
+    },
+    "short_description": "Sync WooCommerce stock and prices from a supplier CSV URL or Google Sheet. Lightweight SKU updater with Dry-Run Diff Preview &amp; Anomaly Guard.",
+    "description": "<p>EntropyAnti Supplier Feed Sync updates existing WooCommerce products and variations by SKU from a supplier CSV URL, a public Google Sheet link, or an uploaded CSV file.</p>\n<p>It only touches the stock and price fields you map. Product titles, descriptions, categories, attributes, and images stay untouched.</p>\n<p><strong>What it does:</strong></p>\n<ul>\n<li><strong>CSV URL, Google Sheets, or File Upload:</strong> Paste a supplier CSV link, paste a public Google Sheet link (auto-converted to CSV export), or upload a <code>.csv</code>, <code>.tsv</code>, or <code>.txt</code> file up to 10 MB.</li>\n<li><strong>Column Mapper &amp; Markup Formula:</strong> Map your feed&#8217;s <code>SKU</code> column to WooCommerce Stock Quantity, Stock Status, Regular Price, and Sale Price. Apply an optional markup formula such as <code>price * 1.4</code> or <code>(price + 2) * 1.25</code> with <code>.99</code>, <code>.95</code>, or whole-number rounding.</li>\n<li><strong>Dry-Run Diff Preview:</strong> Every sync computes an exact before/after table before writing anything to your store. You see matched SKUs, pending updates, unchanged SKUs, and unmatched SKUs first.</li>\n<li><strong>Anomaly Guard:</strong> Automatically blocks the sync if a broken supplier feed would drop too many in-stock SKUs to zero (default 30%), introduce <code>$0</code> or negative prices, or slash any SKU price by 50% or more.</li>\n<li><strong>Batched Apply &amp; Audit Log:</strong> Applies updates in 50-SKU batches using WooCommerce&#8217;s native CRUD APIs (<code>wc_get_product_id_by_sku</code> and <code>$product-&gt;save()</code>) and logs the last 20 runs.</li>\n<li><strong>HPOS Native:</strong> Built for WooCommerce 8.0 through 11.3+ with declared High-Performance Order Storage (HPOS) and Cart/Checkout Blocks compatibility.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/entropyanti-supplier-feed-sync.1.1.1.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/screenshot-1.png?rev=3865335",
+            "caption": "Supplier feed connection, column mapper, and Anomaly Guard settings under WooCommerce &gt; Supplier Feed Sync."
+        },
+        {
+            "src": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/screenshot-2.png?rev=3865335",
+            "caption": "Dry-Run Diff Preview showing exact before/after stock and price changes before applying."
+        },
+        {
+            "src": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/screenshot-3.png?rev=3865335",
+            "caption": "Anomaly Guard warning banner blocking a corrupted feed with mass zero-stock or $0 prices."
+        },
+        {
+            "src": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/screenshot-4.png?rev=3865335",
+            "caption": "Audit Log recording the last 20 sync runs."
+        }
+    ],
+    "tags": {
+        "csv-import": "CSV Import",
+        "google-sheets": "Google Sheets",
+        "inventory-sync": "inventory sync",
+        "stock-sync": "stock sync",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.1.1",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/entropyanti-supplier-feed-sync.1.0.0.zip",
+        "1.1.0": "https://downloads.wordpress.org/plugin/entropyanti-supplier-feed-sync.1.1.0.zip",
+        "1.1.1": "https://downloads.wordpress.org/plugin/entropyanti-supplier-feed-sync.1.1.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/entropyanti-supplier-feed-sync.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/banner-772x250.png?rev=3865353",
+        "high": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/banner-1544x500.png?rev=3865353"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/icon-128x128.png?rev=3865353",
+        "2x": "https://ps.w.org/entropyanti-supplier-feed-sync/assets/icon-256x256.png?rev=3865353"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

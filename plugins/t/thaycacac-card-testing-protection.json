@@ -1,0 +1,80 @@
+{
+    "name": "Thaycacac Card Testing &amp; Fake Order Protection for WooCommerce",
+    "slug": "thaycacac-card-testing-protection",
+    "version": "0.2.1",
+    "author": "<a href=\"https://profiles.wordpress.org/thaycacac/\">thaycacac</a>",
+    "author_profile": "https://profiles.wordpress.org/thaycacac/",
+    "contributors": {
+        "thaycacac": {
+            "profile": "https://profiles.wordpress.org/thaycacac/",
+            "avatar": "https://secure.gravatar.com/avatar/3d9988fd4d8da7ba4aa5c37130cd12bd478e00468f7d45683297a46daec1db6d?s=96&d=monsterid&r=g",
+            "display_name": "thaycacac"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/thaycacac-card-testing-protection/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-16 07:35:00",
+    "added": "2026-12-16",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Card testing (also called carding) is when bots push hundreds of small orders through your checkout to find out which stolen cards still work. You pay gateway fees on every decline, your gateway may freeze your account, and your order list fills with junk.</p>\n<p>Card Testing Protection puts several layers in front of your payment gateway:</p>\n<ul>\n<li><strong>Rate limits</strong> – caps how many payment attempts one IP address or one email can make in a time window, with recommended defaults.</li>\n<li><strong>Store API limiter</strong> – switches on WooCommerce&#8217;s built-in Store API rate limiter (off by default in WooCommerce), which protects Block Checkout.</li>\n<li><strong>Automatic bans</strong> – an IP that racks up failed payments is banned for a while. Works with payment webhooks, because Card Testing Protection remembers the IP used at checkout.</li>\n<li><strong>Honeypot and timing check</strong> – a hidden field people never see and a minimum time on the page. Catches simple bots without bothering shoppers.</li>\n<li><strong>Checkout page check for Block Checkout</strong> – rejects Store API orders that were not sent from your checkout or cart page, which stops scripts posting straight to <code>/wc/store/v1/checkout</code>.</li>\n<li><strong>Cloudflare Turnstile</strong> – a free, privacy-friendly challenge on both classic checkout and Block Checkout. Most shoppers never have to click anything.</li>\n<li><strong>Blocklists</strong> – IPs (single, CIDR ranges, wildcards), emails (address, domain, or <code>*.tld</code>) and card BINs.</li>\n<li><strong>Pay-for-order protection</strong> – the same limits, bans and blocklists apply on the &#8220;pay for order&#8221; page.</li>\n<li><strong>Email alerts</strong> – one email when blocked attempts or failed payments spike, with the most active IPs.</li>\n<li><strong>Log</strong> – every blocked attempt with time, IP, email, reason, checkout type and payment method. One click adds an IP to the blocklist.</li>\n</ul>\n<p>Card Testing Protection is compatible with High-Performance Order Storage (HPOS) and the Cart and Checkout blocks.</p>\n<h4>Limits you should know about</h4>\n<ul>\n<li><strong>Card BIN blocking</strong> needs the card number or BIN on your server. Stripe, WooPayments, PayPal and most modern gateways keep card numbers in the browser, so BIN rules only work with gateways that post the number, or gateways that report the BIN through the <code>tcctp_card_bin</code> filter.</li>\n<li><strong>Express wallets</strong> (Apple Pay, Google Pay) placed from product pages may not run the checkout page script. If they are blocked, add their payment method ID under &#8220;Skip bot checks for these payment methods&#8221;. Limits, bans and blocklists still apply to them.</li>\n<li><strong>Headless shops and mobile apps</strong> that place orders through the Store API should turn off &#8220;Block Checkout: require the checkout page&#8221;.</li>\n</ul>\n<h3>Third-party services</h3>\n<p>When you turn on Cloudflare Turnstile, Card Testing Protection uses Cloudflare&#8217;s Turnstile service:</p>\n<ul>\n<li>The checkout page loads <code>https://challenges.cloudflare.com/turnstile/v0/api.js</code>, which shows the challenge and receives the shopper&#8217;s IP address and browser details.</li>\n<li>When an order is placed, your server sends the challenge token, your secret key and the shopper&#8217;s IP address to <code>https://challenges.cloudflare.com/turnstile/v0/siteverify</code> to check it.</li>\n</ul>\n<p>Nothing is sent to Cloudflare while Turnstile is off. Cloudflare terms: https://www.cloudflare.com/website-terms/ and privacy policy: https://www.cloudflare.com/privacypolicy/</p>\n<h3>Privacy</h3>\n<p>For blocked attempts Card Testing Protection stores the IP address, the email typed at checkout, the time, the payment method and the reason, in its own database table. Rows are deleted after the retention period (30 days by default). Card Testing Protection adds suggested text to your privacy policy page and works with the WordPress personal data export and erase tools.</p>\n",
+        "installation": "<ol>\n<li>In WordPress, go to Plugins &gt; Add New &gt; Upload Plugin and upload <code>thaycacac-card-testing-protection.zip</code>, then activate it. WooCommerce must be active.</li>\n<li>Go to WooCommerce &gt; Card Testing. Protection is on with recommended settings.</li>\n<li>Optional but recommended: create a Turnstile widget at dash.cloudflare.com &gt; Turnstile, paste the site key and secret key, and tick &#8220;Enable Turnstile&#8221;.</li>\n<li>If your site is behind Cloudflare or a load balancer, set &#8220;Read visitor IP from&#8221; to match, otherwise every visitor shares the proxy&#8217;s IP.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWill this block real customers?\n</h4>\n<p>\n<p>The defaults allow 5 payment attempts per IP and per email in 15 minutes, and ban an IP only after 3 failed payments in an hour. Everything blocked is listed under WooCommerce &gt; Card Testing &gt; Blocked attempts, so you can see and undo mistakes. Add your own IPs to &#8220;Trusted IPs&#8221;.</p>\n</p>\n<h4>\nDoes my site need to use Cloudflare for Turnstile?\n</h4>\n<p>\n<p>No. Turnstile works on any site; you only need a free Cloudflare account to get the keys.</p>\n</p>\n<h4>\nMy theme uses a custom checkout template and every order is blocked as &#8220;Request did not come from the checkout page&#8221;.\n</h4>\n<p>\n<p>The classic checkout fields are added on the <code>woocommerce_checkout_after_order_review</code> hook. If your template removed that hook, turn off the honeypot, or add the hook back to your template.</p>\n</p>\n<h4>\nCan developers hook in?\n</h4>\n<p>\n<p>Yes. Filters: <code>tcctp_should_check</code>, <code>tcctp_card_bin</code>, <code>tcctp_client_ip</code>, <code>tcctp_turnstile_active</code>, <code>tcctp_turnstile_fail_open</code>, <code>tcctp_settings</code>, <code>tcctp_evaluate</code>, <code>tcctp_observe_only</code>, <code>tcctp_reasons</code>, <code>tcctp_log_details</code>, <code>tcctp_admin_tabs</code>. Actions: <code>tcctp_blocked</code>, <code>tcctp_observed</code>, <code>tcctp_logged</code>, <code>tcctp_alert</code>, <code>tcctp_admin_render_tab_{tab}</code>.</p>\n</p>\n\n",
+        "changelog": "<h4>0.2.1</h4>\n<ul>\n<li>Renamed to Thaycacac Card Testing &amp; Fake Order Protection for WooCommerce (slug thaycacac-card-testing-protection).</li>\n<li>Translations now load automatically from WordPress.org.</li>\n</ul>\n<h4>0.2.0</h4>\n<ul>\n<li>New: hooks for add-ons (custom decisions, observe mode, extra settings tabs, alert forwarding).</li>\n<li>New: log entries made in observe mode are marked and left out of the counts and alerts.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "Stop bots from using your WooCommerce checkout to test stolen cards and place fake orders. Works with classic checkout and Block Checkout.",
+    "description": "<p>Card testing (also called carding) is when bots push hundreds of small orders through your checkout to find out which stolen cards still work. You pay gateway fees on every decline, your gateway may freeze your account, and your order list fills with junk.</p>\n<p>Card Testing Protection puts several layers in front of your payment gateway:</p>\n<ul>\n<li><strong>Rate limits</strong> – caps how many payment attempts one IP address or one email can make in a time window, with recommended defaults.</li>\n<li><strong>Store API limiter</strong> – switches on WooCommerce&#8217;s built-in Store API rate limiter (off by default in WooCommerce), which protects Block Checkout.</li>\n<li><strong>Automatic bans</strong> – an IP that racks up failed payments is banned for a while. Works with payment webhooks, because Card Testing Protection remembers the IP used at checkout.</li>\n<li><strong>Honeypot and timing check</strong> – a hidden field people never see and a minimum time on the page. Catches simple bots without bothering shoppers.</li>\n<li><strong>Checkout page check for Block Checkout</strong> – rejects Store API orders that were not sent from your checkout or cart page, which stops scripts posting straight to <code>/wc/store/v1/checkout</code>.</li>\n<li><strong>Cloudflare Turnstile</strong> – a free, privacy-friendly challenge on both classic checkout and Block Checkout. Most shoppers never have to click anything.</li>\n<li><strong>Blocklists</strong> – IPs (single, CIDR ranges, wildcards), emails (address, domain, or <code>*.tld</code>) and card BINs.</li>\n<li><strong>Pay-for-order protection</strong> – the same limits, bans and blocklists apply on the &#8220;pay for order&#8221; page.</li>\n<li><strong>Email alerts</strong> – one email when blocked attempts or failed payments spike, with the most active IPs.</li>\n<li><strong>Log</strong> – every blocked attempt with time, IP, email, reason, checkout type and payment method. One click adds an IP to the blocklist.</li>\n</ul>\n<p>Card Testing Protection is compatible with High-Performance Order Storage (HPOS) and the Cart and Checkout blocks.</p>\n<h4>Limits you should know about</h4>\n<ul>\n<li><strong>Card BIN blocking</strong> needs the card number or BIN on your server. Stripe, WooPayments, PayPal and most modern gateways keep card numbers in the browser, so BIN rules only work with gateways that post the number, or gateways that report the BIN through the <code>tcctp_card_bin</code> filter.</li>\n<li><strong>Express wallets</strong> (Apple Pay, Google Pay) placed from product pages may not run the checkout page script. If they are blocked, add their payment method ID under &#8220;Skip bot checks for these payment methods&#8221;. Limits, bans and blocklists still apply to them.</li>\n<li><strong>Headless shops and mobile apps</strong> that place orders through the Store API should turn off &#8220;Block Checkout: require the checkout page&#8221;.</li>\n</ul>\n<h3>Third-party services</h3>\n<p>When you turn on Cloudflare Turnstile, Card Testing Protection uses Cloudflare&#8217;s Turnstile service:</p>\n<ul>\n<li>The checkout page loads <code>https://challenges.cloudflare.com/turnstile/v0/api.js</code>, which shows the challenge and receives the shopper&#8217;s IP address and browser details.</li>\n<li>When an order is placed, your server sends the challenge token, your secret key and the shopper&#8217;s IP address to <code>https://challenges.cloudflare.com/turnstile/v0/siteverify</code> to check it.</li>\n</ul>\n<p>Nothing is sent to Cloudflare while Turnstile is off. Cloudflare terms: https://www.cloudflare.com/website-terms/ and privacy policy: https://www.cloudflare.com/privacypolicy/</p>\n<h3>Privacy</h3>\n<p>For blocked attempts Card Testing Protection stores the IP address, the email typed at checkout, the time, the payment method and the reason, in its own database table. Rows are deleted after the retention period (30 days by default). Card Testing Protection adds suggested text to your privacy policy page and works with the WordPress personal data export and erase tools.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/thaycacac-card-testing-protection.0.2.1.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "card-testing": "card-testing",
+        "checkout": "checkout",
+        "fraud": "fraud",
+        "turnstile": "turnstile",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "0.2.1",
+    "versions": {
+        "0.2.1": "https://downloads.wordpress.org/plugin/thaycacac-card-testing-protection.0.2.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/thaycacac-card-testing-protection.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/thaycacac-card-testing-protection/assets/banner-772x250.png?rev=3872243",
+        "high": "https://ps.w.org/thaycacac-card-testing-protection/assets/banner-1544x500.png?rev=3872243"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/thaycacac-card-testing-protection/assets/icon.svg?rev=3872243",
+        "svg": "https://ps.w.org/thaycacac-card-testing-protection/assets/icon.svg?rev=3872243"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
