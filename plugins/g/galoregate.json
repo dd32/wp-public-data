@@ -1,0 +1,126 @@
+{
+    "name": "Galoregate",
+    "slug": "galoregate",
+    "version": "1.6.3",
+    "author": "<a href=\"https://profiles.wordpress.org/netmagic/\">netmagic</a>",
+    "author_profile": "https://profiles.wordpress.org/netmagic/",
+    "contributors": {
+        "netmagic": {
+            "profile": "https://profiles.wordpress.org/netmagic/",
+            "avatar": "https://secure.gravatar.com/avatar/231fb4ce893b6fa9445b63f29080f2d3b7f0f2897d322e7ea595e19d3e00df65?s=96&d=monsterid&r=g",
+            "display_name": "netmagic"
+        }
+    },
+    "requires": "6.4",
+    "tested": "7.2",
+    "requires_php": "8.1",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/galoregate/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-17 22:10:00",
+    "added": "2026-12-15",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Galoregate turns a WordPress site into a small shop that is paid through Stripe Checkout. It is made for people who sell a handful of products or services and do not need a full e-commerce suite: you create products, put a button or a cart on a page, and the buyer pays on a payment page hosted by Stripe.</p>\n<p><strong>What it does</strong></p>\n<ul>\n<li><strong>Products.</strong> A &#8220;Products (Galoregate)&#8221; content type with a net price, a one-time or recurring (monthly or yearly) payment type and an optional VAT rate per product.</li>\n<li><strong>A real shopping cart.</strong> The cart lives in your database and is tied to the visitor by a random token in a cookie. It survives page loads and is cleaned up automatically 30 days after its last change.</li>\n<li><strong>A &#8220;Buy now&#8221; button</strong> that skips the cart and sends the buyer straight to payment.</li>\n<li><strong>Shortcodes and blocks.</strong> <code>[cgate_add_to_cart id=\"123\"]</code>, <code>[cgate_buy_now id=\"123\"]</code> and <code>[cgate_cart]</code>, plus an &#8220;Add to cart&#8221; block and a &#8220;Buy now&#8221; block for the block editor.</li>\n<li><strong>Stripe Checkout.</strong> Card and other payment details are entered on Stripe&#8217;s page, never on your site.</li>\n<li><strong>A signed webhook.</strong> Stripe tells your site when a payment is completed or a checkout expires. The plugin verifies Stripe&#8217;s signature and handles every event only once.</li>\n<li><strong>FluentCRM tagging (optional).</strong> If the FluentCRM plugin is active, the buyer is created or updated as a contact and tagged <code>sikeres-vasarlas</code> (successful purchase). An expired checkout with a known e-mail address is tagged <code>sikertelen-vasarlas</code> (unsuccessful purchase).</li>\n<li><strong>Company details on request.</strong> An optional &#8220;I need an invoice for a company&#8221; section collects a company name and a tax number (the format is checked, nothing is looked up) and sends both to Stripe together with the payment. The plugin does not issue invoices itself.</li>\n<li><strong>Coupon codes.</strong> One switch shows Stripe&#8217;s coupon code field on the payment page. You create the coupons in the Stripe Dashboard.</li>\n<li><strong>One settings page.</strong> Every setting can also be defined as a constant in <code>wp-config.php</code>, which then overrides the stored value.</li>\n<li><strong>No tracking, no ads, no remote files.</strong> The plugin loads no scripts, fonts or styles from other sites.</li>\n</ul>\n<p><strong>Good to know before you start</strong></p>\n<ul>\n<li>You need a Stripe account. Use a test key (it starts with <code>sk_test_</code>) until you are happy with the result.</li>\n<li>The price of a product is a <strong>net price</strong> and a <strong>whole number</strong> in the main unit of your currency, for example 5000 for 5,000 HUF or 10 for 10 EUR. Prices with decimals, such as 9.99, are not supported in this version.</li>\n<li>VAT is <strong>added</strong> to the net price. The rate comes from the settings page (27% when the field is left empty; enter 0 for no VAT) or from the product itself (27, 18, 5 or 0%). The gross price is rounded to a whole number.</li>\n<li>The whole shop uses one currency.</li>\n<li>Until the required settings are complete the plugin stays inactive: visitors see nothing where a shortcode or a button would be, and editors see a short note.</li>\n<li>The company details section accepts Hungarian tax numbers (12345678-1-23) and EU VAT numbers (the country code followed by the number).</li>\n</ul>\n<h3>External services</h3>\n<p>Galoregate connects to one external service, Stripe, to take payments. It does not contact any other website. FluentCRM, if you use it, runs on your own site and is called through its PHP functions, not over the internet.</p>\n<p><strong>Stripe</strong> (https://stripe.com) creates the payment, shows the payment page to the buyer and tells your site when the payment is completed or expired.</p>\n<ul>\n<li>When data is sent: when a visitor presses the button that continues to payment (&#8220;Buy now&#8221; or &#8220;Continue to payment&#8221; in the cart), your server calls the Stripe API at <code>https://api.stripe.com</code> with your secret key. The buyer&#8217;s browser is then sent to the Stripe payment page, where the buyer enters the payment details and the billing address that Stripe asks for.</li>\n<li>What the plugin sends to Stripe: for each cart item the product name, the gross unit price, the currency, the quantity, and for recurring items the interval; the VAT rate that was applied (as metadata); the addresses of your success and cancel pages; a reference (the random cart token); the buyer&#8217;s e-mail address if the plugin already knows it (the e-mail of the logged-in user or of the FluentCRM contact the visitor is identified as); and, only if the buyer asked for a company invoice, the company name and the tax number (as metadata).</li>\n<li>What Stripe sends back: after a payment is completed or a checkout expires, Stripe calls the webhook URL of your site. The notification carries the Stripe session identifier, the amount and currency, the reference, the buyer&#8217;s name and e-mail address as Stripe holds them, and the company details if there were any. The plugin checks Stripe&#8217;s signature before it uses anything.</li>\n<li>Stripe&#8217;s Services Agreement: https://stripe.com/legal/ssa</li>\n<li>Stripe&#8217;s Privacy Policy: https://stripe.com/privacy</li>\n</ul>\n<p>The plugin includes the official Stripe PHP library (MIT license) in its <code>vendor</code> folder. No other third-party code is included.</p>\n<h3>Privacy</h3>\n<p>Galoregate stores the following on your site:</p>\n<ul>\n<li>A first-party cookie named <code>cgate_cart</code>. It holds a random token (no personal data), lasts 30 days, is HttpOnly and SameSite=Lax, and is Secure on HTTPS sites. It is set when a visitor uses the cart or the &#8220;Buy now&#8221; button.</li>\n<li>A cart record in your database (the token, the visitor&#8217;s e-mail address if it is known, and timestamps) with its items. A daily WordPress cron job deletes carts that have not changed for 30 days.</li>\n<li>A log table with the plugin&#8217;s own events and errors. An entry can contain an e-mail address or a Stripe identifier. The log is not trimmed automatically; it is kept until the plugin&#8217;s data is deleted (see the FAQ).</li>\n<li>A table of the Stripe event identifiers that were already processed, so that no event is handled twice.</li>\n<li>Your products (a custom content type) and the plugin&#8217;s settings.</li>\n</ul>\n<p>The plugin does not yet add its data to the WordPress personal data export and erase tools. What is sent to Stripe is described under &#8220;External services&#8221;.</p>\n",
+        "installation": "<ol>\n<li>Install the plugin from the Plugins screen, or upload the <code>galoregate</code> folder to <code>/wp-content/plugins/</code>, and activate it.</li>\n<li>Open <strong>Products (Galoregate) <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings</strong>. Enter your Stripe secret key, the address of the page buyers return to after a successful and after a cancelled payment, and the currency.</li>\n<li>In the Stripe Dashboard (Developers <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Webhooks) add the webhook URL that the settings page shows (it looks like <code>https://your-site.example/wp-json/checkout-gate/v1/stripe-webhook</code>), subscribe it to the events <code>checkout.session.completed</code> and <code>checkout.session.expired</code>, and paste the signing secret back into the settings.</li>\n<li>Add your products under <strong>Products (Galoregate)</strong>.</li>\n<li>Put <code>[cgate_add_to_cart id=\"123\"]</code> (or one of the blocks) and <code>[cgate_cart]</code> on your pages. The product number is visible in the address bar while you edit the product. Optional: enter the address of the cart page under &#8220;Cart page URL&#8221; so buyers land on the cart after pressing the button.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDo I need WooCommerce?\n</h4>\n<p>\n<p>No. Galoregate does not use WooCommerce.</p>\n</p>\n<h4>\nDoes the plugin handle card numbers?\n</h4>\n<p>\n<p>No. Buyers enter their payment details on a page hosted by Stripe. The plugin only creates the payment session and receives Stripe&#8217;s confirmation.</p>\n</p>\n<h4>\nCan I sell subscriptions?\n</h4>\n<p>\n<p>You can mark a product as recurring (monthly or yearly), and Stripe then creates a subscription. The plugin tags the buyer after the first payment. It does not follow later charges, cancellations or failed payments of a subscription: use the Stripe Dashboard for those.</p>\n</p>\n<h4>\nIs FluentCRM required?\n</h4>\n<p>\n<p>No. Without FluentCRM the purchase works the same way, but nobody is tagged (a note is written to the plugin&#8217;s log).</p>\n</p>\n<h4>\nCan I enter prices with decimals, such as 9.99?\n</h4>\n<p>\n<p>Not in this version. Prices are whole numbers in the main unit of the currency.</p>\n</p>\n<h4>\nCan I define the settings in wp-config.php?\n</h4>\n<p>\n<p>Yes. A constant that is defined overrides the value saved on the settings page: <code>CHECKOUT_GATE_STRIPE_SECRET_KEY</code>, <code>CHECKOUT_GATE_STRIPE_WEBHOOK_SECRET</code>, <code>CHECKOUT_GATE_SUCCESS_URL</code>, <code>CHECKOUT_GATE_CANCEL_URL</code>, <code>CHECKOUT_GATE_CART_URL</code>, <code>CHECKOUT_GATE_CURRENCY</code>, <code>CHECKOUT_GATE_VAT_RATE</code>, <code>CHECKOUT_GATE_ALLOW_PROMOTION_CODES</code>, <code>CHECKOUT_GATE_COMPANY_BLOCK</code> and <code>CHECKOUT_GATE_DELETE_DATA_ON_UNINSTALL</code>.</p>\n</p>\n<h4>\nWhat happens to my data when I delete the plugin?\n</h4>\n<p>\n<p>By default nothing is removed, so installing the plugin again continues where you left off. To remove everything the plugin stored on a site (the settings including the Stripe keys, the products, the carts, the log and the record of processed Stripe events), switch on <strong>Delete all data when the plugin is deleted</strong> at the bottom of the settings page before you delete the plugin, or define <code>CHECKOUT_GATE_DELETE_DATA_ON_UNINSTALL</code> as <code>true</code> in <code>wp-config.php</code>. This cannot be undone. Payments that were already made in Stripe are not affected. On a multisite network each site&#8217;s own setting decides; the constant applies to every site.</p>\n</p>\n<h4>\nWhere can I get help?\n</h4>\n<p>\n<p>Please use the support forum of this plugin on WordPress.org.</p>\n</p>\n\n",
+        "changelog": "<h4>1.6.3</h4>\n<ul>\n<li>Fixed: in the block editor sidebar, the VAT rate, payment type and frequency drop-downs of a product no longer stick out past the edge of the panel.</li>\n<li>Updated: tested with WordPress 7.2.</li>\n<li>New: screenshots of the settings, the product editor, a shop page and the cart on the plugin page.</li>\n</ul>\n<h4>1.6.2</h4>\n<ul>\n<li>First release on WordPress.org. Earlier 1.x versions were distributed privately.</li>\n<li>New: while the required settings are incomplete, the shortcodes show nothing to visitors (and a short note to editors) instead of printing the raw shortcode text.</li>\n<li>New: an optional setting &#8220;Delete all data when the plugin is deleted&#8221; (off by default), also available as a <code>wp-config.php</code> constant. Multisite networks are supported.</li>\n<li>Changed: the price field now says clearly that prices are whole numbers in the main currency unit.</li>\n<li>Changed: all texts are English by default, and the code follows the WordPress.org coding standards.</li>\n<li>New: if the server cannot run the plugin (a required PHP extension is missing, or the database tables could not be created), a notice on the Plugins screen explains why. Shortcodes and buttons stay hidden for visitors.</li>\n<li>Changed: the database tables are also created on servers with the older 767-byte index limit, and a failed table setup is tried again later instead of being remembered as done.</li>\n<li>Updated: the bundled Stripe PHP library to 23.1.0. The plugin keeps using Stripe API version 2025-08-27.basil, so payments work as before.</li>\n</ul>\n"
+    },
+    "short_description": "Sell with Stripe Checkout, without WooCommerce: products, a shopping cart, a &quot;Buy now&quot; button and optional FluentCRM tagging.",
+    "description": "<p>Galoregate turns a WordPress site into a small shop that is paid through Stripe Checkout. It is made for people who sell a handful of products or services and do not need a full e-commerce suite: you create products, put a button or a cart on a page, and the buyer pays on a payment page hosted by Stripe.</p>\n<p><strong>What it does</strong></p>\n<ul>\n<li><strong>Products.</strong> A &#8220;Products (Galoregate)&#8221; content type with a net price, a one-time or recurring (monthly or yearly) payment type and an optional VAT rate per product.</li>\n<li><strong>A real shopping cart.</strong> The cart lives in your database and is tied to the visitor by a random token in a cookie. It survives page loads and is cleaned up automatically 30 days after its last change.</li>\n<li><strong>A &#8220;Buy now&#8221; button</strong> that skips the cart and sends the buyer straight to payment.</li>\n<li><strong>Shortcodes and blocks.</strong> <code>[cgate_add_to_cart id=\"123\"]</code>, <code>[cgate_buy_now id=\"123\"]</code> and <code>[cgate_cart]</code>, plus an &#8220;Add to cart&#8221; block and a &#8220;Buy now&#8221; block for the block editor.</li>\n<li><strong>Stripe Checkout.</strong> Card and other payment details are entered on Stripe&#8217;s page, never on your site.</li>\n<li><strong>A signed webhook.</strong> Stripe tells your site when a payment is completed or a checkout expires. The plugin verifies Stripe&#8217;s signature and handles every event only once.</li>\n<li><strong>FluentCRM tagging (optional).</strong> If the FluentCRM plugin is active, the buyer is created or updated as a contact and tagged <code>sikeres-vasarlas</code> (successful purchase). An expired checkout with a known e-mail address is tagged <code>sikertelen-vasarlas</code> (unsuccessful purchase).</li>\n<li><strong>Company details on request.</strong> An optional &#8220;I need an invoice for a company&#8221; section collects a company name and a tax number (the format is checked, nothing is looked up) and sends both to Stripe together with the payment. The plugin does not issue invoices itself.</li>\n<li><strong>Coupon codes.</strong> One switch shows Stripe&#8217;s coupon code field on the payment page. You create the coupons in the Stripe Dashboard.</li>\n<li><strong>One settings page.</strong> Every setting can also be defined as a constant in <code>wp-config.php</code>, which then overrides the stored value.</li>\n<li><strong>No tracking, no ads, no remote files.</strong> The plugin loads no scripts, fonts or styles from other sites.</li>\n</ul>\n<p><strong>Good to know before you start</strong></p>\n<ul>\n<li>You need a Stripe account. Use a test key (it starts with <code>sk_test_</code>) until you are happy with the result.</li>\n<li>The price of a product is a <strong>net price</strong> and a <strong>whole number</strong> in the main unit of your currency, for example 5000 for 5,000 HUF or 10 for 10 EUR. Prices with decimals, such as 9.99, are not supported in this version.</li>\n<li>VAT is <strong>added</strong> to the net price. The rate comes from the settings page (27% when the field is left empty; enter 0 for no VAT) or from the product itself (27, 18, 5 or 0%). The gross price is rounded to a whole number.</li>\n<li>The whole shop uses one currency.</li>\n<li>Until the required settings are complete the plugin stays inactive: visitors see nothing where a shortcode or a button would be, and editors see a short note.</li>\n<li>The company details section accepts Hungarian tax numbers (12345678-1-23) and EU VAT numbers (the country code followed by the number).</li>\n</ul>\n<h3>External services</h3>\n<p>Galoregate connects to one external service, Stripe, to take payments. It does not contact any other website. FluentCRM, if you use it, runs on your own site and is called through its PHP functions, not over the internet.</p>\n<p><strong>Stripe</strong> (https://stripe.com) creates the payment, shows the payment page to the buyer and tells your site when the payment is completed or expired.</p>\n<ul>\n<li>When data is sent: when a visitor presses the button that continues to payment (&#8220;Buy now&#8221; or &#8220;Continue to payment&#8221; in the cart), your server calls the Stripe API at <code>https://api.stripe.com</code> with your secret key. The buyer&#8217;s browser is then sent to the Stripe payment page, where the buyer enters the payment details and the billing address that Stripe asks for.</li>\n<li>What the plugin sends to Stripe: for each cart item the product name, the gross unit price, the currency, the quantity, and for recurring items the interval; the VAT rate that was applied (as metadata); the addresses of your success and cancel pages; a reference (the random cart token); the buyer&#8217;s e-mail address if the plugin already knows it (the e-mail of the logged-in user or of the FluentCRM contact the visitor is identified as); and, only if the buyer asked for a company invoice, the company name and the tax number (as metadata).</li>\n<li>What Stripe sends back: after a payment is completed or a checkout expires, Stripe calls the webhook URL of your site. The notification carries the Stripe session identifier, the amount and currency, the reference, the buyer&#8217;s name and e-mail address as Stripe holds them, and the company details if there were any. The plugin checks Stripe&#8217;s signature before it uses anything.</li>\n<li>Stripe&#8217;s Services Agreement: https://stripe.com/legal/ssa</li>\n<li>Stripe&#8217;s Privacy Policy: https://stripe.com/privacy</li>\n</ul>\n<p>The plugin includes the official Stripe PHP library (MIT license) in its <code>vendor</code> folder. No other third-party code is included.</p>\n<h3>Privacy</h3>\n<p>Galoregate stores the following on your site:</p>\n<ul>\n<li>A first-party cookie named <code>cgate_cart</code>. It holds a random token (no personal data), lasts 30 days, is HttpOnly and SameSite=Lax, and is Secure on HTTPS sites. It is set when a visitor uses the cart or the &#8220;Buy now&#8221; button.</li>\n<li>A cart record in your database (the token, the visitor&#8217;s e-mail address if it is known, and timestamps) with its items. A daily WordPress cron job deletes carts that have not changed for 30 days.</li>\n<li>A log table with the plugin&#8217;s own events and errors. An entry can contain an e-mail address or a Stripe identifier. The log is not trimmed automatically; it is kept until the plugin&#8217;s data is deleted (see the FAQ).</li>\n<li>A table of the Stripe event identifiers that were already processed, so that no event is handled twice.</li>\n<li>Your products (a custom content type) and the plugin&#8217;s settings.</li>\n</ul>\n<p>The plugin does not yet add its data to the WordPress personal data export and erase tools. What is sent to Stripe is described under &#8220;External services&#8221;.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/galoregate.1.6.3.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-1.png?rev=3876112",
+            "caption": "After you activate Galoregate, a \"Products (Galoregate)\" menu appears in your dashboard."
+        },
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-2.png?rev=3876112",
+            "caption": "Settings, part 1: paste your Stripe secret key and webhook signing secret, and set the success, cancel and cart page URLs."
+        },
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-3.png?rev=3876112",
+            "caption": "Settings, part 2: set the currency and the VAT rate, switch the coupon field and the company invoice block on or off, and copy the webhook URL into your Stripe Dashboard."
+        },
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-4.png?rev=3876112",
+            "caption": "The product list under Products (Galoregate): every product gets its own link."
+        },
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-5.png?rev=3876112",
+            "caption": "The product editor: enter the net price (without VAT) as a whole number. The Price panel also has a VAT rate and a one-time or recurring payment setting."
+        },
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-6.png?rev=3876112",
+            "caption": "A shop page with Add to cart buttons, added with the <code>[cgate_add_to_cart]</code> shortcode. The look is up to your theme and your own CSS."
+        },
+        {
+            "src": "https://ps.w.org/galoregate/assets/screenshot-7.png?rev=3876112",
+            "caption": "The cart page: net price, VAT and total, a notice for recurring items, and the optional company details (name and tax number) that are sent to Stripe with the payment."
+        }
+    ],
+    "tags": {
+        "buy-now": "buy now",
+        "checkout": "checkout",
+        "payments": "payments",
+        "shopping-cart": "shopping cart",
+        "stripe": "stripe"
+    },
+    "stable_tag": "1.6.3",
+    "versions": {
+        "1.6.2": "https://downloads.wordpress.org/plugin/galoregate.1.6.2.zip",
+        "1.6.3": "https://downloads.wordpress.org/plugin/galoregate.1.6.3.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/galoregate.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/galoregate/assets/banner-772x250.png?rev=3876112",
+        "high": "https://ps.w.org/galoregate/assets/banner-1544x500.png?rev=3876112"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/galoregate/assets/icon-128x128.png?rev=3876112",
+        "2x": "https://ps.w.org/galoregate/assets/icon-256x256.png?rev=3876112"
+    },
+    "blocks": {
+        "checkout-gate/add-to-cart": {
+            "name": "checkout-gate/add-to-cart",
+            "title": "Checkout Gate Add To Cart"
+        },
+        "checkout-gate/buy-now": {
+            "name": "checkout-gate/buy-now",
+            "title": "Checkout Gate Buy Now"
+        }
+    },
+    "block_assets": [],
+    "author_block_count": 1,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": [
+        {
+            "type": "plugin",
+            "slug": "galoregate",
+            "language": "hu_HU",
+            "version": "1.6.2",
+            "updated": "2026-12-16 20:27:40",
+            "package": "https://downloads.wordpress.org/translation/plugin/galoregate/1.6.2/hu_HU.zip"
+        }
+    ]
+}

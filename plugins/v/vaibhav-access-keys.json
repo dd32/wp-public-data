@@ -1,0 +1,104 @@
+{
+    "name": "MCP Access Keys",
+    "slug": "vaibhav-access-keys",
+    "version": "1.1.0",
+    "author": "<a href=\"https://profiles.wordpress.org/vaibhavsaini7/\">Vaibhav Kumar Saini</a>",
+    "author_profile": "https://profiles.wordpress.org/vaibhavsaini7/",
+    "contributors": {
+        "vaibhavsaini7": {
+            "profile": "https://profiles.wordpress.org/vaibhavsaini7/",
+            "avatar": "https://secure.gravatar.com/avatar/f7ab00e9cbfbd30b72062552650278d870ab7f2429b87abc2e210a90e83bd3e9?s=96&d=monsterid&r=g",
+            "display_name": "Vaibhav Kumar Saini"
+        }
+    },
+    "requires": "6.9",
+    "tested": "7.2",
+    "requires_php": "8.1",
+    "requires_plugins": [
+        "mcp-adapter"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/vaibhav-access-keys/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-17 23:07:00",
+    "added": "2026-12-15",
+    "homepage": "",
+    "sections": {
+        "description": "<p>The official <a href=\"https://wordpress.org/plugins/mcp-adapter/\" rel=\"ugc\">MCP Adapter</a> lets AI agents use your site&#8217;s WordPress abilities over the Model Context Protocol. <strong>MCP Access Keys</strong> gives you a safe way to let them in.</p>\n<p>Each key acts as a WordPress user, can only do what you allow, and can be rotated or revoked at any time. Every call is logged.</p>\n<p>MCP Access Keys is an independent plugin. It is not affiliated with or endorsed by the MCP Adapter project, the WordPress project, or the maintainers of the Model Context Protocol.</p>\n<h4>Features</h4>\n<ul>\n<li><strong>Per-key scopes</strong>: read-only abilities, hand-picked abilities, everything from chosen plugins (e.g. <code>jade/*</code>), or all non-destructive abilities. A key never gets more than its user&#8217;s own capabilities.</li>\n<li><strong>Destructive abilities need an explicit choice</strong>: abilities that delete things are never included in &#8220;All&#8221; or in whole-plugin grants. You must pick each one by name.</li>\n<li><strong>MCP endpoints only</strong>: a key cannot reach the rest of the REST API, wp-admin, admin-ajax or any other part of your site.</li>\n<li><strong>Expiry and rotation</strong>: expiry is required by default. Rotating issues a new key while the old one keeps working for a grace period.</li>\n<li><strong>Instant revocation</strong>: a revoked key stops working on its next request.</li>\n<li><strong>IP allowlists</strong>: optional per-key IPv4/IPv6 addresses and CIDR ranges.</li>\n<li><strong>Rate limiting</strong>: requests-per-minute limit per key, plus throttling of failed attempts.</li>\n<li><strong>Origin validation</strong>: browser requests from other sites are refused, as the MCP specification requires.</li>\n<li><strong>Activity log</strong>: tool calls, failed logins and denied requests, with IP address and client.</li>\n<li><strong>Copy-ready setup</strong>: after creating a key you get the exact command for Claude Code and Codex, and JSON for Cursor, VS Code and other clients.</li>\n<li><strong>WP-CLI</strong>: <code>wp vaibhav-access-keys create|list|rotate|revoke|delete</code>.</li>\n<li><strong>Content abilities</strong>: list, get, create, update and delete abilities for posts, pages, custom post types, taxonomy terms and media, generated from the REST API, so agents can manage content without custom code. Deletes are marked destructive.</li>\n<li><strong>Form plugins</strong>: abilities for Contact Form 7 forms and for submissions saved by Contact Form CFDB7 or Database for Contact Form 7 by Vaibhav, while those plugins are active.</li>\n</ul>\n<h4>Security design</h4>\n<ul>\n<li>Keys look like <code>vak_…</code>, carry about 256 bits of randomness, and include a checksum, so they are easy to spot in secret scanners.</li>\n<li>Only a keyed hash (HMAC-SHA256 with a server-side secret) is stored. The key itself is shown once.</li>\n<li>Failed responses never start an OAuth flow in MCP clients, so a wrong key gives a clear error.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Install and activate <strong>MCP Adapter</strong> and <strong>MCP Access Keys</strong>.</li>\n<li>Recommended: add a secret to <code>wp-config.php</code> before creating keys:<br />\n   define( &#8216;MCP_ACCESS_KEYS_PEPPER&#8217;, &#8216;at-least-32-random-characters&#8217; );</li>\n<li>Go to <strong>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> MCP Access Keys <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Create key</strong>. Choose the user the agent acts as (ideally a dedicated Editor account), its allowed abilities and its expiry.</li>\n<li>Copy the key (shown once) and the connection command for your agent.</li>\n</ol>\n<p>Example for Claude Code:</p>\n<pre><code>claude mcp add --transport http --scope user mysite https://example.com/wp-json/mcp/mcp-adapter-default-server --header \"Authorization: Bearer vak_…\"\n</code></pre>\n",
+        "faq": "\n<h4>\nDoes this plugin add abilities or tools?\n</h4>\n<p>\n<p>Yes, content abilities. For every public post type and taxonomy shown in the REST API, plus the Media Library, it registers list, get, create, update and delete abilities (for example <code>site/create-post</code> or <code>site/list-category</code>) and a media upload ability. Every call runs through the REST API as the key&#8217;s user, so WordPress&#8217;s own permission checks apply. Users, settings, plugins and themes are never exposed.</p>\n<p>While Contact Form 7, Contact Form CFDB7 or Database for Contact Form 7 by Vaibhav is active, it also adds abilities for their forms and saved submissions. Submissions contain visitors&#8217; personal data, so prefer keys that don&#8217;t include them where agents don&#8217;t need them.</p>\n<p>Developers can turn the abilities off with the <code>vaibhav_access_keys_rest_abilities_enabled</code> filter.</p>\n</p>\n<h4>\nWhy can&#8217;t an &#8220;All abilities&#8221; key delete anything?\n</h4>\n<p>\n<p>Abilities marked destructive (for example deleting field groups or post types) are left out of &#8220;All&#8221; and whole-plugin scopes, so one broad key can&#8217;t wipe parts of your site. If an agent really needs one, create a key with &#8220;Only the abilities I pick&#8221; and select that ability by name.</p>\n<p>Other plugins can expose powerful abilities too. Secure Custom Fields, for example, can create and change post types and field groups. For AI agents, prefer read-only keys or hand-picked abilities.</p>\n</p>\n<h4>\nCan a key be used outside MCP?\n</h4>\n<p>\n<p>No. Keys only work on MCP endpoints served by the MCP Adapter. Everywhere else they are ignored or refused.</p>\n</p>\n<h4>\nWhat happens if I change my WordPress salts?\n</h4>\n<p>\n<p>If you defined <code>MCP_ACCESS_KEYS_PEPPER</code>, nothing. Otherwise keys are hashed with a secret derived from your salts, and changing the salts invalidates every key, which you would then reissue.</p>\n</p>\n<h4>\nMy server returns 401 even with a valid key\n</h4>\n<p>\n<p>Some Apache (CGI/FastCGI) setups strip the <code>Authorization</code> header. Add this to <code>.htaccess</code>:<br />\n    SetEnvIf Authorization &#8220;(.*)&#8221; HTTP_AUTHORIZATION=$1</p>\n</p>\n<h4>\nMy site is behind a proxy or CDN\n</h4>\n<p>\n<p>The client IP is then the proxy&#8217;s address. Use the <code>vaibhav_access_keys_client_ip</code> filter to read the real client IP from your proxy&#8217;s header, and only trust that header for requests coming from your proxy.</p>\n</p>\n<h4>\nDoes the plugin contact external services?\n</h4>\n<p>\n<p>No. The only outgoing request is when an agent uses the media upload ability with a URL: the plugin then downloads that file, refusing local and private network addresses. It sends no data anywhere and has no tracking.</p>\n</p>\n<h4>\nWhere is the source code for the admin screen?\n</h4>\n<p>\n<p>The JavaScript source is in the <code>src/</code> folder and is built with <code>@wordpress/scripts</code> (<code>npm install &amp;&amp; npm run build</code>).</p>\n</p>\n\n",
+        "changelog": "<h4>1.1.0</h4>\n<ul>\n<li>Important: the main plugin file is now <code>mcp-access-keys.php</code>, so WordPress deactivates the plugin during this update. Reactivate it under Plugins. Your keys and settings are kept.</li>\n<li>New: content abilities generated from the REST API for post types, taxonomies and media.</li>\n<li>New: abilities for Contact Form 7, Contact Form CFDB7 and Database for Contact Form 7 by Vaibhav.</li>\n<li>Changed: the plugin is now called MCP Access Keys, and its menu item is Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> MCP Access Keys.</li>\n<li>Changed: admin screen has a full-width top band with the Create key button, tables sit in cards, and dialogs are wider and centred beside the admin menu.</li>\n<li>Changed: the wp-config.php secret is now called <code>MCP_ACCESS_KEYS_PEPPER</code>. <code>VAIBHAV_ACCESS_KEYS_PEPPER</code> keeps working, so existing keys are unaffected.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "Scoped, expiring, revocable API keys for AI agents (Claude Code, Codex, Cursor) connecting to your site through the MCP Adapter.",
+    "description": "<p>The official <a href=\"https://wordpress.org/plugins/mcp-adapter/\" rel=\"ugc\">MCP Adapter</a> lets AI agents use your site&#8217;s WordPress abilities over the Model Context Protocol. <strong>MCP Access Keys</strong> gives you a safe way to let them in.</p>\n<p>Each key acts as a WordPress user, can only do what you allow, and can be rotated or revoked at any time. Every call is logged.</p>\n<p>MCP Access Keys is an independent plugin. It is not affiliated with or endorsed by the MCP Adapter project, the WordPress project, or the maintainers of the Model Context Protocol.</p>\n<h4>Features</h4>\n<ul>\n<li><strong>Per-key scopes</strong>: read-only abilities, hand-picked abilities, everything from chosen plugins (e.g. <code>jade/*</code>), or all non-destructive abilities. A key never gets more than its user&#8217;s own capabilities.</li>\n<li><strong>Destructive abilities need an explicit choice</strong>: abilities that delete things are never included in &#8220;All&#8221; or in whole-plugin grants. You must pick each one by name.</li>\n<li><strong>MCP endpoints only</strong>: a key cannot reach the rest of the REST API, wp-admin, admin-ajax or any other part of your site.</li>\n<li><strong>Expiry and rotation</strong>: expiry is required by default. Rotating issues a new key while the old one keeps working for a grace period.</li>\n<li><strong>Instant revocation</strong>: a revoked key stops working on its next request.</li>\n<li><strong>IP allowlists</strong>: optional per-key IPv4/IPv6 addresses and CIDR ranges.</li>\n<li><strong>Rate limiting</strong>: requests-per-minute limit per key, plus throttling of failed attempts.</li>\n<li><strong>Origin validation</strong>: browser requests from other sites are refused, as the MCP specification requires.</li>\n<li><strong>Activity log</strong>: tool calls, failed logins and denied requests, with IP address and client.</li>\n<li><strong>Copy-ready setup</strong>: after creating a key you get the exact command for Claude Code and Codex, and JSON for Cursor, VS Code and other clients.</li>\n<li><strong>WP-CLI</strong>: <code>wp vaibhav-access-keys create|list|rotate|revoke|delete</code>.</li>\n<li><strong>Content abilities</strong>: list, get, create, update and delete abilities for posts, pages, custom post types, taxonomy terms and media, generated from the REST API, so agents can manage content without custom code. Deletes are marked destructive.</li>\n<li><strong>Form plugins</strong>: abilities for Contact Form 7 forms and for submissions saved by Contact Form CFDB7 or Database for Contact Form 7 by Vaibhav, while those plugins are active.</li>\n</ul>\n<h4>Security design</h4>\n<ul>\n<li>Keys look like <code>vak_…</code>, carry about 256 bits of randomness, and include a checksum, so they are easy to spot in secret scanners.</li>\n<li>Only a keyed hash (HMAC-SHA256 with a server-side secret) is stored. The key itself is shown once.</li>\n<li>Failed responses never start an OAuth flow in MCP clients, so a wrong key gives a clear error.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/vaibhav-access-keys.1.1.0.zip",
+    "upgrade_notice": {
+        "1.1.0": "<p>Reactivate the plugin under Plugins after updating: the main file was renamed. Keys and settings are kept. Renamed to MCP Access Keys; adds content abilities for posts, pages, terms and media, and Contact Form 7 abilities.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/vaibhav-access-keys/assets/screenshot-1.png?rev=3869859",
+            "caption": "All keys at a glance: who each key acts as, what it may do, when it expires and when it was last used."
+        },
+        {
+            "src": "https://ps.w.org/vaibhav-access-keys/assets/screenshot-2.png?rev=3869859",
+            "caption": "Creating a key: choose the user it acts as and exactly which abilities it may use, one by one or everything from a plugin."
+        },
+        {
+            "src": "https://ps.w.org/vaibhav-access-keys/assets/screenshot-3.png?rev=3869859",
+            "caption": "The new key is shown once, with ready-to-paste commands for Claude Code, Codex, Cursor and VS Code."
+        },
+        {
+            "src": "https://ps.w.org/vaibhav-access-keys/assets/screenshot-4.png?rev=3869859",
+            "caption": "Activity log: tool calls, failed logins, out-of-scope attempts and blocked IP addresses."
+        },
+        {
+            "src": "https://ps.w.org/vaibhav-access-keys/assets/screenshot-5.png?rev=3869859",
+            "caption": "Settings: require keys for MCP, expiry and rate-limit defaults, log retention and allowed browser origins."
+        }
+    ],
+    "tags": {
+        "abilities": "abilities",
+        "ai": "AI",
+        "api-keys": "api keys",
+        "mcp": "mcp",
+        "security": "security"
+    },
+    "stable_tag": "1.1.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/vaibhav-access-keys.1.0.0.zip",
+        "1.1.0": "https://downloads.wordpress.org/plugin/vaibhav-access-keys.1.1.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/vaibhav-access-keys.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/vaibhav-access-keys/assets/banner-772x250.png?rev=3869859",
+        "high": "https://ps.w.org/vaibhav-access-keys/assets/banner-1544x500.png?rev=3869859"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/vaibhav-access-keys/assets/icon.svg?rev=3869859",
+        "svg": "https://ps.w.org/vaibhav-access-keys/assets/icon.svg?rev=3869859"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
