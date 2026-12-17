@@ -1,0 +1,73 @@
+{
+    "name": "Goopss",
+    "slug": "goopss",
+    "version": "0.7.2",
+    "author": "<a href=\"https://profiles.wordpress.org/goopss/\">goopss</a>",
+    "author_profile": "https://profiles.wordpress.org/goopss/",
+    "contributors": {
+        "goopss": {
+            "profile": "https://profiles.wordpress.org/goopss/",
+            "avatar": "https://secure.gravatar.com/avatar/b4f2b6ee5ecaa77f28d4edf365235fe1ef4758c3ab18542f598afc234d7ce787?s=96&d=monsterid&r=g",
+            "display_name": "goopss"
+        }
+    },
+    "requires": "6.0",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/goopss/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-17 13:04:00",
+    "added": "2026-12-17",
+    "homepage": "https://goopss.com",
+    "sections": {
+        "description": "<p>This plugin connects your site to Goopss (https://www.goopss.com), a third-party service. A Goopss account is required to use it.</p>\n<p>After pairing, your site stores a site agent credential and contacts Goopss over HTTPS. Goopss does not need day-to-day inbound access to your WordPress REST API for publishing or for reading your site content on this path.</p>\n<h4>How it works</h4>\n<ol>\n<li>During Goopss onboarding, Goopss opens Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss with a pair code.</li>\n<li>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss shows the pair code from the link and the Goopss address it will talk to. Nothing is saved from the link itself. Click Connect (a nonce-protected admin action for users who can manage options). The plugin verifies the Goopss API address, completes pairing, and stores credentials only after a successful response.</li>\n<li>The plugin remembers the acting user (the admin who connected). That user must be able to edit/publish posts and upload files.</li>\n<li>On a schedule (WP-Cron), the plugin polls Goopss for publish jobs, publishes locally (the post author is the acting user), and reports success or failure back to Goopss.</li>\n<li>After publish and on a regular cadence, the plugin sends a site snapshot to Goopss so Goopss can work with your content without calling your WordPress REST API inbound.</li>\n<li>Disconnect in Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss, or delete the plugin, to clear stored credentials and stop scheduled checks.</li>\n</ol>\n<h4>Requirements</h4>\n<ul>\n<li>WordPress 6.0+</li>\n<li>PHP 7.4+</li>\n<li>WordPress cron must be able to run so the plugin can poll for jobs and send snapshots</li>\n<li>Connecting user capabilities: <code>edit_posts</code>, <code>publish_posts</code>, <code>edit_published_posts</code>, <code>edit_others_posts</code>, <code>upload_files</code></li>\n</ul>\n<h4>External services</h4>\n<p>This plugin connects to the Goopss service (https://www.goopss.com). Traffic is outbound HTTPS from your WordPress site to the Goopss API, whose address comes from the pairing link in your Goopss account. Pairing only accepts known Goopss API hosts.</p>\n<ul>\n<li>On Connect: site address (URL), pairing code from your Goopss account, plugin version, and the connecting user&#8217;s capability names.</li>\n<li>While connected (WP-Cron poll): the plugin claims publish work from Goopss and reports complete or fail. Goopss can only ask the plugin to create posts, categories, tags and image uploads. The plugin does not install or change plugins, themes, users or settings, and does not switch the logged-in user while publishing. Images only come from hosts Goopss allowlisted at pair time.</li>\n<li>Site snapshot (after publish and when due on cron): post list metadata (titles, URLs, excerpts and dates of posts, including drafts, scheduled and private posts), plain text from recent published posts and pages, site name and tagline, published page titles/URLs, and media source URLs with alt text.</li>\n<li>On Disconnect: the plugin tells Goopss to disconnect the site (cancel queued publish work and pause the site), then clears stored credentials locally even if that call fails.</li>\n<li>\n<p>Why: so Goopss can pair the site, hand publishing work to the plugin, and read site content without inbound WordPress REST access.</p>\n</li>\n<li>\n<p>Terms of Service: https://www.goopss.com/terms-and-conditions</p>\n</li>\n<li>Privacy Policy: https://www.goopss.com/privacy-policy</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Upload the plugin folder to <code>/wp-content/plugins/goopss</code>, or zip the folder and use Plugins <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Upload Plugin in WordPress admin.</li>\n<li>Activate the plugin through the Plugins screen.</li>\n<li>Start Connect from your Goopss account so Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss receives a pair link.</li>\n<li>Click Connect.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes Goopss call my WordPress REST API after pairing?\n</h4>\n<p>\n<p>No for the pull connection path. Your site contacts Goopss. Application Password sites can still use inbound WordPress REST without this plugin.</p>\n</p>\n<h4>\nDoes the plugin keep contacting Goopss after Connect?\n</h4>\n<p>\n<p>Yes. While connected it polls Goopss for publish jobs on WP-Cron and sends site snapshots after publish and on a regular cadence.</p>\n</p>\n<h4>\nWhat site content is sent to Goopss?\n</h4>\n<p>\n<p>Besides pairing details on Connect: job status for publish work, and snapshot data (post list metadata, recent published copy as plain text, site name/tagline/pages, and media URLs/alt text). See External services above.</p>\n</p>\n<h4>\nWhat if Application Passwords are disabled or inbound REST is blocked?\n</h4>\n<p>\n<p>That is a main use case. Pair with this plugin so Goopss can publish and read through outbound pull instead of Application Passwords or inbound plugin REST.</p>\n</p>\n<h4>\nHow do I revoke access?\n</h4>\n<p>\n<p>Open Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss and click Disconnect, or disconnect the site in Goopss. Deleting the plugin also removes stored credentials and clears scheduled polls.</p>\n</p>\n\n",
+        "changelog": "<h4>0.7.2</h4>\n<ul>\n<li>Pairing links no longer save anything on a GET request; Connect is a nonce-protected POST and the pair code is shown, not stored.</li>\n<li>Publishing no longer switches the current user; the connecting user is only set as post author. Only publish_post jobs are accepted.</li>\n</ul>\n<h4>0.7.1</h4>\n<ul>\n<li>Validate and length-limit URLs and text in the site snapshot.</li>\n</ul>\n<h4>0.7.0</h4>\n<ul>\n<li>Send site snapshot to Goopss after publish and on cron when due.</li>\n<li>Snapshot includes posts, published copy, site facts, and media for pull readers.</li>\n</ul>\n<h4>0.6.0</h4>\n<ul>\n<li>Add pull job worker: claim, publish, complete/fail against Goopss.</li>\n<li>Sideload allowlisted images, ensure categories/tags, write Yoast/AIOSEO meta, quiet Jetpack email.</li>\n<li>Schedule WP-Cron poll from pair <code>pollIntervalSeconds</code>; clear on disconnect/deactivate/uninstall.</li>\n</ul>\n<h4>0.5.0</h4>\n<ul>\n<li>Switch Connect to pull pairing (site agent credential, no WordPress inbound Bearer).</li>\n<li>Remove <code>/wp-json/goopss/v1</code> status/connection routes and inbound Bearer authentication.</li>\n<li>Require Goopss domain allowlist for pair API base; save credentials only on HTTP 200.</li>\n</ul>\n"
+    },
+    "short_description": "Connect your WordPress site to Goopss with pull pairing for publishing without inbound REST access.",
+    "description": "<p>This plugin connects your site to Goopss (https://www.goopss.com), a third-party service. A Goopss account is required to use it.</p>\n<p>After pairing, your site stores a site agent credential and contacts Goopss over HTTPS. Goopss does not need day-to-day inbound access to your WordPress REST API for publishing or for reading your site content on this path.</p>\n<h4>How it works</h4>\n<ol>\n<li>During Goopss onboarding, Goopss opens Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss with a pair code.</li>\n<li>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss shows the pair code from the link and the Goopss address it will talk to. Nothing is saved from the link itself. Click Connect (a nonce-protected admin action for users who can manage options). The plugin verifies the Goopss API address, completes pairing, and stores credentials only after a successful response.</li>\n<li>The plugin remembers the acting user (the admin who connected). That user must be able to edit/publish posts and upload files.</li>\n<li>On a schedule (WP-Cron), the plugin polls Goopss for publish jobs, publishes locally (the post author is the acting user), and reports success or failure back to Goopss.</li>\n<li>After publish and on a regular cadence, the plugin sends a site snapshot to Goopss so Goopss can work with your content without calling your WordPress REST API inbound.</li>\n<li>Disconnect in Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Goopss, or delete the plugin, to clear stored credentials and stop scheduled checks.</li>\n</ol>\n<h4>Requirements</h4>\n<ul>\n<li>WordPress 6.0+</li>\n<li>PHP 7.4+</li>\n<li>WordPress cron must be able to run so the plugin can poll for jobs and send snapshots</li>\n<li>Connecting user capabilities: <code>edit_posts</code>, <code>publish_posts</code>, <code>edit_published_posts</code>, <code>edit_others_posts</code>, <code>upload_files</code></li>\n</ul>\n<h4>External services</h4>\n<p>This plugin connects to the Goopss service (https://www.goopss.com). Traffic is outbound HTTPS from your WordPress site to the Goopss API, whose address comes from the pairing link in your Goopss account. Pairing only accepts known Goopss API hosts.</p>\n<ul>\n<li>On Connect: site address (URL), pairing code from your Goopss account, plugin version, and the connecting user&#8217;s capability names.</li>\n<li>While connected (WP-Cron poll): the plugin claims publish work from Goopss and reports complete or fail. Goopss can only ask the plugin to create posts, categories, tags and image uploads. The plugin does not install or change plugins, themes, users or settings, and does not switch the logged-in user while publishing. Images only come from hosts Goopss allowlisted at pair time.</li>\n<li>Site snapshot (after publish and when due on cron): post list metadata (titles, URLs, excerpts and dates of posts, including drafts, scheduled and private posts), plain text from recent published posts and pages, site name and tagline, published page titles/URLs, and media source URLs with alt text.</li>\n<li>On Disconnect: the plugin tells Goopss to disconnect the site (cancel queued publish work and pause the site), then clears stored credentials locally even if that call fails.</li>\n<li>\n<p>Why: so Goopss can pair the site, hand publishing work to the plugin, and read site content without inbound WordPress REST access.</p>\n</li>\n<li>\n<p>Terms of Service: https://www.goopss.com/terms-and-conditions</p>\n</li>\n<li>Privacy Policy: https://www.goopss.com/privacy-policy</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/goopss.0.7.2.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "automation": "automation",
+        "goopss": "goopss",
+        "publishing": "publishing",
+        "seo": "seo"
+    },
+    "stable_tag": "0.7.2",
+    "versions": {
+        "0.7.2": "https://downloads.wordpress.org/plugin/goopss.0.7.2.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/goopss.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "default": "https://s.w.org/plugins/geopattern-icon/goopss.svg"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

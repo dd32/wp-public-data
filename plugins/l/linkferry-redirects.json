@@ -1,0 +1,99 @@
+{
+    "name": "LinkFerry Redirects",
+    "slug": "linkferry-redirects",
+    "version": "1.1.3",
+    "author": "<a href=\"https://profiles.wordpress.org/siaccslv/\">siaccslv</a>",
+    "author_profile": "https://profiles.wordpress.org/siaccslv/",
+    "contributors": {
+        "siaccslv": {
+            "profile": "https://profiles.wordpress.org/siaccslv/",
+            "avatar": "https://secure.gravatar.com/avatar/84fd1796681c0a4341eb331f612fc03285416dc14a379dcce669d045b9e07eaf?s=96&d=monsterid&r=g",
+            "display_name": "siaccslv"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "8.1",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/linkferry-redirects/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-17 12:19:00",
+    "added": "2026-12-17",
+    "homepage": "",
+    "sections": {
+        "description": "<p>LinkFerry Redirects sends visitors from an old address to a new one. It works for pages that are already gone and for pages that still exist, so you can move people to a new page before you delete the old one.</p>\n<p>Most redirect plugins leave page caching to you. A cached copy of the old page is served without WordPress running at all, so a new redirect seems not to work until the cache expires. When a rule for a single address is added, changed, switched on or off, or deleted, LinkFerry clears that address from LiteSpeed Cache, WP Super Cache and W3 Total Cache. Pattern rules cover addresses that cannot be listed, so after adding or changing a pattern you clear your page cache once yourself. The redirect itself is kept out of every cache, browsers included, so switching a rule off works at once.</p>\n<p>What the plugin does:</p>\n<ul>\n<li><strong>Exact addresses.</strong> Each rule sends one path, such as /old-page/, to a path on your site or a full address on any site. Case, a trailing slash and percent-encoding do not matter, so /Old-Page and /old-page/ are the same rule, and addresses with non-English letters work as typed.</li>\n<li><strong>Patterns.</strong> A rule can match a pattern instead of one address, such as ^/old-blog/(.*) sent to /blog/$1, so a whole section moves with one rule. See the FAQ for how patterns are matched.</li>\n<li><strong>301, 302, 307 and 410.</strong> Permanent and temporary redirects, and 410 Gone for a page that has no replacement. A 410 shows your theme&#8217;s normal not-found page.</li>\n<li><strong>Query strings handled on purpose.</strong> By default a rule matches the path and passes the visitor&#8217;s query on, so campaign tags such as utm_source reach the new page. A rule can instead match one exact query, such as /old/?id=5, with the parameters in any order.</li>\n<li><strong>No loops.</strong> A rule that would send visitors round in a circle cannot be saved or switched on, however many rules the circle passes through. A rule whose new address is redirected again is saved with a warning, since every extra step slows visitors down. A pattern whose new address uses $1 to $9 cannot be checked ahead of time, so it is saved with a warning and visitors are never sent to an address the same pattern matches.</li>\n<li><strong>Hits.</strong> Each rule counts its redirects and remembers the last one.</li>\n<li><strong>404 log, off until you switch it on.</strong> Lists the addresses visitors asked for that do not exist, with how often and when last, and a link to make a redirect from each. It stores no visitor data.</li>\n<li><strong>Pages that move.</strong> When a published page is renamed or moved under another parent, the old address of the page and of its sub-pages is redirected automatically. WordPress does this for posts but not for pages.</li>\n<li><strong>Import and export.</strong> Add many rules at once from a CSV file, checked as a whole: if any row has a problem, nothing is imported and every problem is listed with its line. Export all rules to CSV.</li>\n<li><strong>Fast on every page.</strong> One indexed database lookup per front-end request, and none at all while no rule is switched on. While patterns are switched on, a request that no single-address rule matches also reads the patterns, which a persistent object cache keeps in memory. WordPress admin, the login page and the REST API are never redirected.</li>\n</ul>\n<p>Page caches cleared automatically for rules of single addresses: LiteSpeed Cache, WP Super Cache and W3 Total Cache. Other caches can listen to the <code>linkferry_purge_urls</code> action.</p>\n<h4>For developers</h4>\n<ul>\n<li><code>linkferry_purge_urls</code> (action): fires with the absolute URLs to drop from page caches after rules for single addresses change.</li>\n<li><code>linkferry_active_caches</code> (filter): names of the caches cleared, shown in the notice after a save.</li>\n<li><code>linkferry_count_hits</code> (filter): return false to stop counting hits, which saves one database write per redirect.</li>\n<li><code>linkferry_auto_redirects</code> (filter): return false to stop redirects being added when a page&#8217;s address changes.</li>\n<li><code>linkferry_capability</code> (filter): the capability needed to manage rules, manage_options by default.</li>\n<li>WP-CLI: <code>wp linkferry list</code>, <code>wp linkferry import &lt;file&gt;</code>, <code>wp linkferry export [&lt;file&gt;]</code>, and <code>wp linkferry enable</code>, <code>disable</code> or <code>delete</code> with one or more rule IDs from the list. They run the same loop checks and cache clearing as the Tools, Redirects screen.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Install and activate the plugin.</li>\n<li>Go to Tools, Redirects and add a rule, or import a CSV file.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWhat goes in the CSV file?\n</h4>\n<p>\n<p>A first row naming the columns, then one rule per row. The columns are source, target, code, query, type, enabled and note, in any order. Only source is required: code defaults to 301, query to pass, type to exact (write regex for a pattern) and enabled to yes. Commas and semicolons both work as separators. An export has the same columns plus hits and the last hit time, which an import ignores.</p>\n</p>\n<h4>\nDoes a redirect work while the old page still exists?\n</h4>\n<p>\n<p>Yes. The rule is checked before WordPress looks the page up, so the old page can stay published, as a fallback or until you are ready to delete it.</p>\n</p>\n<h4>\nMy cache plugin is not listed. Will a redirect still work?\n</h4>\n<p>\n<p>It works as soon as the cache no longer holds the old page. Clear that page from your cache after adding a rule, or ask the cache&#8217;s author to listen to the <code>linkferry_purge_urls</code> action.</p>\n</p>\n<h4>\nCan I manage rules from the command line?\n</h4>\n<p>\n<p>Yes, with WP-CLI. <code>wp linkferry list</code> shows every rule with its ID. <code>wp linkferry import &lt;file&gt;</code> adds rules from a CSV file and <code>wp linkferry export [&lt;file&gt;]</code> writes them all out in the same columns as the export on the Tools, Redirects screen. <code>wp linkferry enable</code>, <code>wp linkferry disable</code> and <code>wp linkferry delete</code> take one or more rule IDs. Every command checks for loops and clears page caches like the screen does, and an ID that does not exist stops the command before anything changes.</p>\n</p>\n<h4>\nWhy do browsers not remember a permanent redirect?\n</h4>\n<p>\n<p>Every redirect is sent with no-cache headers, permanent ones too. A browser that stored a 301 would keep following it after the rule was switched off or deleted, and nothing on the site could take it back. The cost is one quick lookup each time someone opens an old address.</p>\n</p>\n<h4>\nHow do patterns work?\n</h4>\n<p>\n<p>Choose &#8220;A pattern&#8221; when adding a rule. The pattern is a regular expression that starts with ^ and is matched against the path in lowercase, without the trailing slash, so ^/old-blog/(.*) matches /Old-Blog/My-Post/. In the new address, $1 to $9 stand for the parts in brackets and $$ is a dollar sign. An address that has a rule of its own is always tried first, then patterns in the order they were added, and the first one that matches is used. The visitor&#8217;s query string is passed on. A pattern that matches the home page or WordPress admin addresses, or that could run for a very long time, is refused. At most 100 patterns can be saved.</p>\n</p>\n<h4>\nAre cached pages cleared for a pattern?\n</h4>\n<p>\n<p>No. A pattern covers addresses that cannot be listed, so a page cache that already holds one of them can keep serving it until that page leaves the cache. After adding or changing a pattern, clear your page cache once. Rules for single addresses are cleared automatically.</p>\n</p>\n<h4>\nWhat does the 404 log store?\n</h4>\n<p>\n<p>Only the missing address (without its query), how many times it was asked for, and when it was first and last asked for. No IP address, browser, referrer or user is stored, and visitors who are logged in are not counted. The log is off until you switch it on under Tools, Redirects, 404 log. It keeps at most 1000 addresses, and one that is not asked for again within 30 days is removed. A missing page that a cache or the server answers without WordPress is not seen. Uninstalling the plugin removes the log.</p>\n</p>\n<h4>\nWhat happens when I rename a page?\n</h4>\n<p>\n<p>If the page was published and stays published, a 301 rule is added from its old address to the new one, and for each sub-page whose address changed with it. It appears in the list with a note saying it was added automatically, and can be edited or deleted like any rule. An old address that already has a rule is left alone, and a rule that sent visitors away from the page&#8217;s new address is switched off. Posts are not touched, since WordPress redirects renamed posts itself. To turn this off, return false from the <code>linkferry_auto_redirects</code> filter.</p>\n</p>\n\n",
+        "changelog": "<h4>1.1.3</h4>\n<ul>\n<li>Tested with WordPress 7.2.</li>\n</ul>\n<h4>1.1.2</h4>\n<ul>\n<li>Renamed to LinkFerry Redirects.</li>\n<li>The description says which cache clearing is automatic: rules for single addresses, not patterns.</li>\n<li>Fix: the notice after saving a pattern no longer says that cached copies were cleared.</li>\n</ul>\n<h4>1.1.1</h4>\n<ul>\n<li>Fix: with LiteSpeed Cache active, tracking parameters such as utm_source, fbclid and gclid are kept on redirects. LiteSpeed Cache removes them from the request before the redirect runs, so they were lost.</li>\n</ul>\n<h4>1.1.0</h4>\n<ul>\n<li>New: rules can match a pattern, with $1 to $9 in the new address.</li>\n<li>New: a 404 log, off by default, with a link to make a redirect from each missing address.</li>\n<li>New: renaming or moving a published page adds redirects for the page and its sub-pages.</li>\n<li>The loop check covers pattern rules.</li>\n<li>CSV and WP-CLI have a type column. The Status and Note fields of the rule form have one-line descriptions.</li>\n</ul>\n<h4>1.0.1</h4>\n<ul>\n<li>Redirects send no-cache headers on every server, so browsers, proxies and CDNs never store them. Before, only LiteSpeed Cache added them.</li>\n<li>WP-CLI: new <code>export</code>, <code>enable</code>, <code>disable</code> and <code>delete</code> commands.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First release: exact-address rules with 301, 302, 307 and 410, query string handling, loop protection, hit counts, CSV import and export, WP-CLI, and page cache clearing for LiteSpeed Cache, WP Super Cache and W3 Total Cache.</li>\n</ul>\n"
+    },
+    "short_description": "Redirect old addresses with 301, 302, 307 or 410, even while the old page exists, and clear its cached copy for single-address rules.",
+    "description": "<p>LinkFerry Redirects sends visitors from an old address to a new one. It works for pages that are already gone and for pages that still exist, so you can move people to a new page before you delete the old one.</p>\n<p>Most redirect plugins leave page caching to you. A cached copy of the old page is served without WordPress running at all, so a new redirect seems not to work until the cache expires. When a rule for a single address is added, changed, switched on or off, or deleted, LinkFerry clears that address from LiteSpeed Cache, WP Super Cache and W3 Total Cache. Pattern rules cover addresses that cannot be listed, so after adding or changing a pattern you clear your page cache once yourself. The redirect itself is kept out of every cache, browsers included, so switching a rule off works at once.</p>\n<p>What the plugin does:</p>\n<ul>\n<li><strong>Exact addresses.</strong> Each rule sends one path, such as /old-page/, to a path on your site or a full address on any site. Case, a trailing slash and percent-encoding do not matter, so /Old-Page and /old-page/ are the same rule, and addresses with non-English letters work as typed.</li>\n<li><strong>Patterns.</strong> A rule can match a pattern instead of one address, such as ^/old-blog/(.*) sent to /blog/$1, so a whole section moves with one rule. See the FAQ for how patterns are matched.</li>\n<li><strong>301, 302, 307 and 410.</strong> Permanent and temporary redirects, and 410 Gone for a page that has no replacement. A 410 shows your theme&#8217;s normal not-found page.</li>\n<li><strong>Query strings handled on purpose.</strong> By default a rule matches the path and passes the visitor&#8217;s query on, so campaign tags such as utm_source reach the new page. A rule can instead match one exact query, such as /old/?id=5, with the parameters in any order.</li>\n<li><strong>No loops.</strong> A rule that would send visitors round in a circle cannot be saved or switched on, however many rules the circle passes through. A rule whose new address is redirected again is saved with a warning, since every extra step slows visitors down. A pattern whose new address uses $1 to $9 cannot be checked ahead of time, so it is saved with a warning and visitors are never sent to an address the same pattern matches.</li>\n<li><strong>Hits.</strong> Each rule counts its redirects and remembers the last one.</li>\n<li><strong>404 log, off until you switch it on.</strong> Lists the addresses visitors asked for that do not exist, with how often and when last, and a link to make a redirect from each. It stores no visitor data.</li>\n<li><strong>Pages that move.</strong> When a published page is renamed or moved under another parent, the old address of the page and of its sub-pages is redirected automatically. WordPress does this for posts but not for pages.</li>\n<li><strong>Import and export.</strong> Add many rules at once from a CSV file, checked as a whole: if any row has a problem, nothing is imported and every problem is listed with its line. Export all rules to CSV.</li>\n<li><strong>Fast on every page.</strong> One indexed database lookup per front-end request, and none at all while no rule is switched on. While patterns are switched on, a request that no single-address rule matches also reads the patterns, which a persistent object cache keeps in memory. WordPress admin, the login page and the REST API are never redirected.</li>\n</ul>\n<p>Page caches cleared automatically for rules of single addresses: LiteSpeed Cache, WP Super Cache and W3 Total Cache. Other caches can listen to the <code>linkferry_purge_urls</code> action.</p>\n<h4>For developers</h4>\n<ul>\n<li><code>linkferry_purge_urls</code> (action): fires with the absolute URLs to drop from page caches after rules for single addresses change.</li>\n<li><code>linkferry_active_caches</code> (filter): names of the caches cleared, shown in the notice after a save.</li>\n<li><code>linkferry_count_hits</code> (filter): return false to stop counting hits, which saves one database write per redirect.</li>\n<li><code>linkferry_auto_redirects</code> (filter): return false to stop redirects being added when a page&#8217;s address changes.</li>\n<li><code>linkferry_capability</code> (filter): the capability needed to manage rules, manage_options by default.</li>\n<li>WP-CLI: <code>wp linkferry list</code>, <code>wp linkferry import &lt;file&gt;</code>, <code>wp linkferry export [&lt;file&gt;]</code>, and <code>wp linkferry enable</code>, <code>disable</code> or <code>delete</code> with one or more rule IDs from the list. They run the same loop checks and cache clearing as the Tools, Redirects screen.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/linkferry-redirects.1.1.3.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/linkferry-redirects/assets/screenshot-1.png?rev=3874992",
+            "caption": "The rules under Tools, Redirects, with hit counts, pattern and exact-query rules, and the notice naming the page cache that was cleared."
+        },
+        {
+            "src": "https://ps.w.org/linkferry-redirects/assets/screenshot-2.png?rev=3874992",
+            "caption": "Editing a rule that matches a pattern, with $1 in the new address."
+        },
+        {
+            "src": "https://ps.w.org/linkferry-redirects/assets/screenshot-3.png?rev=3874992",
+            "caption": "A CSV import refused as a whole, with every problem listed by line."
+        },
+        {
+            "src": "https://ps.w.org/linkferry-redirects/assets/screenshot-4.png?rev=3874992",
+            "caption": "A rule that would send visitors round in a circle cannot be saved."
+        },
+        {
+            "src": "https://ps.w.org/linkferry-redirects/assets/screenshot-5.png?rev=3874992",
+            "caption": "The 404 log: missing addresses with how often they were requested, and a link to make a redirect from each."
+        }
+    ],
+    "tags": {
+        "301": "301",
+        "404": "404",
+        "410": "410",
+        "redirect": "redirect",
+        "regex": "regex"
+    },
+    "stable_tag": "1.1.3",
+    "versions": {
+        "1.1.3": "https://downloads.wordpress.org/plugin/linkferry-redirects.1.1.3.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/linkferry-redirects.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/linkferry-redirects/assets/banner-772x250.png?rev=3874992",
+        "high": "https://ps.w.org/linkferry-redirects/assets/banner-1544x500.png?rev=3874992"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/linkferry-redirects/assets/icon.svg?rev=3874992",
+        "svg": "https://ps.w.org/linkferry-redirects/assets/icon.svg?rev=3874992"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
