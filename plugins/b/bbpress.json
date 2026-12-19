@@ -1,7 +1,7 @@
 {
     "name": "bbPress",
     "slug": "bbpress",
-    "version": "2.6.21",
+    "version": "2.6.25",
     "author": "<a href=\"https://profiles.wordpress.org/johnjamesjacoby/\">John James Jacoby</a>",
     "author_profile": "https://profiles.wordpress.org/johnjamesjacoby/",
     "contributors": {
@@ -32,7 +32,7 @@
         }
     },
     "requires": "6.0",
-    "tested": "7.1.3",
+    "tested": "7.2",
     "requires_php": "7.2",
     "requires_plugins": [],
     "compatibility": [],
@@ -49,18 +49,22 @@
     "support_threads": 0,
     "support_threads_resolved": 0,
     "active_installs": 100000,
-    "last_updated": "2026-10-27 21:23:00",
+    "last_updated": "2026-12-19 05:33:00",
     "added": "2010-01-13",
     "homepage": "https://bbpress.org",
     "sections": {
-        "description": "<p>Are you looking for a timeless, elegant, and streamlined discussion board? bbPress is easy to integrate, easy to use, and is built to scale with your growing community.</p>\n<p>bbPress is intentionally simple yet infinitely powerful forum software, built by contributors to WordPress.</p>\n<h3>Developer Notes</h3>\n<h4>Count updates in 2.6.17</h4>\n<p>bbPress now synchronizes its built-in public and hidden topic and reply counts, aggregate forum counts, and user contribution counts on <code>bbp_transition_post_status</code> at priority 10, after WordPress persists the new post status. When a topic crosses the public status boundary, its stored public reply count is applied to the forum aggregate instead of recounting every reply. The action receives the new status, old status, and <code>WP_Post</code> object. The <code>bbp_pre_update_counts_on_transition_post_status</code> filter can short-circuit the complete topic or reply count operation for custom status lifecycles or count storage.</p>\n<p>The existing <code>bbp_new_*</code>, <code>bbp_insert_*</code>, <code>bbp_trash_*</code>, <code>bbp_untrash_*</code>, <code>bbp_spam_*</code>, <code>bbp_unspam_*</code>, <code>bbp_approve_*</code>, and <code>bbp_unapprove_*</code> topic and reply actions continue to fire with their existing arguments and timing. Their corresponding completed actions, such as <code>bbp_trashed_*</code>, also remain available. The public count helper functions also remain callable.</p>\n<p>For topic and reply creation, the status transition occurs inside <code>wp_insert_post()</code>. The later <code>bbp_new_*</code> and <code>bbp_insert_*</code> actions therefore continue to run after status counts are updated and after bbPress stores its relationship metadata. Creation-specific integrations can remain on those actions.</p>\n<p>For moderation, status-count synchronization occurs between the existing pre-transition action, such as <code>bbp_spam_reply</code>, and its completed action, such as <code>bbp_spammed_reply</code>. Extensions that need every persisted topic, reply, forum, and user status-count change should use <code>bbp_transition_post_status</code> at priority 11 or later. Completed moderation actions begin after those counts are finalized.</p>\n<p>bbPress no longer attaches its built-in topic, reply, forum, and user status-count callbacks to the creation and moderation actions. Manually firing one of those actions without changing the post status therefore no longer updates those counts. Topic voice counts and engagements remain attached to the creation and completed moderation actions, so manually firing one of those actions can still recalculate voices and engagements without a status change. The priority-11 transition hook does not observe those later updates. Extensions that need both recalculations to finish can use priority 31 or later on the legacy action; bbPress runs engagement callbacks before voice-count callbacks. Count membership comes from the filtered public and non-public status arrays. Extensions that already maintain counts for custom statuses should remove duplicate count callbacks and keep the public and non-public arrays disjoint. The public increase and decrease convenience functions now validate the current topic or reply status; use the lower-level bump functions for an intentional numeric difference. Do not manually fire <code>bbp_transition_post_status</code> to simulate a write because its count callback trusts the supplied statuses as a completed database transition.</p>\n<p>Permanent deletion does not produce a post-status transition. Its count maintenance continues through the existing <code>bbp_deleted_topic</code> and <code>bbp_deleted_reply</code> actions.</p>\n<p>Count bump functions now use conditional metadata writes and bounded retries so simultaneous requests do not overwrite each other&#8217;s existing count changes. Existing bbPress count filters and the standard WordPress metadata filters and actions continue to run. A before-update metadata action may run more than once when a request loses a comparison and retries; its matching after-update action runs only for the successful write. The update-metadata short-circuit filter runs once for the bump call using its first sanitized candidate value. A user-count filter that changes the absolute result retains the previous absolute-update behavior and opts that call out of the atomic difference path.</p>\n<p>WordPress metadata tables do not enforce unique object-and-key pairs, so simultaneous first-time inserts retain the same limitation as the core metadata API. A request can also exhaust the bounded retries under unusually high contention. An atomic bump applies a difference to its supplied stored or default value and is not a recount. The <code>bbp_pre_bump_count_meta</code> filter can short-circuit an update, the <code>bbp_bump_count_meta_max_attempts</code> filter controls the default limit of five write attempts, and the <code>bbp_bump_count_meta_types</code> filter controls the post, user, term, and comment metadata types supported by default. <code>bbp_update_user_topic_count()</code> and <code>bbp_update_user_reply_count()</code> accept an optional third <code>$difference</code> argument for this internal bump lifecycle; existing calls remain compatible.</p>\n<p>Post-author changes and user deletion with post reassignment now reconcile affected user contribution, topic engagement, and voice counts. Moderator move, merge, and split operations also reconcile source, destination, and ancestor forum counts. Forum count updater functions accept an optional final argument for propagating a recount&#8217;s difference through ancestor totals; existing calls remain compatible. Forum reply recounts include public replies only when their parent topics are also public. A public reply beneath a non-public topic is excluded from the public forum total without being included in the pending, spammed, and trashed reply count. Topic engagement recounts honor filtered public topic and reply statuses, and preserve other term-backed relationships.</p>\n<h4>Subforum counts in 2.6.17</h4>\n<p>bbPress now maintains subforum counts when forums are trashed, restored, permanently deleted, or moved between parents. Recursive forum counts include public, private, and hidden subforums while excluding subforums with uncountable statuses. <code>bbp_forum_query_subforum_ids()</code> no longer inherits the broader <code>bbp_get_all_child_ids</code> result; extensions that customized subforum count membership through that lower-level filter should use <code>bbp_forum_query_subforum_ids</code>, <code>bbp_get_countable_forum_statuses</code>, or the forum-status filters. The new <code>bbp_post_updated</code> action receives the post ID, the updated <code>WP_Post</code> object, and the previous <code>WP_Post</code> object after any bbPress post type is updated.</p>\n<p>The upgrade does not synchronously recount every forum. Sites with known stale metadata can selectively run the applicable count and engagement tools under Tools &gt; Forums &gt; Repair Forums. These tools can be expensive on large sites.</p>\n",
+        "description": "<p>Are you looking for a timeless, elegant, and streamlined discussion board? bbPress is easy to integrate, easy to use, and is built to scale with your growing community.</p>\n<p>bbPress is intentionally simple yet infinitely powerful forum software, built by contributors to WordPress.</p>\n<h3>Developer Notes</h3>\n<h4>Subscription emails in 2.6.25</h4>\n<p>Existing sites default to group emails (Bcc) without an unsubscribe link. To keep sending one email per subscriber as in 2.6.24, go to Settings &gt; Forums &gt; Subscriptions and set Email delivery to Individually. New installations default to individual emails with personal unsubscribe links.</p>\n<p>The mailbox in the Group “To” address setting gets a copy of each group email. bbPress uses this setting only for public discussions without a password. For other discussions, bbPress sends individual emails. Mail providers may count every recipient toward your sending limit.</p>\n<p>Group and individual emails can include a shared link to manage subscriptions after signing in. Only individual emails can include a personal unsubscribe link that works without signing in.</p>\n<p>Use <code>bbp_get_bcc_chunk_limit</code> to limit the number of Bcc addresses per group email. If you enable background delivery, <code>bbp_subscription_worker_limit</code> controls how many subscribers each job processes for either delivery method. Both limits default to 40.</p>\n<p>The <code>bbp_subscription_mail_headers</code> filter still receives the subscriber list in Bcc headers. Plugins that set a custom To address through <code>bbp_subscription_to_email</code> still request shared delivery, even when Individually is selected.</p>\n<p>Use <code>bbp_subscription_email_parts</code> to customize the message and headers. At priority 15, plugins can replace <code>$parts['footer']['receipt']</code> or set <code>$parts['unsubscribe_url']</code> before bbPress adds a personal link to the message and the <code>List-Unsubscribe</code> header.</p>\n<h4>Count updates in 2.6.17</h4>\n<p>bbPress now synchronizes its built-in public and hidden topic and reply counts, aggregate forum counts, and user contribution counts on <code>bbp_transition_post_status</code> at priority 10, after WordPress persists the new post status. When a topic crosses the public status boundary, its stored public reply count is applied to the forum aggregate instead of recounting every reply. The action receives the new status, old status, and <code>WP_Post</code> object. The <code>bbp_pre_update_counts_on_transition_post_status</code> filter can short-circuit the complete topic or reply count operation for custom status lifecycles or count storage.</p>\n<p>The existing <code>bbp_new_*</code>, <code>bbp_insert_*</code>, <code>bbp_trash_*</code>, <code>bbp_untrash_*</code>, <code>bbp_spam_*</code>, <code>bbp_unspam_*</code>, <code>bbp_approve_*</code>, and <code>bbp_unapprove_*</code> topic and reply actions continue to fire with their existing arguments and timing. Their corresponding completed actions, such as <code>bbp_trashed_*</code>, also remain available. The public count helper functions also remain callable.</p>\n<p>For topic and reply creation, the status transition occurs inside <code>wp_insert_post()</code>. The later <code>bbp_new_*</code> and <code>bbp_insert_*</code> actions therefore continue to run after status counts are updated and after bbPress stores its relationship metadata. Creation-specific integrations can remain on those actions.</p>\n<p>For moderation, status-count synchronization occurs between the existing pre-transition action, such as <code>bbp_spam_reply</code>, and its completed action, such as <code>bbp_spammed_reply</code>. Extensions that need every persisted topic, reply, forum, and user status-count change should use <code>bbp_transition_post_status</code> at priority 11 or later. Completed moderation actions begin after those counts are finalized.</p>\n<p>bbPress no longer attaches its built-in topic, reply, forum, and user status-count callbacks to the creation and moderation actions. Manually firing one of those actions without changing the post status therefore no longer updates those counts. Topic voice counts and engagements remain attached to the creation and completed moderation actions, so manually firing one of those actions can still recalculate voices and engagements without a status change. The priority-11 transition hook does not observe those later updates. Extensions that need both recalculations to finish can use priority 31 or later on the legacy action; bbPress runs engagement callbacks before voice-count callbacks. Count membership comes from the filtered public and non-public status arrays. Extensions that already maintain counts for custom statuses should remove duplicate count callbacks and keep the public and non-public arrays disjoint. The public increase and decrease convenience functions now validate the current topic or reply status; use the lower-level bump functions for an intentional numeric difference. Do not manually fire <code>bbp_transition_post_status</code> to simulate a write because its count callback trusts the supplied statuses as a completed database transition.</p>\n<p>Permanent deletion does not produce a post-status transition. Its count maintenance continues through the existing <code>bbp_deleted_topic</code> and <code>bbp_deleted_reply</code> actions.</p>\n<p>Count bump functions now use conditional metadata writes and bounded retries so simultaneous requests do not overwrite each other&#8217;s existing count changes. Existing bbPress count filters and the standard WordPress metadata filters and actions continue to run. A before-update metadata action may run more than once when a request loses a comparison and retries; its matching after-update action runs only for the successful write. The update-metadata short-circuit filter runs once for the bump call using its first sanitized candidate value. A user-count filter that changes the absolute result retains the previous absolute-update behavior and opts that call out of the atomic difference path.</p>\n<p>WordPress metadata tables do not enforce unique object-and-key pairs, so simultaneous first-time inserts retain the same limitation as the core metadata API. A request can also exhaust the bounded retries under unusually high contention. An atomic bump applies a difference to its supplied stored or default value and is not a recount. The <code>bbp_pre_bump_count_meta</code> filter can short-circuit an update, the <code>bbp_bump_count_meta_max_attempts</code> filter controls the default limit of five write attempts, and the <code>bbp_bump_count_meta_types</code> filter controls the post, user, term, and comment metadata types supported by default. <code>bbp_update_user_topic_count()</code> and <code>bbp_update_user_reply_count()</code> accept an optional third <code>$difference</code> argument for this internal bump lifecycle; existing calls remain compatible.</p>\n<p>Post-author changes and user deletion with post reassignment now reconcile affected user contribution, topic engagement, and voice counts. Moderator move, merge, and split operations also reconcile source, destination, and ancestor forum counts. Forum count updater functions accept an optional final argument for propagating a recount&#8217;s difference through ancestor totals; existing calls remain compatible. Forum reply recounts include public replies only when their parent topics are also public. A public reply beneath a non-public topic is excluded from the public forum total without being included in the pending, spammed, and trashed reply count. Topic engagement recounts honor filtered public topic and reply statuses, and preserve other term-backed relationships.</p>\n<h4>Subforum counts in 2.6.17</h4>\n<p>bbPress now maintains subforum counts when forums are trashed, restored, permanently deleted, or moved between parents. Recursive forum counts include public, private, and hidden subforums while excluding subforums with uncountable statuses. <code>bbp_forum_query_subforum_ids()</code> no longer inherits the broader <code>bbp_get_all_child_ids</code> result; extensions that customized subforum count membership through that lower-level filter should use <code>bbp_forum_query_subforum_ids</code>, <code>bbp_get_countable_forum_statuses</code>, or the forum-status filters. The new <code>bbp_post_updated</code> action receives the post ID, the updated <code>WP_Post</code> object, and the previous <code>WP_Post</code> object after any bbPress post type is updated.</p>\n<p>The upgrade does not synchronously recount every forum. Sites with known stale metadata can selectively run the applicable count and engagement tools under Tools &gt; Forums &gt; Repair Forums. These tools can be expensive on large sites.</p>\n",
         "installation": "<h4>From your WordPress dashboard</h4>\n<ol>\n<li>Visit &#8216;Plugins &gt; Add New&#8217;</li>\n<li>Search for &#8216;bbPress&#8217;</li>\n<li>Activate bbPress from your Plugins page. (You will be greeted with a Welcome page.)</li>\n</ol>\n<h4>From WordPress.org</h4>\n<ol>\n<li>Download bbPress.</li>\n<li>Upload the &#8216;bbpress&#8217; directory to your &#8216;/wp-content/plugins/&#8217; directory, using your favorite method (ftp, sftp, scp, etc&#8230;)</li>\n<li>Activate bbPress from your Plugins page. (You will be greeted with a Welcome page.)</li>\n</ol>\n<h4>Once Activated</h4>\n<ol>\n<li>Visit &#8216;Forums &gt; Add New&#8217; and create some forums. (You can always delete these later.)</li>\n<li>If you have pretty permalinks enabled, visit example.com/forums/, or if you do not have pretty permalinks enabled, visit example.com?post_type=forum</li>\n<li>Visit &#8216;Settings &gt; Forums&#8217; and configure the settings to best match the needs of your community.</li>\n<li>Visit &#8216;Tools &gt; Forums &gt; Import Forums&#8217; if you have an existing forum to convert to bbPress.</li>\n</ol>\n<h4>Once Configured</h4>\n<ul>\n<li>bbPress comes with a robust theme-compatibility API that does its best to make bbPress look and feel right with just-about any WordPress theme. You may need to adjust some styling on your own to make everything look pristine.</li>\n<li>You may want to customize the register/activation/sign-in/lost-password flows, to better suit your site. bbPress comes with a bevy of shortcodes to make this possible, listed here: https://codex.bbpress.org/shortcodes/</li>\n<li>bbPress also comes with built-in support for Akismet and BuddyPress, two very popular and very powerful WordPress plugins. If you&#8217;re using either, visit your Forum Settings page and ensure that integration appears correct.</li>\n</ul>\n",
         "changelog": "<p>Check out the <a href=\"https://codex.bbpress.org/releases/\" rel=\"nofollow ugc\">releases page</a></p>\n"
     },
     "short_description": "bbPress is forum software for WordPress.",
-    "description": "<p>Are you looking for a timeless, elegant, and streamlined discussion board? bbPress is easy to integrate, easy to use, and is built to scale with your growing community.</p>\n<p>bbPress is intentionally simple yet infinitely powerful forum software, built by contributors to WordPress.</p>\n<h3>Developer Notes</h3>\n<h4>Count updates in 2.6.17</h4>\n<p>bbPress now synchronizes its built-in public and hidden topic and reply counts, aggregate forum counts, and user contribution counts on <code>bbp_transition_post_status</code> at priority 10, after WordPress persists the new post status. When a topic crosses the public status boundary, its stored public reply count is applied to the forum aggregate instead of recounting every reply. The action receives the new status, old status, and <code>WP_Post</code> object. The <code>bbp_pre_update_counts_on_transition_post_status</code> filter can short-circuit the complete topic or reply count operation for custom status lifecycles or count storage.</p>\n<p>The existing <code>bbp_new_*</code>, <code>bbp_insert_*</code>, <code>bbp_trash_*</code>, <code>bbp_untrash_*</code>, <code>bbp_spam_*</code>, <code>bbp_unspam_*</code>, <code>bbp_approve_*</code>, and <code>bbp_unapprove_*</code> topic and reply actions continue to fire with their existing arguments and timing. Their corresponding completed actions, such as <code>bbp_trashed_*</code>, also remain available. The public count helper functions also remain callable.</p>\n<p>For topic and reply creation, the status transition occurs inside <code>wp_insert_post()</code>. The later <code>bbp_new_*</code> and <code>bbp_insert_*</code> actions therefore continue to run after status counts are updated and after bbPress stores its relationship metadata. Creation-specific integrations can remain on those actions.</p>\n<p>For moderation, status-count synchronization occurs between the existing pre-transition action, such as <code>bbp_spam_reply</code>, and its completed action, such as <code>bbp_spammed_reply</code>. Extensions that need every persisted topic, reply, forum, and user status-count change should use <code>bbp_transition_post_status</code> at priority 11 or later. Completed moderation actions begin after those counts are finalized.</p>\n<p>bbPress no longer attaches its built-in topic, reply, forum, and user status-count callbacks to the creation and moderation actions. Manually firing one of those actions without changing the post status therefore no longer updates those counts. Topic voice counts and engagements remain attached to the creation and completed moderation actions, so manually firing one of those actions can still recalculate voices and engagements without a status change. The priority-11 transition hook does not observe those later updates. Extensions that need both recalculations to finish can use priority 31 or later on the legacy action; bbPress runs engagement callbacks before voice-count callbacks. Count membership comes from the filtered public and non-public status arrays. Extensions that already maintain counts for custom statuses should remove duplicate count callbacks and keep the public and non-public arrays disjoint. The public increase and decrease convenience functions now validate the current topic or reply status; use the lower-level bump functions for an intentional numeric difference. Do not manually fire <code>bbp_transition_post_status</code> to simulate a write because its count callback trusts the supplied statuses as a completed database transition.</p>\n<p>Permanent deletion does not produce a post-status transition. Its count maintenance continues through the existing <code>bbp_deleted_topic</code> and <code>bbp_deleted_reply</code> actions.</p>\n<p>Count bump functions now use conditional metadata writes and bounded retries so simultaneous requests do not overwrite each other&#8217;s existing count changes. Existing bbPress count filters and the standard WordPress metadata filters and actions continue to run. A before-update metadata action may run more than once when a request loses a comparison and retries; its matching after-update action runs only for the successful write. The update-metadata short-circuit filter runs once for the bump call using its first sanitized candidate value. A user-count filter that changes the absolute result retains the previous absolute-update behavior and opts that call out of the atomic difference path.</p>\n<p>WordPress metadata tables do not enforce unique object-and-key pairs, so simultaneous first-time inserts retain the same limitation as the core metadata API. A request can also exhaust the bounded retries under unusually high contention. An atomic bump applies a difference to its supplied stored or default value and is not a recount. The <code>bbp_pre_bump_count_meta</code> filter can short-circuit an update, the <code>bbp_bump_count_meta_max_attempts</code> filter controls the default limit of five write attempts, and the <code>bbp_bump_count_meta_types</code> filter controls the post, user, term, and comment metadata types supported by default. <code>bbp_update_user_topic_count()</code> and <code>bbp_update_user_reply_count()</code> accept an optional third <code>$difference</code> argument for this internal bump lifecycle; existing calls remain compatible.</p>\n<p>Post-author changes and user deletion with post reassignment now reconcile affected user contribution, topic engagement, and voice counts. Moderator move, merge, and split operations also reconcile source, destination, and ancestor forum counts. Forum count updater functions accept an optional final argument for propagating a recount&#8217;s difference through ancestor totals; existing calls remain compatible. Forum reply recounts include public replies only when their parent topics are also public. A public reply beneath a non-public topic is excluded from the public forum total without being included in the pending, spammed, and trashed reply count. Topic engagement recounts honor filtered public topic and reply statuses, and preserve other term-backed relationships.</p>\n<h4>Subforum counts in 2.6.17</h4>\n<p>bbPress now maintains subforum counts when forums are trashed, restored, permanently deleted, or moved between parents. Recursive forum counts include public, private, and hidden subforums while excluding subforums with uncountable statuses. <code>bbp_forum_query_subforum_ids()</code> no longer inherits the broader <code>bbp_get_all_child_ids</code> result; extensions that customized subforum count membership through that lower-level filter should use <code>bbp_forum_query_subforum_ids</code>, <code>bbp_get_countable_forum_statuses</code>, or the forum-status filters. The new <code>bbp_post_updated</code> action receives the post ID, the updated <code>WP_Post</code> object, and the previous <code>WP_Post</code> object after any bbPress post type is updated.</p>\n<p>The upgrade does not synchronously recount every forum. Sites with known stale metadata can selectively run the applicable count and engagement tools under Tools &gt; Forums &gt; Repair Forums. These tools can be expensive on large sites.</p>\n",
-    "download_link": "https://downloads.wordpress.org/plugin/bbpress.2.6.21.zip",
+    "description": "<p>Are you looking for a timeless, elegant, and streamlined discussion board? bbPress is easy to integrate, easy to use, and is built to scale with your growing community.</p>\n<p>bbPress is intentionally simple yet infinitely powerful forum software, built by contributors to WordPress.</p>\n<h3>Developer Notes</h3>\n<h4>Subscription emails in 2.6.25</h4>\n<p>Existing sites default to group emails (Bcc) without an unsubscribe link. To keep sending one email per subscriber as in 2.6.24, go to Settings &gt; Forums &gt; Subscriptions and set Email delivery to Individually. New installations default to individual emails with personal unsubscribe links.</p>\n<p>The mailbox in the Group “To” address setting gets a copy of each group email. bbPress uses this setting only for public discussions without a password. For other discussions, bbPress sends individual emails. Mail providers may count every recipient toward your sending limit.</p>\n<p>Group and individual emails can include a shared link to manage subscriptions after signing in. Only individual emails can include a personal unsubscribe link that works without signing in.</p>\n<p>Use <code>bbp_get_bcc_chunk_limit</code> to limit the number of Bcc addresses per group email. If you enable background delivery, <code>bbp_subscription_worker_limit</code> controls how many subscribers each job processes for either delivery method. Both limits default to 40.</p>\n<p>The <code>bbp_subscription_mail_headers</code> filter still receives the subscriber list in Bcc headers. Plugins that set a custom To address through <code>bbp_subscription_to_email</code> still request shared delivery, even when Individually is selected.</p>\n<p>Use <code>bbp_subscription_email_parts</code> to customize the message and headers. At priority 15, plugins can replace <code>$parts['footer']['receipt']</code> or set <code>$parts['unsubscribe_url']</code> before bbPress adds a personal link to the message and the <code>List-Unsubscribe</code> header.</p>\n<h4>Count updates in 2.6.17</h4>\n<p>bbPress now synchronizes its built-in public and hidden topic and reply counts, aggregate forum counts, and user contribution counts on <code>bbp_transition_post_status</code> at priority 10, after WordPress persists the new post status. When a topic crosses the public status boundary, its stored public reply count is applied to the forum aggregate instead of recounting every reply. The action receives the new status, old status, and <code>WP_Post</code> object. The <code>bbp_pre_update_counts_on_transition_post_status</code> filter can short-circuit the complete topic or reply count operation for custom status lifecycles or count storage.</p>\n<p>The existing <code>bbp_new_*</code>, <code>bbp_insert_*</code>, <code>bbp_trash_*</code>, <code>bbp_untrash_*</code>, <code>bbp_spam_*</code>, <code>bbp_unspam_*</code>, <code>bbp_approve_*</code>, and <code>bbp_unapprove_*</code> topic and reply actions continue to fire with their existing arguments and timing. Their corresponding completed actions, such as <code>bbp_trashed_*</code>, also remain available. The public count helper functions also remain callable.</p>\n<p>For topic and reply creation, the status transition occurs inside <code>wp_insert_post()</code>. The later <code>bbp_new_*</code> and <code>bbp_insert_*</code> actions therefore continue to run after status counts are updated and after bbPress stores its relationship metadata. Creation-specific integrations can remain on those actions.</p>\n<p>For moderation, status-count synchronization occurs between the existing pre-transition action, such as <code>bbp_spam_reply</code>, and its completed action, such as <code>bbp_spammed_reply</code>. Extensions that need every persisted topic, reply, forum, and user status-count change should use <code>bbp_transition_post_status</code> at priority 11 or later. Completed moderation actions begin after those counts are finalized.</p>\n<p>bbPress no longer attaches its built-in topic, reply, forum, and user status-count callbacks to the creation and moderation actions. Manually firing one of those actions without changing the post status therefore no longer updates those counts. Topic voice counts and engagements remain attached to the creation and completed moderation actions, so manually firing one of those actions can still recalculate voices and engagements without a status change. The priority-11 transition hook does not observe those later updates. Extensions that need both recalculations to finish can use priority 31 or later on the legacy action; bbPress runs engagement callbacks before voice-count callbacks. Count membership comes from the filtered public and non-public status arrays. Extensions that already maintain counts for custom statuses should remove duplicate count callbacks and keep the public and non-public arrays disjoint. The public increase and decrease convenience functions now validate the current topic or reply status; use the lower-level bump functions for an intentional numeric difference. Do not manually fire <code>bbp_transition_post_status</code> to simulate a write because its count callback trusts the supplied statuses as a completed database transition.</p>\n<p>Permanent deletion does not produce a post-status transition. Its count maintenance continues through the existing <code>bbp_deleted_topic</code> and <code>bbp_deleted_reply</code> actions.</p>\n<p>Count bump functions now use conditional metadata writes and bounded retries so simultaneous requests do not overwrite each other&#8217;s existing count changes. Existing bbPress count filters and the standard WordPress metadata filters and actions continue to run. A before-update metadata action may run more than once when a request loses a comparison and retries; its matching after-update action runs only for the successful write. The update-metadata short-circuit filter runs once for the bump call using its first sanitized candidate value. A user-count filter that changes the absolute result retains the previous absolute-update behavior and opts that call out of the atomic difference path.</p>\n<p>WordPress metadata tables do not enforce unique object-and-key pairs, so simultaneous first-time inserts retain the same limitation as the core metadata API. A request can also exhaust the bounded retries under unusually high contention. An atomic bump applies a difference to its supplied stored or default value and is not a recount. The <code>bbp_pre_bump_count_meta</code> filter can short-circuit an update, the <code>bbp_bump_count_meta_max_attempts</code> filter controls the default limit of five write attempts, and the <code>bbp_bump_count_meta_types</code> filter controls the post, user, term, and comment metadata types supported by default. <code>bbp_update_user_topic_count()</code> and <code>bbp_update_user_reply_count()</code> accept an optional third <code>$difference</code> argument for this internal bump lifecycle; existing calls remain compatible.</p>\n<p>Post-author changes and user deletion with post reassignment now reconcile affected user contribution, topic engagement, and voice counts. Moderator move, merge, and split operations also reconcile source, destination, and ancestor forum counts. Forum count updater functions accept an optional final argument for propagating a recount&#8217;s difference through ancestor totals; existing calls remain compatible. Forum reply recounts include public replies only when their parent topics are also public. A public reply beneath a non-public topic is excluded from the public forum total without being included in the pending, spammed, and trashed reply count. Topic engagement recounts honor filtered public topic and reply statuses, and preserve other term-backed relationships.</p>\n<h4>Subforum counts in 2.6.17</h4>\n<p>bbPress now maintains subforum counts when forums are trashed, restored, permanently deleted, or moved between parents. Recursive forum counts include public, private, and hidden subforums while excluding subforums with uncountable statuses. <code>bbp_forum_query_subforum_ids()</code> no longer inherits the broader <code>bbp_get_all_child_ids</code> result; extensions that customized subforum count membership through that lower-level filter should use <code>bbp_forum_query_subforum_ids</code>, <code>bbp_get_countable_forum_statuses</code>, or the forum-status filters. The new <code>bbp_post_updated</code> action receives the post ID, the updated <code>WP_Post</code> object, and the previous <code>WP_Post</code> object after any bbPress post type is updated.</p>\n<p>The upgrade does not synchronously recount every forum. Sites with known stale metadata can selectively run the applicable count and engagement tools under Tools &gt; Forums &gt; Repair Forums. These tools can be expensive on large sites.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip",
     "upgrade_notice": {
+        "2.6.25": "<p>Existing sites now send subscription emails in groups (Bcc) without an unsubscribe link by default. To keep sending one email per subscriber as in 2.6.24, go to Settings &gt; Forums &gt; Subscriptions and set Email delivery to Individually. No database upgrade is required.</p>",
+        "2.6.24": "<p>Restores subscription emails for mailers that require a To address and strengthens permission checks. Each subscriber now receives a separate email by default. WordPress 6.0 and PHP 7.2 remain the minimum requirements. No database upgrade is required.</p>",
+        "2.6.23": "<p>Strengthens forum visibility and inherited password checks, and improves subscriptions, code formatting, moderation, BuddyPress profile links, and reply relationships. REST media collections no longer list attachments to bbPress content; direct media access retains its parent permission checks. When an extension changes bbPress parent classification, collections list only unattached media. WordPress 6.0, PHP 7.2, and database version 264 requirements are unchanged; no database upgrade is required.</p>",
+        "2.6.22": "<p>Strengthens forum, topic, reply, attachment, and BuddyPress access checks. Improves block theme rendering, topic and forum trash and moderation performance, forum reset error reporting, and importer handling. Imported 32-character hexadecimal Vanilla plaintext passwords may require a reset. WordPress 6.0, PHP 7.2, and database version 264 requirements are unchanged; no database upgrade is required.</p>",
         "2.6.21": "<p>Strengthens forum visibility in feeds, search, BuddyPress activity, old-slug redirects, attachment requests, and WordPress-rendered content. Improves forum freshness, route handling, revision history, moderated reply titles, and reply administration, and adds the ugc link relationship and SVG admin icons. WordPress 6.0, PHP 7.2, and database version 264 requirements are unchanged; no database upgrade is required.</p>",
         "2.6.20": "<p>Adds a site-wide forum status setting and improves compatibility across BuddyPress, moderation forms, subscriptions, converters, notifications, widgets, profiles, and topic and reply administration. Strengthens password validation and keeps bbPress shortcodes literal in WordPress content loops. No database upgrade is required.</p>",
         "2.6.19": "<p>Strengthens forum access checks across APIs, feeds, and BuddyPress, tightens moderation and role permissions, and improves importer credential handling. The automatic database version 264 upgrade clears saved converter query SQL from older password upgrades.</p>",
@@ -69,31 +73,31 @@
     },
     "screenshots": [
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-1.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-1.png?rev=3810285",
             "caption": "Forums - Admin Interface"
         },
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-2.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-2.png?rev=3810285",
             "caption": "Topics - Admin Interface"
         },
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-3.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-3.png?rev=3810285",
             "caption": "Replies - Admin Interface"
         },
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-4.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-4.png?rev=3810285",
             "caption": "Settings - Admin Interface"
         },
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-5.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-5.png?rev=3810285",
             "caption": "Settings 2 - Admin Interface"
         },
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-6.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-6.png?rev=3810285",
             "caption": "Themes - Admin Interface"
         },
         {
-            "src": "https://ps.w.org/bbpress/assets/screenshot-7.png?rev=872931",
+            "src": "https://ps.w.org/bbpress/assets/screenshot-7.png?rev=3810285",
             "caption": "Single Forum - Default Theme"
         }
     ],
@@ -103,7 +107,7 @@
         "forums": "forums",
         "support": "support"
     },
-    "stable_tag": "2.6.21",
+    "stable_tag": "2.6.25",
     "versions": {
         "2.0": "https://downloads.wordpress.org/plugin/bbpress.2.0.zip",
         "2.0-beta-1": "https://downloads.wordpress.org/plugin/bbpress.2.0-beta-1.zip",
@@ -173,6 +177,10 @@
         "2.6.2": "https://downloads.wordpress.org/plugin/bbpress.2.6.2.zip",
         "2.6.20": "https://downloads.wordpress.org/plugin/bbpress.2.6.20.zip",
         "2.6.21": "https://downloads.wordpress.org/plugin/bbpress.2.6.21.zip",
+        "2.6.22": "https://downloads.wordpress.org/plugin/bbpress.2.6.22.zip",
+        "2.6.23": "https://downloads.wordpress.org/plugin/bbpress.2.6.23.zip",
+        "2.6.24": "https://downloads.wordpress.org/plugin/bbpress.2.6.24.zip",
+        "2.6.25": "https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip",
         "2.6.3": "https://downloads.wordpress.org/plugin/bbpress.2.6.3.zip",
         "2.6.4": "https://downloads.wordpress.org/plugin/bbpress.2.6.4.zip",
         "2.6.5": "https://downloads.wordpress.org/plugin/bbpress.2.6.5.zip",
@@ -202,7 +210,7 @@
     "blueprints": [
         {
             "filename": "blueprint.json",
-            "url": "https://wordpress.org/plugins/wp-json/plugins/v1/plugin/bbpress/blueprint.json?rev=3769593"
+            "url": "https://wordpress.org/plugins/wp-json/plugins/v1/plugin/bbpress/blueprint.json?rev=3878248"
         }
     ],
     "preview_link": "",
@@ -211,481 +219,497 @@
             "type": "plugin",
             "slug": "bbpress",
             "language": "ar",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:16:57",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ar.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ar.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "ary",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-12 22:15:06",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ary.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ary.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "bg_BG",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-14 23:41:49",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/bg_BG.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/bg_BG.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "ca",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:12",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ca.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ca.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "cs_CZ",
-            "version": "2.6.20",
-            "updated": "2026-10-21 08:56:30",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/cs_CZ.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-16 14:57:03",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/cs_CZ.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "cy",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-14 23:43:57",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/cy.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/cy.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "da_DK",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:24",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/da_DK.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/da_DK.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "de_DE",
-            "version": "2.6.20",
-            "updated": "2026-10-02 22:26:53",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/de_DE.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-09 00:35:41",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/de_DE.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "de_DE_formal",
-            "version": "2.6.20",
-            "updated": "2026-10-02 22:28:18",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/de_DE_formal.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-09 00:38:02",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/de_DE_formal.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "el",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:57",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/el.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/el.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "en_AU",
-            "version": "2.6.20",
-            "updated": "2026-09-16 07:17:31",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/en_AU.zip"
-        },
-        {
-            "type": "plugin",
-            "slug": "bbpress",
-            "language": "en_GB",
-            "version": "2.6.20",
-            "updated": "2026-10-21 08:25:25",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/en_GB.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-24 07:42:43",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/en_AU.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "en_CA",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:33",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/en_CA.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/en_CA.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "en_NZ",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:34",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/en_NZ.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/en_NZ.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "en_ZA",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:36",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/en_ZA.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/en_ZA.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "en_GB",
+            "version": "2.6.24",
+            "updated": "2026-11-16 10:53:03",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/en_GB.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "eo",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-14 23:42:10",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/eo.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/eo.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "es_CL",
-            "version": "2.6.20",
-            "updated": "2024-12-18 22:12:17",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_CL.zip"
-        },
-        {
-            "type": "plugin",
-            "slug": "bbpress",
-            "language": "es_CO",
-            "version": "2.6.20",
-            "updated": "2026-09-16 07:19:27",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_CO.zip"
-        },
-        {
-            "type": "plugin",
-            "slug": "bbpress",
-            "language": "es_CR",
-            "version": "2.6.20",
-            "updated": "2026-09-16 07:19:28",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_CR.zip"
-        },
-        {
-            "type": "plugin",
-            "slug": "bbpress",
-            "language": "es_EC",
-            "version": "2.6.20",
-            "updated": "2026-09-16 07:19:30",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_EC.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-08 09:28:54",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_CL.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "es_MX",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:19:32",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_MX.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_MX.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "es_ES",
-            "version": "2.6.20",
-            "updated": "2026-09-30 07:34:19",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_ES.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 22:18:53",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_ES.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "es_VE",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:19:36",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/es_VE.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_VE.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "es_CO",
+            "version": "2.6.24",
+            "updated": "2026-09-16 07:19:27",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_CO.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "es_CR",
+            "version": "2.6.24",
+            "updated": "2026-09-16 07:19:28",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_CR.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "es_EC",
+            "version": "2.6.24",
+            "updated": "2026-09-16 07:19:30",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/es_EC.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "fa_IR",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:51",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/fa_IR.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/fa_IR.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "fi",
-            "version": "2.6.20",
-            "updated": "2026-09-16 07:17:43",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/fi.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-25 08:17:54",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/fi.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "fr_FR",
-            "version": "2.6.20",
-            "updated": "2026-09-12 12:32:23",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/fr_FR.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-02 21:42:19",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/fr_FR.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "gl_ES",
-            "version": "2.6.20",
-            "updated": "2026-10-03 14:50:21",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/gl_ES.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-17 09:37:04",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/gl_ES.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "gu",
-            "version": "2.6.20",
-            "updated": "2026-10-13 16:25:37",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/gu.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-19 04:49:43",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/gu.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "he_IL",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2024-03-07 20:27:20",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/he_IL.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/he_IL.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "hr",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:20",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/hr.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/hr.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "hu_HU",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2020-11-09 12:23:19",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/hu_HU.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/hu_HU.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "id_ID",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:06",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/id_ID.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/id_ID.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "it_IT",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:09",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/it_IT.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/it_IT.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "ja",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:11",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ja.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ja.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "ko_KR",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-17 01:57:16",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ko_KR.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ko_KR.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "kmr",
+            "version": "2.6.24",
+            "updated": "2026-12-07 18:26:51",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/kmr.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "lo",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:22",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/lo.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/lo.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "lt_LT",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2023-08-19 15:10:47",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/lt_LT.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/lt_LT.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "nb_NO",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:43",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/nb_NO.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/nb_NO.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "nl_NL",
-            "version": "2.6.20",
-            "updated": "2026-10-05 08:07:01",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/nl_NL.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 07:58:52",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/nl_NL.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "nl_BE",
-            "version": "2.6.20",
-            "updated": "2026-10-27 13:50:24",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/nl_BE.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-27 15:35:05",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/nl_BE.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "nl_NL_formal",
-            "version": "2.6.20",
-            "updated": "2026-10-05 13:36:54",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/nl_NL_formal.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-06 12:55:54",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/nl_NL_formal.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "pl_PL",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-10-20 06:32:08",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/pl_PL.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/pl_PL.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "pt_AO",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-14 23:43:09",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/pt_AO.zip"
-        },
-        {
-            "type": "plugin",
-            "slug": "bbpress",
-            "language": "pt_PT",
-            "version": "2.6.20",
-            "updated": "2022-09-22 10:20:01",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/pt_PT.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/pt_AO.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "pt_BR",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:18:58",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/pt_BR.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/pt_BR.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "pt_PT",
+            "version": "2.6.24",
+            "updated": "2022-09-22 10:20:01",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/pt_PT.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "ro_RO",
-            "version": "2.6.20",
-            "updated": "2026-10-01 13:16:18",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ro_RO.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 12:02:29",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ro_RO.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "ru_RU",
-            "version": "2.6.20",
-            "updated": "2026-09-16 09:44:42",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/ru_RU.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 04:56:55",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/ru_RU.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "sk_SK",
-            "version": "2.6.20",
-            "updated": "2026-09-29 23:58:20",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/sk_SK.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-15 10:55:44",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/sk_SK.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "sl_SI",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-12 22:16:18",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/sl_SI.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/sl_SI.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "sq",
-            "version": "2.6.20",
-            "updated": "2026-09-16 07:16:55",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/sq.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 04:53:25",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/sq.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "sr_RS",
-            "version": "2.6.20",
-            "updated": "2026-10-21 06:06:07",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/sr_RS.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 10:29:17",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/sr_RS.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "sv_SE",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:19:41",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/sv_SE.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/sv_SE.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "th",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2024-03-28 03:27:54",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/th.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/th.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "tr_TR",
-            "version": "2.6.20",
-            "updated": "2026-10-21 08:33:31",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/tr_TR.zip"
+            "version": "2.6.24",
+            "updated": "2026-12-06 15:54:37",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/tr_TR.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "uk",
-            "version": "2.6.20",
-            "updated": "2026-05-09 18:28:01",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/uk.zip"
+            "version": "2.6.24",
+            "updated": "2026-11-16 04:57:53",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/uk.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "uz_UZ",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-12 22:17:07",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/uz_UZ.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/uz_UZ.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "vi",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-14 23:43:56",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/vi.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/vi.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "bbpress",
+            "language": "yor",
+            "version": "2.6.24",
+            "updated": "2026-12-12 07:14:11",
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/yor.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "zh_CN",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2026-09-16 07:17:15",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/zh_CN.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/zh_CN.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "zh_HK",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2019-11-14 23:41:54",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/zh_HK.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/zh_HK.zip"
         },
         {
             "type": "plugin",
             "slug": "bbpress",
             "language": "zh_TW",
-            "version": "2.6.20",
+            "version": "2.6.24",
             "updated": "2025-04-18 06:33:03",
-            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.20/zh_TW.zip"
+            "package": "https://downloads.wordpress.org/translation/plugin/bbpress/2.6.24/zh_TW.zip"
         }
     ]
 }
