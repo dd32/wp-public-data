@@ -1,0 +1,81 @@
+{
+    "name": "RMS Backup",
+    "slug": "rms-backup",
+    "version": "1.5.3",
+    "author": "<a href=\"https://profiles.wordpress.org/rmsds/\">RMS Digital Services</a>",
+    "author_profile": "https://profiles.wordpress.org/rmsds/",
+    "contributors": {
+        "rmsds": {
+            "profile": "https://profiles.wordpress.org/rmsds/",
+            "avatar": "https://secure.gravatar.com/avatar/cd57ad2366ddcbfdf1d64fd5c54387e5893b463b226185af7ea45803a7ae00ca?s=96&d=monsterid&r=g",
+            "display_name": "RMS Digital Services"
+        }
+    },
+    "requires": "6.2",
+    "tested": "7.2",
+    "requires_php": "8.0",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/rms-backup/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-19 14:24:00",
+    "added": "2026-12-02",
+    "homepage": "",
+    "sections": {
+        "description": "<p>RMS Backup creates complete, verifiable backups of a WordPress site and keeps them on your own server. It is designed for site owners who want a simple, local-only backup tool that never sends data anywhere.</p>\n<p><strong>What it backs up</strong></p>\n<ul>\n<li>The WordPress MySQL/MariaDB database, exported in consistent, chunked steps so large tables do not time out.</li>\n<li>SQLite databases registered by compatible plugins (through the <code>rms_backup_sqlite_stores</code> filter), captured as online snapshots.</li>\n<li>WordPress files (core, themes, plugins and uploads), with optional incremental file backups that only store files changed since the last full backup. The content, plugin, must-use plugin, theme and uploads directories are read from the locations WordPress is configured to use, including relocated ones.</li>\n</ul>\n<p><strong>What it leaves out on purpose</strong></p>\n<ul>\n<li><code>wp-config.php</code> and copies of it (for example <code>wp-config.php.bak</code>): they hold the database password, authentication keys and salts. Keep a copy of your configuration file separately.</li>\n<li>Authentication keys and salts that WordPress stores in the database when they are not defined in <code>wp-config.php</code>. After a restore WordPress generates new ones and users sign in again.</li>\n</ul>\n<p>A database backup is a full copy of your database, including user accounts and password hashes. Treat every archive as confidential.</p>\n<p><strong>What you can do with an archive</strong></p>\n<ul>\n<li>Verify it: every part is checked against the SHA-256 checksums stored in its manifest without changing the site.</li>\n<li>Download its ZIP parts and manifest from the admin screen.</li>\n<li>Import archive parts created on another site, by upload or from a local server path.</li>\n<li>Restore it. A safety snapshot of the current site is taken first, the site is placed in maintenance mode while files and data are replaced, and URLs are rewritten (including serialized data) when the archive comes from a different address.</li>\n<li>Restore archives encrypted by RMS Backup Pro when you supply their passphrase.</li>\n</ul>\n<p><strong>WP-CLI</strong></p>\n<p>All operations are also available as <code>wp rms-backup</code> commands: <code>run</code>, <code>list</code>, <code>verify</code>, <code>import</code>, <code>restore</code>, <code>restore-recover</code>, <code>delete</code>, <code>rotate</code>, <code>logs</code>, <code>sqlite</code> and <code>legacy</code>. Run <code>wp help rms-backup</code> for details.</p>\n<p><strong>Privacy</strong></p>\n<p>RMS Backup makes no HTTP requests, contains no tracking, and does not contact any external service. Backups are created only when you start them.</p>\n<p><strong>Free and Pro</strong></p>\n<p>Everything described above is included in this plugin and works without a license, account or payment. RMS Backup Pro is a separate plugin with additional features: scheduled automatic backups, cloud storage (S3-compatible, Google Drive, FTP/SFTP) and encrypted archives. It is not downloaded or installed by this plugin. <a href=\"https://rms-ds.com/en/products/rms-backup\" rel=\"nofollow ugc\">Learn more about RMS Backup Pro</a></p>\n",
+        "installation": "<ol>\n<li>Install and activate RMS Backup from the Plugins screen.</li>\n<li>Open <strong>Tools &gt; RMS Backup</strong> (on multisite: <strong>Network Admin &gt; RMS Backup</strong>).</li>\n<li>Choose a backup scope and click <strong>Create backup</strong>.</li>\n</ol>\n<p>If RMS Backup Pro is active on the same site, Pro handles all backup operations and RMS Backup stays idle until Pro is deactivated.</p>\n",
+        "faq": "\n<h4>\nWhere are the backups stored?\n</h4>\n<p>\n<p>In a private sub-directory of the WordPress uploads directory (as returned by <code>wp_upload_dir()</code>), named <code>rms-backup-</code> followed by a 32-character random token generated once per site, for example <code>wp-content/uploads/rms-backup-3f9c…/</code>. Each backup is a sub-folder containing ZIP parts and a <code>manifest.json</code>.</p>\n</p>\n<h4>\nHow are the archives protected from download?\n</h4>\n<p>\n<p>The plugin offers one way to download an archive: the admin screen, for an administrator, with a nonce check. Direct requests to the files are a matter of web server configuration, so protection has these layers:</p>\n<ul>\n<li>the directory name contains 128 random bits and cannot be guessed;</li>\n<li>an <code>.htaccess</code> file denies all web access on Apache and LiteSpeed (when the server allows <code>.htaccess</code> overrides);</li>\n<li>a <code>web.config</code> file denies all web access on IIS;</li>\n<li>an <code>index.php</code> file prevents directory listings;</li>\n<li>the directory is created with restrictive permissions (0700).</li>\n</ul>\n<p>RMS Backup checks that these files exist and that the rule files deny access before it writes, imports or copies any archive; otherwise it refuses.</p>\n<p><strong>Nginx</strong> does not read <code>.htaccess</code> or <code>web.config</code>. On a standard Nginx installation the archives are protected by the unguessable directory name only: someone who learns the full file address can download that file. To have the server refuse such requests too, add this rule to your site configuration (before the PHP location) and adjust the path if your uploads directory is elsewhere:</p>\n<pre><code>location ~* \"/wp-content/uploads/(sites/[0-9]+/)?rms-backup-[0-9a-f]{32}(/|$)\" { deny all; }\n</code></pre>\n<p>The plugin does not send requests to your site to test these rules.</p>\n</p>\n<h4>\nDoes a restore write outside the uploads directory?\n</h4>\n<p>\n<p>Yes, because restoring a backup replaces WordPress files and data. Files are written only into the directories WordPress is configured to use. While a restore runs, RMS Backup also uses WordPress&#8217;s own <code>.maintenance</code> file. Everything else the plugin writes (archives, temporary files, restore progress and logs) stays in its directory inside uploads. The plugin does not create must-use plugins or any other executable files.</p>\n</p>\n<h4>\nWhat do visitors see during a restore?\n</h4>\n<p>\n<p>A maintenance page (HTTP 503). If a restore fails or is interrupted, the plugin keeps showing that page to visitors until the site is recovered, while administrators and the login screen stay reachable. If the PHP process was stopped outright, WordPress&#8217;s own maintenance mode also covers the administration area for up to ten minutes. This protection works as long as the plugin is active and WordPress can load it.</p>\n</p>\n<h4>\nA restore was interrupted. How do I get my site back?\n</h4>\n<p>\n<p>The plugin screen shows the safety snapshot taken before the restore; you can restore it from the same screen. With WP-CLI, run <code>wp rms-backup restore-recover</code> to see the status, <code>wp rms-backup restore-recover --rollback</code> to return to the safety snapshot, or <code>wp rms-backup restore-recover --maintenance-off</code> to only end maintenance mode.</p>\n</p>\n<h4>\nAre backups deleted when I uninstall the plugin?\n</h4>\n<p>\n<p>No. Archives are your data and remain in the uploads directory after uninstall. Delete them first with <code>wp rms-backup delete &lt;backup-id&gt;</code>, or remove the <code>rms-backup-…</code> directory manually.</p>\n</p>\n<h4>\nDoes it schedule automatic backups or upload to the cloud?\n</h4>\n<p>\n<p>No. This edition creates backups only when you start them and stores them locally. Scheduled backups and remote storage are available in RMS Backup Pro.</p>\n</p>\n<h4>\nDoes it work on multisite?\n</h4>\n<p>\n<p>Yes. On multisite the plugin is managed from Network Admin and requires the <code>manage_network_options</code> capability.</p>\n</p>\n\n",
+        "changelog": "<h4>1.5.3</h4>\n<ul>\n<li>Settings sidebar with the other RMS plugins: install from WordPress.org, open settings or activate, depending on what is installed.</li>\n<li>Readme explains what is included for free and what the separate Pro plugin adds.</li>\n</ul>\n<h4>1.5.1</h4>\n<ul>\n<li>First release on WordPress.org.</li>\n<li>Archives are stored only in a protected, randomly named sub-directory of the uploads directory.</li>\n<li>Restore maintenance uses WordPress core maintenance mode and the core error page.</li>\n</ul>\n"
+    },
+    "short_description": "Manual local backups of your database, SQLite stores and files, with archive verification and a safety snapshot before every restore.",
+    "description": "<p>RMS Backup creates complete, verifiable backups of a WordPress site and keeps them on your own server. It is designed for site owners who want a simple, local-only backup tool that never sends data anywhere.</p>\n<p><strong>What it backs up</strong></p>\n<ul>\n<li>The WordPress MySQL/MariaDB database, exported in consistent, chunked steps so large tables do not time out.</li>\n<li>SQLite databases registered by compatible plugins (through the <code>rms_backup_sqlite_stores</code> filter), captured as online snapshots.</li>\n<li>WordPress files (core, themes, plugins and uploads), with optional incremental file backups that only store files changed since the last full backup. The content, plugin, must-use plugin, theme and uploads directories are read from the locations WordPress is configured to use, including relocated ones.</li>\n</ul>\n<p><strong>What it leaves out on purpose</strong></p>\n<ul>\n<li><code>wp-config.php</code> and copies of it (for example <code>wp-config.php.bak</code>): they hold the database password, authentication keys and salts. Keep a copy of your configuration file separately.</li>\n<li>Authentication keys and salts that WordPress stores in the database when they are not defined in <code>wp-config.php</code>. After a restore WordPress generates new ones and users sign in again.</li>\n</ul>\n<p>A database backup is a full copy of your database, including user accounts and password hashes. Treat every archive as confidential.</p>\n<p><strong>What you can do with an archive</strong></p>\n<ul>\n<li>Verify it: every part is checked against the SHA-256 checksums stored in its manifest without changing the site.</li>\n<li>Download its ZIP parts and manifest from the admin screen.</li>\n<li>Import archive parts created on another site, by upload or from a local server path.</li>\n<li>Restore it. A safety snapshot of the current site is taken first, the site is placed in maintenance mode while files and data are replaced, and URLs are rewritten (including serialized data) when the archive comes from a different address.</li>\n<li>Restore archives encrypted by RMS Backup Pro when you supply their passphrase.</li>\n</ul>\n<p><strong>WP-CLI</strong></p>\n<p>All operations are also available as <code>wp rms-backup</code> commands: <code>run</code>, <code>list</code>, <code>verify</code>, <code>import</code>, <code>restore</code>, <code>restore-recover</code>, <code>delete</code>, <code>rotate</code>, <code>logs</code>, <code>sqlite</code> and <code>legacy</code>. Run <code>wp help rms-backup</code> for details.</p>\n<p><strong>Privacy</strong></p>\n<p>RMS Backup makes no HTTP requests, contains no tracking, and does not contact any external service. Backups are created only when you start them.</p>\n<p><strong>Free and Pro</strong></p>\n<p>Everything described above is included in this plugin and works without a license, account or payment. RMS Backup Pro is a separate plugin with additional features: scheduled automatic backups, cloud storage (S3-compatible, Google Drive, FTP/SFTP) and encrypted archives. It is not downloaded or installed by this plugin. <a href=\"https://rms-ds.com/en/products/rms-backup\" rel=\"nofollow ugc\">Learn more about RMS Backup Pro</a></p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/rms-backup.1.5.3.zip",
+    "upgrade_notice": {
+        "1.5.1": "<p>First public release.</p>"
+    },
+    "screenshots": [],
+    "tags": {
+        "backup": "backup",
+        "database-backup": "database backup",
+        "migration": "migration",
+        "restore": "restore",
+        "sqlite": "SQLite"
+    },
+    "stable_tag": "1.5.3",
+    "versions": {
+        "1.5.1": "https://downloads.wordpress.org/plugin/rms-backup.1.5.1.zip",
+        "1.5.3": "https://downloads.wordpress.org/plugin/rms-backup.1.5.3.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/rms-backup.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/rms-backup/assets/banner-772x250.png?rev=3840880",
+        "high": "https://ps.w.org/rms-backup/assets/banner-1544x500.png?rev=3840880"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/rms-backup/assets/icon-128x128.png?rev=3840880",
+        "2x": "https://ps.w.org/rms-backup/assets/icon-256x256.png?rev=3840880"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
