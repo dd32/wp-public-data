@@ -1,0 +1,95 @@
+{
+    "name": "CDNShark Backup",
+    "slug": "cdnshark-backup",
+    "version": "1.0.2",
+    "author": "<a href=\"https://profiles.wordpress.org/cdnshark/\">CDNShark</a>",
+    "author_profile": "https://profiles.wordpress.org/cdnshark/",
+    "contributors": {
+        "cdnshark": {
+            "profile": "https://profiles.wordpress.org/cdnshark/",
+            "avatar": "https://secure.gravatar.com/avatar/b45ec924a341206d76eb2e330a24704b5dc3bfee68e15e64f55648e7c47cc469?s=96&d=monsterid&r=g",
+            "display_name": "CDNShark"
+        }
+    },
+    "requires": "6.4",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/cdnshark-backup/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-20 17:53:00",
+    "added": "2026-12-20",
+    "homepage": "https://cdnshark.com/wordpress-backup",
+    "sections": {
+        "description": "<p>CDNShark Backup copies your WordPress database and files to a private object-storage bucket in your CDNShark account. Backups run on a schedule, can be encrypted on your server before they leave it, and can be restored from the WordPress dashboard or WP-CLI.</p>\n<p><strong>Your bucket, your data</strong></p>\n<p>You create the bucket in your CDNShark account and connect it with a one-line connection code. The plugin talks to it directly; it never sends your data anywhere else. The plugin refuses public buckets.</p>\n<p><strong>Optional encryption with your password</strong></p>\n<p>When you set up the plugin you choose: encrypt backups with a password, or don&#8217;t encrypt them.</p>\n<p>With encryption on, only the public half of the key is stored on the site, so the site can make new backups but cannot read old ones. A leaked bucket key, or a site taken over by an attacker, does not expose those backups. Restoring asks for the password. If you lose the password, nobody can open the encrypted backups, including CDNShark. Write it down somewhere safe.</p>\n<p>With encryption off, backups are stored compressed but readable: anyone with access to the bucket can open them. The bucket is still private.</p>\n<p><strong>What is backed up</strong></p>\n<ul>\n<li>The database: this site&#8217;s tables, or every table in the database.</li>\n<li>The files: the whole WordPress folder, or only the content folder (wp-content, wherever it is) and wp-config.php.</li>\n<li>Cache folders, other backup plugins&#8217; folders, .git and node_modules are left out, and you can leave out more.</li>\n</ul>\n<p><strong>Works on ordinary hosting</strong></p>\n<p>Backups run in short steps that pick up where the last one stopped, so hosts that stop PHP after 30 seconds are fine. Large sites can run <code>wp cdnshark-backup run</code> from the server&#8217;s cron, which runs in one go.</p>\n<p><strong>Schedules and retention</strong></p>\n<p>Daily, twice a day or weekly, at the hour you choose. The plugin keeps the newest backups (7 by default) and deletes older ones after each new backup completes. Unfinished uploads are cleaned up too. It emails you when a backup fails, and warns on the dashboard when backups are overdue.</p>\n<p><strong>Restore</strong></p>\n<p>Pick a backup, enter the password if the backup is encrypted, and choose what to restore: the database, all files, or only uploads, themes or plugins.</p>\n<ul>\n<li>The database is imported into temporary tables and switched over in one step at the end. If anything fails before that, the site&#8217;s database is unchanged.</li>\n<li>Files are unpacked into a staging folder and moved into place when complete.</li>\n<li>wp-config.php is never overwritten. It is offered as a download.</li>\n</ul>\n<p>After a database restore you may need to log in again.</p>\n<p><strong>Download</strong></p>\n<p>Download any backup (decrypted, if it is encrypted) as standard .sql.gz and .tar.gz files. If the site is gone, a small command-line tool opens a backup file on any computer with PHP, without WordPress: https://downloads.cdn.cdnshark.com/Wordpress-Plugins/cdnshark-backup-decrypt.php</p>\n<p><strong>Good to know</strong></p>\n<ul>\n<li>Every backup is a full copy. Backups count against your CDNShark storage allowance, and uploads and downloads count as bucket traffic.</li>\n<li>The bucket key is stored in this site&#8217;s database. Anyone who takes over the site can use it to delete the backups, and to read them if they are not encrypted. Give each site a bucket of its own.</li>\n<li>Multisite: the whole network is backed up together, from Network Admin <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings.</li>\n</ul>\n<h3>External services</h3>\n<p>This plugin connects to CDNShark storage (https://cdnshark.com), where your backups are kept:</p>\n<ul>\n<li>Backup files are uploaded to your own bucket at the CDNShark storage address in your connection code (on cdnshark.com, for example https://s3.cdnshark.com). The plugin also lists, downloads and deletes them there: when a backup or restore runs, when you open the list of backups, when you download or delete a backup, and when old backups are removed. With encryption on, backup files are encrypted on your server before they are uploaded.</li>\n<li>When you connect a bucket, the plugin writes, reads and deletes a small test file in it. It also tries to read that file through the bucket&#8217;s public address without a key, to make sure the bucket is not public.</li>\n</ul>\n<p>The plugin sends nothing else: no visitor data and no usage statistics. CDNShark terms: https://cdnshark.com/policy/terms. Privacy policy: https://cdnshark.com/policy/privacy.</p>\n<h3>WP-CLI</h3>\n<ul>\n<li><code>wp cdnshark-backup run</code>: back up now and wait for the end.</li>\n<li><code>wp cdnshark-backup list</code>: list the backups.</li>\n<li><code>wp cdnshark-backup restore &lt;id&gt; --database --files=all</code>: restore.</li>\n<li><code>wp cdnshark-backup download &lt;id&gt; database|files &lt;file&gt;</code>: download a backup file, decrypted.</li>\n<li><code>wp cdnshark-backup status</code> and <code>wp cdnshark-backup cancel</code>.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>In your CDNShark account, create a <strong>private</strong> bucket for this site&#8217;s backups (Storage <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Create Bucket).</li>\n<li>Open the bucket&#8217;s <strong>Credentials</strong> page, click <strong>Connect WordPress</strong> and copy the code.</li>\n<li>Install and activate the plugin. Open <strong>Tools <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> CDNShark Backup</strong>, paste the code and click Connect.</li>\n<li>Choose whether to encrypt backups (and if so, a backup password), then click <strong>Back up now</strong>.</li>\n</ol>\n<p>Agencies can put the connection code in wp-config.php instead: <code>define( 'CDNSHARK_BACKUP_CODE', 'CSB1.…' );</code></p>\n",
+        "faq": "\n<h4>\nDoes it work with other S3 storage providers?\n</h4>\n<p>\n<p>No. It works with CDNShark storage buckets only.</p>\n</p>\n<h4>\nI forgot the backup password.\n</h4>\n<p>\n<p>Encrypted backups cannot be opened without it; that is the point of the encryption. Set a new password so that new backups can be restored again. Backups made with encryption off need no password.</p>\n</p>\n<h4>\nWhere are temporary files kept?\n</h4>\n<p>\n<p>In uploads/cdnshark-backup/, in a folder with a random name. Both folders block web access (.htaccess, web.config and an empty index.php), and the random name keeps the files out of reach on servers that ignore those files. Everything written there (upload buffers, download pieces, database statements and restored files waiting to be put in place) is also encrypted with a random key made for each backup or restore and kept only in the database, never on disk, whether or not backup encryption is on. A copy of that folder is unreadable on its own. To keep the working folder somewhere else, define <code>CDNSHARK_BACKUP_TEMP_DIR</code> in wp-config.php: the plugin creates and protects its cdnshark-backup folder inside it.</p>\n</p>\n<h4>\nCan I restore to another domain?\n</h4>\n<p>\n<p>Not in this version. You can restore to a new WordPress install on the same domain: install the plugin, connect the same bucket and restore.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.2</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "Backups of your WordPress database and files to your own private CDNShark storage bucket, optionally encrypted, with schedules, retention and restore.",
+    "description": "<p>CDNShark Backup copies your WordPress database and files to a private object-storage bucket in your CDNShark account. Backups run on a schedule, can be encrypted on your server before they leave it, and can be restored from the WordPress dashboard or WP-CLI.</p>\n<p><strong>Your bucket, your data</strong></p>\n<p>You create the bucket in your CDNShark account and connect it with a one-line connection code. The plugin talks to it directly; it never sends your data anywhere else. The plugin refuses public buckets.</p>\n<p><strong>Optional encryption with your password</strong></p>\n<p>When you set up the plugin you choose: encrypt backups with a password, or don&#8217;t encrypt them.</p>\n<p>With encryption on, only the public half of the key is stored on the site, so the site can make new backups but cannot read old ones. A leaked bucket key, or a site taken over by an attacker, does not expose those backups. Restoring asks for the password. If you lose the password, nobody can open the encrypted backups, including CDNShark. Write it down somewhere safe.</p>\n<p>With encryption off, backups are stored compressed but readable: anyone with access to the bucket can open them. The bucket is still private.</p>\n<p><strong>What is backed up</strong></p>\n<ul>\n<li>The database: this site&#8217;s tables, or every table in the database.</li>\n<li>The files: the whole WordPress folder, or only the content folder (wp-content, wherever it is) and wp-config.php.</li>\n<li>Cache folders, other backup plugins&#8217; folders, .git and node_modules are left out, and you can leave out more.</li>\n</ul>\n<p><strong>Works on ordinary hosting</strong></p>\n<p>Backups run in short steps that pick up where the last one stopped, so hosts that stop PHP after 30 seconds are fine. Large sites can run <code>wp cdnshark-backup run</code> from the server&#8217;s cron, which runs in one go.</p>\n<p><strong>Schedules and retention</strong></p>\n<p>Daily, twice a day or weekly, at the hour you choose. The plugin keeps the newest backups (7 by default) and deletes older ones after each new backup completes. Unfinished uploads are cleaned up too. It emails you when a backup fails, and warns on the dashboard when backups are overdue.</p>\n<p><strong>Restore</strong></p>\n<p>Pick a backup, enter the password if the backup is encrypted, and choose what to restore: the database, all files, or only uploads, themes or plugins.</p>\n<ul>\n<li>The database is imported into temporary tables and switched over in one step at the end. If anything fails before that, the site&#8217;s database is unchanged.</li>\n<li>Files are unpacked into a staging folder and moved into place when complete.</li>\n<li>wp-config.php is never overwritten. It is offered as a download.</li>\n</ul>\n<p>After a database restore you may need to log in again.</p>\n<p><strong>Download</strong></p>\n<p>Download any backup (decrypted, if it is encrypted) as standard .sql.gz and .tar.gz files. If the site is gone, a small command-line tool opens a backup file on any computer with PHP, without WordPress: https://downloads.cdn.cdnshark.com/Wordpress-Plugins/cdnshark-backup-decrypt.php</p>\n<p><strong>Good to know</strong></p>\n<ul>\n<li>Every backup is a full copy. Backups count against your CDNShark storage allowance, and uploads and downloads count as bucket traffic.</li>\n<li>The bucket key is stored in this site&#8217;s database. Anyone who takes over the site can use it to delete the backups, and to read them if they are not encrypted. Give each site a bucket of its own.</li>\n<li>Multisite: the whole network is backed up together, from Network Admin <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings.</li>\n</ul>\n<h3>External services</h3>\n<p>This plugin connects to CDNShark storage (https://cdnshark.com), where your backups are kept:</p>\n<ul>\n<li>Backup files are uploaded to your own bucket at the CDNShark storage address in your connection code (on cdnshark.com, for example https://s3.cdnshark.com). The plugin also lists, downloads and deletes them there: when a backup or restore runs, when you open the list of backups, when you download or delete a backup, and when old backups are removed. With encryption on, backup files are encrypted on your server before they are uploaded.</li>\n<li>When you connect a bucket, the plugin writes, reads and deletes a small test file in it. It also tries to read that file through the bucket&#8217;s public address without a key, to make sure the bucket is not public.</li>\n</ul>\n<p>The plugin sends nothing else: no visitor data and no usage statistics. CDNShark terms: https://cdnshark.com/policy/terms. Privacy policy: https://cdnshark.com/policy/privacy.</p>\n<h3>WP-CLI</h3>\n<ul>\n<li><code>wp cdnshark-backup run</code>: back up now and wait for the end.</li>\n<li><code>wp cdnshark-backup list</code>: list the backups.</li>\n<li><code>wp cdnshark-backup restore &lt;id&gt; --database --files=all</code>: restore.</li>\n<li><code>wp cdnshark-backup download &lt;id&gt; database|files &lt;file&gt;</code>: download a backup file, decrypted.</li>\n<li><code>wp cdnshark-backup status</code> and <code>wp cdnshark-backup cancel</code>.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/cdnshark-backup.1.0.2.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/cdnshark-backup/assets/screenshot-1.png?rev=3880819",
+            "caption": "Tools → CDNShark Backup: the bucket connection, encryption with your backup password, and the list of backups."
+        },
+        {
+            "src": "https://ps.w.org/cdnshark-backup/assets/screenshot-2.png?rev=3880819",
+            "caption": "Settings: schedule, how many backups to keep, what to include and leave out, and email alerts."
+        },
+        {
+            "src": "https://ps.w.org/cdnshark-backup/assets/screenshot-3.png?rev=3880819",
+            "caption": "One backup: what it contains, restoring all of it or just the database, uploads, themes or plugins, and downloading it."
+        },
+        {
+            "src": "https://ps.w.org/cdnshark-backup/assets/screenshot-4.png?rev=3880819",
+            "caption": "The log of backups and restores."
+        }
+    ],
+    "tags": {
+        "backup": "backup",
+        "database-backup": "database backup",
+        "encryption": "encryption",
+        "restore": "restore",
+        "s3": "s3"
+    },
+    "stable_tag": "1.0.2",
+    "versions": {
+        "1.0.2": "https://downloads.wordpress.org/plugin/cdnshark-backup.1.0.2.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/cdnshark-backup.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/cdnshark-backup/assets/banner-772x250.png?rev=3880819",
+        "high": "https://ps.w.org/cdnshark-backup/assets/banner-1544x500.png?rev=3880819"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/cdnshark-backup/assets/icon-128x128.png?rev=3880819",
+        "2x": "https://ps.w.org/cdnshark-backup/assets/icon-256x256.png?rev=3880819"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
