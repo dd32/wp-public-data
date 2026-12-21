@@ -1,7 +1,7 @@
 {
-    "name": "Tim&#8217;s Nextcloud SSO OAuth2",
+    "name": "Tim&#39;s OAuth2 SSO for Nextcloud",
     "slug": "tims-nextcloud-sso-oauth2",
-    "version": "2.0.3",
+    "version": "2.4.1",
     "author": "<a href=\"https://profiles.wordpress.org/timssolutions/\">Tim Oxendale</a>",
     "author_profile": "https://profiles.wordpress.org/timssolutions/",
     "contributors": {
@@ -11,8 +11,8 @@
             "display_name": "Tim Oxendale"
         }
     },
-    "requires": "4.0.0",
-    "tested": "7.1.5",
+    "requires": "5.9",
+    "tested": "7.2",
     "requires_php": "8.0",
     "requires_plugins": [],
     "compatibility": [],
@@ -29,35 +29,80 @@
     "support_threads": 0,
     "support_threads_resolved": 0,
     "active_installs": 200,
-    "last_updated": "2026-11-26 10:25:00",
+    "last_updated": "2026-12-21 12:43:00",
     "added": "2022-02-11",
     "homepage": "https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/",
     "sections": {
-        "description": "<p>Just a simple OAuth2 plugin so you can login to your WordPress site from Nextcloud, there is an option to add a login button on the WordPress login page and a shortcode so you can generate your own button. You can set what Nextcloud user groups get mapped to what WordPress user role and what page the users get redirected to on successful login. If you&#8217;re using the External sites app in Nextcloud you can set the URL as www.example.com/wp-login.php?nc-sso=redirect and it will auto redirect the user to your Nextcloud install to login without them having to click the login button.</p>\n<p>The plugin has been tested with Nextcloud 20.0.14 to 34.0.4.</p>\n<p>If you have any problems please reach out on the support forum or directly <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/#support\" rel=\"nofollow ugc\">here</a>.</p>\n<p>Note this isn&#8217;t an official plugin from Nextcloud, it&#8217;s just from someone that uses it with WordPress alot.</p>\n",
-        "installation": "<p>Install Tim&#8217;s Nextcloud SSO OAuth2 either via the WordPress.org plugin directory, or by uploading the files to your server.</p>\n<p>Activate the plugin through the &#8216;Plugins&#8217; menu in WordPress.</p>\n<p>Once Active go to Settings -&gt; Nextcloud OAuth2 in the WordPress admin area and follow the setup instructions.</p>\n",
-        "faq": "\n<h4>\nHow do I set the plugin up?\n</h4>\n<p>\n<p>If you go to the settings page (Settings -&gt; Nextcloud OAuth2) it gives you a simple breakdown of what&#8217;s needed to setup the OAuth2 connection with your Nextcloud install.</p>\n<ol>\n<li>Login to your Nextcloud install</li>\n<li>Go to Settings -&gt; Security</li>\n<li>Then under &#8220;OAuth 2.0 clients&#8221; add a new client</li>\n<li>Set the name to anything you like and the redirect URL to your site URL</li>\n<li>Then copy the Client Identifier and Secret keys in the form</li>\n</ol>\n</p>\n<h4>\nWhat&#8217;s my Nextcloud URL?\n</h4>\n<p>\n<p>This is the URL that you have installed Nextcloud at e.g. https://cloud.example.com/, if you have installed it in a subfolder, please include that e.g. https://example.com/cloud/. If your Nextcloud URLs look like https://example.com/index.php/apps/dashboard/ then please include the /index.php/ in the URL e.g. https://example.com/index.php/.</p>\n</p>\n<h4>\nWhere is the settings page?\n</h4>\n<p>\n<p>It&#8217;s under Settings and called &#8220;Nextcloud OAuth2&#8221;</p>\n</p>\n<h4>\nIs there a shortcode to add a login button?\n</h4>\n<p>\n<p>Yes, it&#8217;s [nextcloud_login class=&#8221;btn&#8221;]button text[/nextcloud_login] and there is an option to enable a button on the WordPress login screen, or you can use the URL www.example.com/wp-login.php?nc-sso=redirect</p>\n</p>\n<h4>\nAre there any filters available so I can make my own changes?\n</h4>\n<p>\n<p>Yes, there is:</p>\n<p>tims_nso_authorize_url which is the Nextcloud URL the user gets redirected to, and is also the last hook before they go off to your install of Nextcloud, example:</p>\n<pre><code>add_filter('tims_nso_nextcloud_login_button_url', 'custom_function_name_one');\nfunction custom_function_name_one($authorize_url){\n    // custom code\n    return $authorize_url;\n}\n</code></pre>\n<p>tims_nso_successful_login_redirect which is the URL the user goes to after successfully coming back from Nextcloud, example:</p>\n<pre><code>add_filter('tims_nso_successful_login_redirect', 'custom_function_name_two');\nfunction custom_function_name_two($redirect_url){\n    // custom code\n    return $redirect_url;\n}\n</code></pre>\n<p>tims_nso_nextcloud_login_button_url which is the URL the login button and shortcode login button uses, example:</p>\n<pre><code>add_filter('tims_nso_nextcloud_login_button_url', 'custom_function_name_three');\nfunction custom_function_name_three($url){\n    // custom code\n    return $url;\n}\n</code></pre>\n<p>tims_nso_nextcloud_user_matched which is the WordPress WP_User (Object) and the user data (Object) from Nextcloud for the successful matched user, example:</p>\n<pre><code>add_filter('tims_nso_nextcloud_user_matched', 'custom_function_name_four', 10, 2);\nfunction custom_function_name_four($user,$nextcloud){\n    // custom code\n    return $user;\n}\n</code></pre>\n</p>\n<h4>\nI&#8217;m getting a &#8220;Nextcloud server returned but with an invalid state for this session&#8221; error\n</h4>\n<p>\n<p>Before you go off to Nextcloud the site needs to store a unique key to verify the response when you come back, if this key is removed before you come back this is when you see this message.</p>\n<p>By default, the key is stored in the PHP session but if you&#8217;re having trouble you can go into the plugin options and set the &#8220;Temp Key Storage Type&#8221; to use a Cookie and this should solve the issue.</p>\n</p>\n<h4>\nI&#8217;m stuck on my Nextcloud install when I click &#8220;Grant access&#8221;, it doesn&#8217;t do anything?\n</h4>\n<p>\n<p>If you check the JS console log and see a message like &#8220;Refused to send form data to &#8230; because it violates the following Content Security Policy directive&#8230;.&#8221; then you need to edit your Nextcloud config file, usually located at nextcloud/config/config.php and add the line: &#8216;overwriteprotocol&#8217; =&gt; &#8216;https&#8217;,</p>\n</p>\n<h4>\nIs there a paid version?\n</h4>\n<p>\n<p>Nope, just a simple free plugin to enable you to login to your site with Nextcloud.</p>\n</p>\n<h4>\nWhere do I report security bugs found in this plugin?\n</h4>\n<p>\n<p>Please report security bugs found in the source code of the Tim&#8217;s Nextcloud SSO OAuth2 plugin through the <a href=\"https://patchstack.com/database/vdp/b13f891f-b190-4db9-8801-5ee380533bd8\" rel=\"nofollow ugc\">Patchstack Vulnerability Disclosure Program</a>. The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.</p>\n</p>\n<h4>\nI need help\n</h4>\n<p>\n<p>If you have any problems please reach out on the support forum or directly <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/#support\" rel=\"nofollow ugc\">here</a>. I&#8217;ll try my best to help.</p>\n</p>\n\n",
-        "changelog": "<h4>2.0.3</h4>\n<p>Release Date: 22nd May 2025</p>\n<ul>\n<li>Improvements made to the Test Connection option in the settings</li>\n<li>Updated compatibility with WordPress 6.8.1 and Nextcloud 31.0.4</li>\n</ul>\n<h4>2.0.2</h4>\n<p>Release Date: 10th August 2023</p>\n<ul>\n<li>Implemented a feature request: When matching Nextcloud user groups to WordPress roles If no role matches there is now an option to select a default role for the user</li>\n<li>Corrected spelling mistakes on the options page</li>\n</ul>\n<h4>2.0.1</h4>\n<p>Release Date: 1st July 2022</p>\n<ul>\n<li>Added some filter hooks</li>\n</ul>\n<h4>2.0.0</h4>\n<p>Release Date: 27th June 2022</p>\n<ul>\n<li>Revamped the options page to be more visually pleasing</li>\n<li>Added the option to redirect the user back to where they were</li>\n<li>The shortcode login button is now hidden if the user is already logged in</li>\n<li>Debug log contains more information</li>\n</ul>\n<h4>1.9</h4>\n<p>Release Date: 23rd May 2022</p>\n<ul>\n<li>Organised the options page</li>\n<li>Added a button to test the Nextcloud URL</li>\n<li>Added some filter hooks</li>\n</ul>\n<h4>1.8</h4>\n<p>Release Date: 19th May 2022</p>\n<ul>\n<li>Added additional checks when entering the Nextcloud URL</li>\n</ul>\n<h4>1.7</h4>\n<p>Release Date: 6th May 2022</p>\n<ul>\n<li>Updated compatibility with WordPress 6.1 and Nextcloud 24.0.0</li>\n<li>Added some more FAQs</li>\n<li>Made an error message more descriptive</li>\n</ul>\n<h4>1.6</h4>\n<p>Release Date: 18th March 2022</p>\n<ul>\n<li>Made improvements to the way session data is stored when going between WordPress and Nextcloud</li>\n</ul>\n<h4>1.5</h4>\n<p>Release Date: 17th March 2022</p>\n<ul>\n<li>Built in an option to store unique keys that are needed to verify the response back from Nextcloud as a PHP session or Cookie.</li>\n</ul>\n<h4>1.4</h4>\n<p>Release Date: 17th March 2022</p>\n<ul>\n<li>Made improvements to the way session data is stored when going between WordPress and Nextcloud</li>\n<li>Tested compatibility with WordPress 5.9.3</li>\n</ul>\n<h4>1.3</h4>\n<p>Release Date: 25th February 2022</p>\n<ul>\n<li>Updated to be compatible with older Nextcloud installs</li>\n<li>Logs more useful information to debug file when enabled</li>\n</ul>\n<h4>1.2</h4>\n<p>Release Date: 25th February 2022</p>\n<ul>\n<li>Fixed issues with URLs that include /index.php/</li>\n</ul>\n<h4>1.1</h4>\n<p>Release Date: 25th February 2022</p>\n<ul>\n<li>Added a new option to log debug information to a file</li>\n</ul>\n<h4>1.0</h4>\n<p>Release Date: 11th February 2022</p>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
+        "description": "<p>A simple OAuth2 plugin so you can log in to your WordPress site with your Nextcloud account. Add a Nextcloud login button to the WordPress login page, or anywhere with the login block or a shortcode, match Nextcloud groups to WordPress roles (and keep them in sync on every login), and choose where users go after logging in.</p>\n<p>Optional extras include Nextcloud profile pictures, keeping names and email addresses in sync, Nextcloud-only login, only letting certain Nextcloud groups log in, keeping people logged in for 14 days, a register link, sending people to Nextcloud after logging out, an hourly check that Nextcloud is online, copying settings to another site, and WP-CLI commands. It also works with the WordPress privacy tools and Site Health.</p>\n<p>If you use the External sites app in Nextcloud, set the URL to www.example.com/wp-login.php?nc-sso=redirect and users are logged in without clicking a button.</p>\n<p>The plugin has been tested with Nextcloud 20.0.14 to 35.0.3.</p>\n<p>If you have any problems please reach out on the <a href=\"https://wordpress.org/support/plugin/tims-nextcloud-sso-oauth2/\" rel=\"ugc\">support forum</a> or directly <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/#support\" rel=\"nofollow ugc\">here</a>.</p>\n<p>Note this is not an official plugin from Nextcloud, it is just from someone that uses it with WordPress a lot.</p>\n<h3>External services</h3>\n<p>This plugin connects your site to a Nextcloud server, and it cannot work without one. It only ever contacts the Nextcloud URL you enter on the settings page. There is no tracking, and nothing is sent to me or to anyone else.</p>\n<p>What is sent to your Nextcloud, and when:</p>\n<ul>\n<li>When someone clicks a Nextcloud login button, their browser goes to your Nextcloud to log in. The address they are sent to has the Client Identifier and your site address in it, so Nextcloud also sees their IP address, as it does for any visit.</li>\n<li>When they come back, your site sends Nextcloud the one-time login code, the Client Identifier and the Secret. It then reads that person&#8217;s Nextcloud user ID, email address, display name and groups, and their profile picture if &#8220;Use Nextcloud profile pictures&#8221; is switched on. When a Nextcloud administrator logs in or tests the settings, the list of Nextcloud groups is read too.</li>\n<li>Before sending anyone to Nextcloud, when you click &#8220;Test connection&#8221;, and every hour if &#8220;Check Nextcloud is online every hour&#8221; is switched on, your site asks Nextcloud&#8217;s status.php whether it is up. No user details are sent.</li>\n</ul>\n<p>Nextcloud is made by Nextcloud GmbH: <a href=\"https://nextcloud.com/\" rel=\"nofollow ugc\">nextcloud.com</a>, <a href=\"https://nextcloud.com/privacy/\" rel=\"nofollow ugc\">privacy policy</a>. If you host Nextcloud yourself, all of this stays between your own servers and is covered by your own privacy policy. If someone else hosts it for you, their terms of service and privacy policy apply.</p>\n",
+        "installation": "<ol>\n<li>Install the plugin from the WordPress.org plugin directory, or upload the files to your server.</li>\n<li>Activate it from the Plugins page.</li>\n<li>Go to Settings -&gt; Nextcloud Login and follow the steps.</li>\n</ol>\n<p>You need WordPress 5.9 or later, PHP 8.0 or later, and a Nextcloud you can log in to as an administrator (to add the OAuth 2.0 client).</p>\n",
+        "faq": "\n<h4>\nHow do I set the plugin up?\n</h4>\n<p>\n<p>The settings page (Settings -&gt; Nextcloud Login) walks you through it:</p>\n<ol>\n<li>Enter your Nextcloud URL, e.g. https://cloud.example.com/, and click &#8220;Test connection&#8221;</li>\n<li>Log in to Nextcloud as an administrator and go to Administration settings -&gt; Security</li>\n<li>Under &#8220;OAuth 2.0 clients&#8221; add a new client, with any name and your site URL as the redirect URL</li>\n<li>Copy the Client Identifier and Secret into step 2 and click &#8220;Save and test&#8221;</li>\n<li>Choose how accounts are matched, where people go after logging in and whether the login page shows the button, then save</li>\n</ol>\n<p>Each step is explained in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#setting-up\" rel=\"nofollow ugc\">Setting up</a>.</p>\n</p>\n<h4>\nHow do I add a login button to a page?\n</h4>\n<p>\n<p>Add the &#8220;Nextcloud Login Button&#8221; block, or use the shortcode:</p>\n<pre><code>[nextcloud_login class=\"btn\"]Log in with Nextcloud[/nextcloud_login]\n</code></pre>\n<p>The button on the WordPress login page is turned on in step 5, and you can also use a plain link in a menu. More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#login-buttons\" rel=\"nofollow ugc\">Login buttons</a>.</p>\n</p>\n<h4>\nHow are Nextcloud accounts matched to WordPress accounts?\n</h4>\n<p>\n<p>Each WordPress account is linked to a Nextcloud user ID. New accounts are linked automatically, and existing users link theirs from their profile. Step 3 can also match people by email address or username the first time they log in, but only use that if you control every Nextcloud account, as Nextcloud users can change their own email address. Administrators and other privileged accounts are never matched that way. More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#accounts-and-linking\" rel=\"nofollow ugc\">Accounts and linking</a>.</p>\n</p>\n<h4>\nCan WordPress roles follow Nextcloud groups?\n</h4>\n<p>\n<p>Yes. In step 3, choose which Nextcloud groups give which role, and whether roles are updated on every login. The Administrator role is never removed automatically, so a mistake in Nextcloud cannot lock you out. More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#roles-from-nextcloud-groups\" rel=\"nofollow ugc\">Roles from Nextcloud groups</a>.</p>\n</p>\n<h4>\nDoes logging in with Nextcloud use my two-factor plugin?\n</h4>\n<p>\n<p>No, WordPress two-factor plugins only check people who log in with a WordPress password. Turn on two-factor in Nextcloud instead, then everyone has passed it before they reach your site. More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#two-factor-and-blocked-accounts\" rel=\"nofollow ugc\">Two-factor and blocked accounts</a>.</p>\n</p>\n<h4>\nWhere is my Secret stored?\n</h4>\n<p>\n<p>Encrypted in the database, and never shown on the settings page. It is only sent to your Nextcloud, over https (except to a local test Nextcloud). You can keep it in wp-config.php instead. More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#security-and-data\" rel=\"nofollow ugc\">Security and data</a>.</p>\n</p>\n<h4>\nI am getting a &#8220;Nextcloud server returned but with an invalid state for this session&#8221; error\n</h4>\n<p>\n<p>Open Advanced options and set &#8220;Where the login check is kept&#8221; to &#8220;In a cookie&#8221;, which usually solves it. Also make sure wp-login.php is not cached, and that people start and finish on the same address, with or without www. More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#the-invalid-state-error\" rel=\"nofollow ugc\">The invalid state error</a>.</p>\n</p>\n<h4>\nI am stuck on my Nextcloud install when I click &#8220;Grant access&#8221;, it does not do anything?\n</h4>\n<p>\n<p>This is usually Nextcloud not knowing it is on https. Edit your Nextcloud config file, usually nextcloud/config/config.php, and add the line:</p>\n<pre><code>'overwriteprotocol' =&gt; 'https',\n</code></pre>\n<p>More in <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/#grant-access-does-not-do-anything\" rel=\"nofollow ugc\">Grant access does not do anything</a>.</p>\n</p>\n<h4>\nWhere is the full documentation?\n</h4>\n<p>\n<p>In the <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/reference/\" rel=\"nofollow ugc\">documentation</a>, with a search box. It has step by step guides, every setting, every error message with what to do about it, the settings for wp-config.php, the WP-CLI commands (wp tims-nso) and the hooks for developers. It is also in the plugin&#8217;s folder as docs/reference.md.</p>\n</p>\n<h4>\nIs there a paid version?\n</h4>\n<p>\n<p>Nope, just a simple free plugin to enable you to log in to your site with Nextcloud.</p>\n</p>\n<h4>\nWhere do I report security bugs found in this plugin?\n</h4>\n<p>\n<p>Please report security bugs found in the source code of the Tim&#8217;s OAuth2 SSO for Nextcloud plugin through the <a href=\"https://patchstack.com/database/vdp/b13f891f-b190-4db9-8801-5ee380533bd8\" rel=\"nofollow ugc\">Patchstack Vulnerability Disclosure Program</a>. The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.</p>\n</p>\n<h4>\nI need help\n</h4>\n<p>\n<p>If you have any problems please reach out on the <a href=\"https://wordpress.org/support/plugin/tims-nextcloud-sso-oauth2/\" rel=\"ugc\">support forum</a> or directly <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/#support\" rel=\"nofollow ugc\">here</a>. I will try my best to help. Turning on the debug log in Advanced options and including the relevant lines (it has no passwords or tokens) makes it much quicker to help.</p>\n</p>\n\n",
+        "changelog": "<h4>2.4.1</h4>\n<p>Release Date: 21st December 2026</p>\n<p><strong>Help while setting up</strong></p>\n<ul>\n<li>New: each settings step has a &#8220;Read more in the documentation&#8221; link, and connection errors have a &#8220;What does this mean?&#8221; link.</li>\n<li>The readme is shorter, with the detail moved into the documentation.</li>\n</ul>\n<p><strong>Fixes and tidying</strong></p>\n<ul>\n<li>Fixed: deleting the plugin on a multisite network now removes its saved data from every site.</li>\n<li>Values read from the address bar are sanitised, and the clean-up database queries are prepared.</li>\n<li>The source files for the stylesheet are included in the download.</li>\n</ul>\n<h4>2.4.0</h4>\n<p>Release Date: 10th December 2026</p>\n<p><strong>Updating from before 2.1.0:</strong> your settings are kept, but administrators, editors and other privileged users need to link their Nextcloud account once from their profile, using their WordPress password. A notice in the WordPress admin lists who still needs linking. Already on 2.1.0 or later? Linked accounts carry on working.</p>\n<p>The plugin is now called Tim&#8217;s OAuth2 SSO for Nextcloud (it was Tim&#8217;s Nextcloud SSO OAuth2). The settings page is now under Settings -&gt; Nextcloud Login, and old bookmarks are sent to the new address. New options are off by default.</p>\n<p><strong>Logging in</strong></p>\n<ul>\n<li>New: &#8220;Keep people logged in after closing the browser&#8221; keeps Nextcloud logins for 14 days, like ticking Remember Me.</li>\n<li>New: &#8220;Only allow members of certain Nextcloud groups to log in&#8221;.</li>\n<li>WordPress is asked whether a user may log in before Nextcloud logs them in, so plugins that block an account are respected.</li>\n<li>&#8220;Only allow logging in with Nextcloud&#8221; is now called &#8220;Send the login page straight to Nextcloud&#8221;, and says that WordPress passwords still work. How it works has not changed.</li>\n<li>New installs keep the login check in a cookie, which works on every host. Sites already set up keep the choice they had.</li>\n<li>The page to return to after logging in keeps special characters.</li>\n<li>The login shortcodes work when the login page address already has a query string.</li>\n<li>Login requests to Nextcloud wait up to 10 seconds before giving up.</li>\n</ul>\n<p><strong>Settings page</strong></p>\n<ul>\n<li>New: view, download and clear the debug log on the settings page.</li>\n<li>New: export your settings to a file and import them on another site. The Secret is not included.</li>\n<li>New: Site Health checks that the login is set up and tested and that Nextcloud can be reached, and warns while the debug log is on.</li>\n<li>Up to 1000 Nextcloud groups are listed for matching to roles instead of 500, with a note when Nextcloud has more.</li>\n<li>The &#8220;Nextcloud is down&#8221; notice clears as soon as a check works.</li>\n<li>Saving an empty Nextcloud URL keeps it empty, and the Secret ignores hidden characters picked up when pasting.</li>\n<li>Donate links on the Plugins page and at the bottom of the settings page.</li>\n</ul>\n<p><strong>Privacy and security</strong></p>\n<ul>\n<li>New: works with the WordPress privacy tools, with personal data export and erase, and suggested text for your privacy policy.</li>\n<li>The Nextcloud Secret is saved encrypted. A Secret saved by an older version is encrypted when the plugin updates.</li>\n<li>The Secret is only sent over https. Plain http:// is only allowed for a Nextcloud on your own computer or local network, and Site Health flags an older public http address.</li>\n<li>Moving to a different Nextcloud server removes the saved Secret, so it is never sent to the new server.</li>\n<li>Requests that carry the Secret or a login token no longer follow redirects, and redirects to Nextcloud only go to the saved Nextcloud address.</li>\n<li>The debug log no longer contains email addresses, names or other profile details.</li>\n<li>The session cookie is secure, HTTP only and SameSite Lax.</li>\n<li>The [nextcloud_login_link] shortcode is escaped for use in page content.</li>\n</ul>\n<p><strong>For developers</strong></p>\n<ul>\n<li>New filters: tims_nso_allow_http, tims_nso_check_available_timeout and tims_nso_known_groups_limit.</li>\n<li>The wp-config constant for the Secret is now TIMS_NSO_SECRET. NEXTCLOUD_SECRET still works.</li>\n<li>TIMS_NSO_PLUGIN_FILE and TIMS_NSO_PLUGIN_ASSET_FOLDER replace the longer constant names, which are still defined.</li>\n<li>Every setting, error message and hook is now in the reference, in the plugin&#8217;s folder as docs/reference.md.</li>\n</ul>\n<h4>2.3.0</h4>\n<p>Release Date: 30th November 2026</p>\n<p>2.2.0 was only used for testing and was not released, its changes are included here.</p>\n<p><strong>Updating from before 2.1.0:</strong> your settings are kept, but administrators, editors and other privileged users need to link their Nextcloud account once from their profile, using their WordPress password. A notice in the WordPress admin lists who still needs linking. Already on 2.1.0? Linked accounts carry on working.</p>\n<p><strong>Roles from Nextcloud groups</strong></p>\n<ul>\n<li>New: update WordPress roles from Nextcloud groups on every login. Off by default, and the Administrator role is never removed automatically.</li>\n<li>New: load your Nextcloud groups, click a group to add it to a role, and see who gets which role as you make changes.</li>\n<li>New: give people in more than one group every matching role, or only the highest one. Drag the roles to set the order.</li>\n</ul>\n<p><strong>Logging in</strong></p>\n<ul>\n<li>New: Nextcloud Login Button block, with its own text, colours, alignment and full width options.</li>\n<li>New: optional register link under the login button and login block, with your own text and address.</li>\n<li>Nextcloud is checked before sending someone there to log in, so they see a clear message instead of a browser error when it is down.</li>\n</ul>\n<p><strong>A simpler settings page</strong></p>\n<ul>\n<li>New setup checklist that ticks off as you test, Test connection beside the Nextcloud URL, and Save and test with secret, which also loads your Nextcloud groups.</li>\n<li>Step 3 now asks two plain questions about existing and new accounts, with a summary of what happens on a first login.</li>\n<li>Steps 1 and 2 fold into one line once connected, longer help moves behind More info, and Save Changes stays in view.</li>\n<li>Works on phones, uses the standard WordPress look, and asks for a review only after a month, on the settings page only.</li>\n</ul>\n<p><strong>Advanced options, all off by default</strong></p>\n<ul>\n<li>Nextcloud user ID and last Nextcloud login columns on the Users list (sites updating keep the Nextcloud column switched on).</li>\n<li>Nextcloud profile pictures, with the profile pointing to Nextcloud instead of Gravatar, and keeping names and email addresses in sync.</li>\n<li>Only allow logging in with Nextcloud, with your own password login word.</li>\n<li>Send users to Nextcloud after logging out.</li>\n<li>An hourly check that Nextcloud is online, with email alerts and a Check again link.</li>\n<li>Delete all plugin data when the plugin is deleted, or straight away with a button.</li>\n</ul>\n<p><strong>For developers</strong></p>\n<ul>\n<li>WP-CLI commands: <code>wp tims-nso status</code>, <code>list</code>, <code>link</code> and <code>unlink</code>.</li>\n<li>New filters and actions, listed in the FAQ.</li>\n</ul>\n<p><strong>Security and other changes</strong></p>\n<ul>\n<li>The page to return to is checked and kept in the signed login state, and finishing one login no longer cancels others.</li>\n<li>The debug log removes tokens and cannot have extra lines added, and every setting is cleaned when saved.</li>\n<li>A deleted fallback role no longer leaves users without a role.</li>\n<li>A malformed return address or login cookie no longer causes an error page.</li>\n<li>A Settings link under the plugin on the Plugins page.</li>\n<li>All text can be translated, with German, French, Dutch, Spanish, English (UK) and Pirate translations.</li>\n<li>Now needs WordPress 5.9 or later.</li>\n</ul>\n<h4>2.1.0</h4>\n<p>Release Date: 26th November 2026</p>\n<p>Security fix, please update.</p>\n<ul>\n<li>Security: WordPress accounts are now linked to the Nextcloud user ID, which Nextcloud users can&#8217;t change. The email address and username from Nextcloud are no longer used to log in once an account is linked</li>\n<li>Security: Administrators, editors, shop managers and other privileged accounts are never matched automatically by email address or username, they need linking once from their profile page or by an administrator</li>\n<li>Security: Matching existing accounts by email address or username is now off by default for new installs. Existing sites keep their current setting so normal users carry on as before and are linked on their next login</li>\n<li>Security: Added a nonce check to the Test Connection option</li>\n<li>Security: The debug log now has a random file name in a protected folder and access tokens are removed. The old log file is deleted</li>\n<li>Security: The state cookie is now signed and HttpOnly, and the Nextcloud secret is no longer shown in the settings page source</li>\n<li>Security: The login button URL is now escaped in the shortcode</li>\n<li>New: Link or unlink your Nextcloud account from your WordPress profile page</li>\n<li>New: Administrators can set a user&#8217;s Nextcloud user ID on the user edit screen, and the Users list shows who is linked</li>\n<li>New: Admin notice listing accounts that still need linking, with an option to only match by Nextcloud user ID</li>\n<li>New: The wp_login action now runs after a Nextcloud login, so security and activity log plugins record it</li>\n<li>Fix: Disabled Nextcloud users now see the correct error message</li>\n<li>Fix: The plugin no longer interferes with other plugins that return to the site with state and code in the URL</li>\n<li>Updated the FAQ and translation files</li>\n<li>Tested with WordPress 7.2 and Nextcloud 35.0.3</li>\n</ul>\n<h4>2.0.3</h4>\n<p>Release Date: 22nd May 2025</p>\n<ul>\n<li>Improvements made to the Test Connection option in the settings</li>\n<li>Updated compatibility with WordPress 6.8.1 and Nextcloud 31.0.4</li>\n</ul>\n<h4>2.0.2</h4>\n<p>Release Date: 10th August 2023</p>\n<ul>\n<li>Implemented a feature request: When matching Nextcloud user groups to WordPress roles If no role matches there is now an option to select a default role for the user</li>\n<li>Corrected spelling mistakes on the options page</li>\n</ul>\n<h4>2.0.1</h4>\n<p>Release Date: 1st July 2022</p>\n<ul>\n<li>Added some filter hooks</li>\n</ul>\n<h4>2.0.0</h4>\n<p>Release Date: 27th June 2022</p>\n<ul>\n<li>Revamped the options page to be more visually pleasing</li>\n<li>Added the option to redirect the user back to where they were</li>\n<li>The shortcode login button is now hidden if the user is already logged in</li>\n<li>Debug log contains more information</li>\n</ul>\n<h4>1.9</h4>\n<p>Release Date: 23rd May 2022</p>\n<ul>\n<li>Organised the options page</li>\n<li>Added a button to test the Nextcloud URL</li>\n<li>Added some filter hooks</li>\n</ul>\n<h4>1.8</h4>\n<p>Release Date: 19th May 2022</p>\n<ul>\n<li>Added additional checks when entering the Nextcloud URL</li>\n</ul>\n<h4>1.7</h4>\n<p>Release Date: 6th May 2022</p>\n<ul>\n<li>Updated compatibility with WordPress 6.1 and Nextcloud 24.0.0</li>\n<li>Added some more FAQs</li>\n<li>Made an error message more descriptive</li>\n</ul>\n<h4>1.6</h4>\n<p>Release Date: 18th March 2022</p>\n<ul>\n<li>Made improvements to the way session data is stored when going between WordPress and Nextcloud</li>\n</ul>\n<h4>1.5</h4>\n<p>Release Date: 17th March 2022</p>\n<ul>\n<li>Built in an option to store unique keys that are needed to verify the response back from Nextcloud as a PHP session or Cookie.</li>\n</ul>\n<h4>1.4</h4>\n<p>Release Date: 17th March 2022</p>\n<ul>\n<li>Made improvements to the way session data is stored when going between WordPress and Nextcloud</li>\n<li>Tested compatibility with WordPress 5.9.3</li>\n</ul>\n<h4>1.3</h4>\n<p>Release Date: 25th February 2022</p>\n<ul>\n<li>Updated to be compatible with older Nextcloud installs</li>\n<li>Logs more useful information to debug file when enabled</li>\n</ul>\n<h4>1.2</h4>\n<p>Release Date: 25th February 2022</p>\n<ul>\n<li>Fixed issues with URLs that include /index.php/</li>\n</ul>\n<h4>1.1</h4>\n<p>Release Date: 25th February 2022</p>\n<ul>\n<li>Added a new option to log debug information to a file</li>\n</ul>\n<h4>1.0</h4>\n<p>Release Date: 11th February 2022</p>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
     },
-    "short_description": "Enables you to login to your WordPress site with your Nextcloud account with OAuth2",
-    "description": "<p>Just a simple OAuth2 plugin so you can login to your WordPress site from Nextcloud, there is an option to add a login button on the WordPress login page and a shortcode so you can generate your own button. You can set what Nextcloud user groups get mapped to what WordPress user role and what page the users get redirected to on successful login. If you&#8217;re using the External sites app in Nextcloud you can set the URL as www.example.com/wp-login.php?nc-sso=redirect and it will auto redirect the user to your Nextcloud install to login without them having to click the login button.</p>\n<p>The plugin has been tested with Nextcloud 20.0.14 to 34.0.4.</p>\n<p>If you have any problems please reach out on the support forum or directly <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/#support\" rel=\"nofollow ugc\">here</a>.</p>\n<p>Note this isn&#8217;t an official plugin from Nextcloud, it&#8217;s just from someone that uses it with WordPress alot.</p>\n",
-    "download_link": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.0.3.zip",
-    "upgrade_notice": [],
+    "short_description": "Enables you to log in to your WordPress site with your Nextcloud account with OAuth2",
+    "description": "<p>A simple OAuth2 plugin so you can log in to your WordPress site with your Nextcloud account. Add a Nextcloud login button to the WordPress login page, or anywhere with the login block or a shortcode, match Nextcloud groups to WordPress roles (and keep them in sync on every login), and choose where users go after logging in.</p>\n<p>Optional extras include Nextcloud profile pictures, keeping names and email addresses in sync, Nextcloud-only login, only letting certain Nextcloud groups log in, keeping people logged in for 14 days, a register link, sending people to Nextcloud after logging out, an hourly check that Nextcloud is online, copying settings to another site, and WP-CLI commands. It also works with the WordPress privacy tools and Site Health.</p>\n<p>If you use the External sites app in Nextcloud, set the URL to www.example.com/wp-login.php?nc-sso=redirect and users are logged in without clicking a button.</p>\n<p>The plugin has been tested with Nextcloud 20.0.14 to 35.0.3.</p>\n<p>If you have any problems please reach out on the <a href=\"https://wordpress.org/support/plugin/tims-nextcloud-sso-oauth2/\" rel=\"ugc\">support forum</a> or directly <a href=\"https://www.timoxendale.co.uk/plugins/wordpress-nextcloud-sso-oauth2/#support\" rel=\"nofollow ugc\">here</a>.</p>\n<p>Note this is not an official plugin from Nextcloud, it is just from someone that uses it with WordPress a lot.</p>\n<h3>External services</h3>\n<p>This plugin connects your site to a Nextcloud server, and it cannot work without one. It only ever contacts the Nextcloud URL you enter on the settings page. There is no tracking, and nothing is sent to me or to anyone else.</p>\n<p>What is sent to your Nextcloud, and when:</p>\n<ul>\n<li>When someone clicks a Nextcloud login button, their browser goes to your Nextcloud to log in. The address they are sent to has the Client Identifier and your site address in it, so Nextcloud also sees their IP address, as it does for any visit.</li>\n<li>When they come back, your site sends Nextcloud the one-time login code, the Client Identifier and the Secret. It then reads that person&#8217;s Nextcloud user ID, email address, display name and groups, and their profile picture if &#8220;Use Nextcloud profile pictures&#8221; is switched on. When a Nextcloud administrator logs in or tests the settings, the list of Nextcloud groups is read too.</li>\n<li>Before sending anyone to Nextcloud, when you click &#8220;Test connection&#8221;, and every hour if &#8220;Check Nextcloud is online every hour&#8221; is switched on, your site asks Nextcloud&#8217;s status.php whether it is up. No user details are sent.</li>\n</ul>\n<p>Nextcloud is made by Nextcloud GmbH: <a href=\"https://nextcloud.com/\" rel=\"nofollow ugc\">nextcloud.com</a>, <a href=\"https://nextcloud.com/privacy/\" rel=\"nofollow ugc\">privacy policy</a>. If you host Nextcloud yourself, all of this stays between your own servers and is covered by your own privacy policy. If someone else hosts it for you, their terms of service and privacy policy apply.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.4.1.zip",
+    "upgrade_notice": {
+        "2.4.1": "<p>Adds a documentation link to each settings step. Your settings are kept.</p>",
+        "2.4.0": "<p>Updating from before 2.1.0? Administrators, editors and other privileged users link Nextcloud once from their profile, using their WordPress password. Your settings are kept. Adds remember me, a login group list, settings export and import, and Site Health checks. New options are off by default.</p>",
+        "2.3.0": "<p>Updating from before 2.1.0? Administrators, editors and other privileged users link Nextcloud once from their profile, using their WordPress password. Your settings are kept. Adds role sync, a login block and a simpler settings page. New options are off by default. Needs WordPress 5.9 or later.</p>",
+        "2.1.0": "<p>Important security update, please update now. Existing settings are kept and normal users carry on logging in as before. Administrators, editors and other privileged users need to link their Nextcloud account once from their profile page.</p>"
+    },
     "screenshots": [
         {
-            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-1.png?rev=2907447",
-            "caption": "Options Page"
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-1.png?rev=3882244",
+            "caption": "The settings page once set up. Steps 1 and 2 fold into one line, and Step 3 asks two plain questions with a summary of what happens on a first login."
         },
         {
-            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-2.png?rev=2907447",
-            "caption": "Options Page Step 4 User Actions Register"
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-2.png?rev=3882244",
+            "caption": "Steps 1 and 2. Test connection sits beside the Nextcloud URL, and Save and test sits under the secret."
         },
         {
-            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-3.png?rev=2907447",
-            "caption": "Options Page Step 4 User Actions Custom"
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-3.png?rev=3882244",
+            "caption": "The setup checklist on a new install."
         },
         {
-            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-4.png?rev=2907447",
-            "caption": "Login Page"
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-4.png?rev=3882244",
+            "caption": "Matching existing accounts by email address, with the warning and the first login summary."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-5.png?rev=3882244",
+            "caption": "Matching Nextcloud groups to WordPress roles, with the group buttons and the \"Who gets which role\" summary."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-6.png?rev=3882244",
+            "caption": "Steps 4 and 5, where users go after logging in and the login page button."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-7.png?rev=3882244",
+            "caption": "The Advanced options, all off by default, with the debug log viewer."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-8.png?rev=3882244",
+            "caption": "When Nextcloud cannot be reached, a warning shows in the admin and Test connection checks again straight away."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-9.png?rev=3834830",
+            "caption": "The WordPress login page with the Nextcloud login button and register link."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-10.png?rev=3834830",
+            "caption": "The Nextcloud Login Button block on a page, with the default style and with custom text, colours and full width."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-11.png?rev=3834830",
+            "caption": "A linked Nextcloud account on a user profile."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-12.png?rev=3834830",
+            "caption": "The Users list with the Nextcloud user ID and last Nextcloud login columns."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-13.png?rev=3859712",
+            "caption": "Export and import settings, to copy them to another site."
+        },
+        {
+            "src": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/screenshot-14.png?rev=3859712",
+            "caption": "The Nextcloud login checks in Site Health."
         }
     ],
     "tags": {
@@ -67,7 +112,7 @@
         "single-sign-on": "Single Sign-on",
         "wordpress-sso": "WordPress SSO"
     },
-    "stable_tag": "2.0.3",
+    "stable_tag": "2.4.1",
     "versions": {
         "1.0": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.1.0.zip",
         "1.1": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.1.1.zip",
@@ -83,26 +128,112 @@
         "2.0.1": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.0.1.zip",
         "2.0.2": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.0.2.zip",
         "2.0.3": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.0.3.zip",
+        "2.1.0": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.1.0.zip",
+        "2.3.0": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.3.0.zip",
+        "2.4.0": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.4.0.zip",
+        "2.4.1": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.2.4.1.zip",
         "trunk": "https://downloads.wordpress.org/plugin/tims-nextcloud-sso-oauth2.zip"
     },
     "business_model": false,
     "repository_url": "",
     "commercial_support_url": "",
     "guideline_labels": [],
-    "donate_link": "",
+    "donate_link": "https://www.timoxendale.co.uk/donate",
     "banners": {
-        "low": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/banner-772x250.jpg?rev=2676930",
-        "high": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/banner-1544x500.jpg?rev=2676930"
+        "low": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/banner-772x250.jpg?rev=3882244",
+        "high": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/banner-1544x500.jpg?rev=3882244"
     },
     "icons": {
-        "1x": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/icon-128x128.jpg?rev=2676930",
-        "2x": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/icon-256x256.jpg?rev=2676930"
+        "1x": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/icon-128x128.jpg?rev=3859712",
+        "2x": "https://ps.w.org/tims-nextcloud-sso-oauth2/assets/icon-256x256.jpg?rev=3859712"
     },
-    "blocks": [],
+    "blocks": {
+        "tims-nso/login-button": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "tims-nso/login-button",
+            "title": "Nextcloud Login Button",
+            "category": "widgets",
+            "icon": "cloud",
+            "description": "A button that logs visitors in to your site with their Nextcloud account.",
+            "keywords": [
+                "nextcloud",
+                "login",
+                "sso"
+            ],
+            "textdomain": "tims-nextcloud-sso-oauth2",
+            "attributes": {
+                "text": {
+                    "type": "string",
+                    "default": ""
+                },
+                "justify": {
+                    "type": "string",
+                    "default": "left"
+                },
+                "redirectBack": {
+                    "type": "boolean",
+                    "default": true
+                },
+                "loggedInText": {
+                    "type": "string",
+                    "default": ""
+                },
+                "fullWidth": {
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "supports": {
+                "html": false,
+                "color": {
+                    "background": true,
+                    "text": true
+                },
+                "typography": {
+                    "fontSize": true
+                },
+                "spacing": {
+                    "padding": true,
+                    "margin": true
+                },
+                "__experimentalBorder": {
+                    "radius": true,
+                    "width": true,
+                    "color": true,
+                    "style": true
+                }
+            },
+            "editorScript": "file:./index.js",
+            "style": "file:./style.css"
+        }
+    },
     "block_assets": [],
-    "author_block_count": 0,
+    "author_block_count": 1,
     "author_block_rating": 100,
-    "blueprints": [],
-    "preview_link": "",
-    "language_packs": []
+    "blueprints": [
+        {
+            "filename": "blueprint.json",
+            "url": "https://wordpress.org/plugins/wp-json/plugins/v1/plugin/tims-nextcloud-sso-oauth2/blueprint.json?rev=3882286"
+        }
+    ],
+    "preview_link": "https://wordpress.org/plugins/tims-nextcloud-sso-oauth2/?preview=1",
+    "language_packs": [
+        {
+            "type": "plugin",
+            "slug": "tims-nextcloud-sso-oauth2",
+            "language": "es_ES",
+            "version": "2.4.0",
+            "updated": "2026-12-10 18:44:04",
+            "package": "http://downloads.wordpress.org/translation/plugin/tims-nextcloud-sso-oauth2/2.4.0/es_ES.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "tims-nextcloud-sso-oauth2",
+            "language": "nl_NL",
+            "version": "2.4.0",
+            "updated": "2026-12-10 20:11:32",
+            "package": "http://downloads.wordpress.org/translation/plugin/tims-nextcloud-sso-oauth2/2.4.0/nl_NL.zip"
+        }
+    ]
 }
