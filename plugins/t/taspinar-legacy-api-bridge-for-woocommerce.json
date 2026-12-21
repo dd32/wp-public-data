@@ -1,0 +1,92 @@
+{
+    "name": "Taspinar Legacy REST API Bridge for WooCommerce",
+    "slug": "taspinar-legacy-api-bridge-for-woocommerce",
+    "version": "0.2.4",
+    "author": "<a href=\"https://profiles.wordpress.org/nuhtaspinar/\">nuhtaspinar</a>",
+    "author_profile": "https://profiles.wordpress.org/nuhtaspinar/",
+    "contributors": {
+        "nuhtaspinar": {
+            "profile": "https://profiles.wordpress.org/nuhtaspinar/",
+            "avatar": "https://secure.gravatar.com/avatar/f1422869edb52871ee9595f277eed5ddd98663a1b150a3239c7146e67c71270a?s=96&d=monsterid&r=g",
+            "display_name": "nuhtaspinar"
+        }
+    },
+    "requires": "6.2",
+    "tested": "7.2",
+    "requires_php": "8.1",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/taspinar-legacy-api-bridge-for-woocommerce/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-21 20:11:00",
+    "added": "2026-12-20",
+    "homepage": "https://xrechnungprofi.de/woocommerce-legacy-rest-api",
+    "sections": {
+        "description": "<p>WooCommerce removed the legacy REST API (<code>/wc-api/v1</code>, <code>/wc-api/v2</code>, <code>/wc-api/v3</code>) in version 9.0. The official companion plugin keeps it alive, but many stores report: a critical error on activation, PHP 8.3 deprecation noise, and no way to turn the endpoints off.</p>\n<p>This plugin is a maintained fork (GPL-3.0, credits to WooCommerce) that adds what those stores asked for:</p>\n<ul>\n<li><strong>Per-version switches</strong> — v1, v2 and v3 can be enabled or disabled independently.</li>\n<li><strong>Master switch</strong> — turn the whole bridge off without deactivating the plugin.</li>\n<li><strong>Clear 403 JSON</strong> — a disabled version answers with <code>code: lrab_version_disabled</code> instead of a blank page or a fatal error.</li>\n<li><strong>Safe activation</strong> — if WooCommerce is not active, the bridge does not fatal; it waits and shows an admin notice.</li>\n<li><strong>Diagnostics panel</strong> — PHP / WordPress / WooCommerce versions, active versions, HPOS state, last error, install time.</li>\n<li><strong>Clean uninstall</strong> — all options are removed when the plugin is deleted.</li>\n</ul>\n<p>Who needs this: stores with integrations, ERP/accounting connectors, label printers or marketplace syncs that still call the legacy <code>wc-api</code> endpoints and broke when WooCommerce 9 removed them.</p>\n",
+        "installation": "<ol>\n<li>Upload the plugin folder to <code>/wp-content/plugins/</code> or install the ZIP via <em>Plugins <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Upload Plugin</em>.</li>\n<li>Activate it. WooCommerce must be active.</li>\n<li>Open <strong>WooCommerce <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Legacy API Köprüsü</strong> and choose which API versions stay enabled.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes this replace the WooCommerce REST API v3 (wp-json/wc/v3)?\n</h4>\n<p>\n<p>No. <code>wp-json/wc/v3</code> is untouched. This bridge only serves the retired <code>wc-api/v1|v2|v3</code> endpoints.</p>\n</p>\n<h4>\nIs it compatible with HPOS?\n</h4>\n<p>\n<p>The legacy API reads posts-based order data. The diagnostics panel shows whether HPOS is enabled; if it is, legacy endpoints may return incomplete order data — exactly as the official plugin behaves.</p>\n</p>\n<h4>\nWhy version switches?\n</h4>\n<p>\n<p>Most stores only need one version (usually v3). Serving v1 and v2 needlessly keeps deprecated code paths reachable; disabling them reduces attack surface.</p>\n</p>\n\n",
+        "changelog": "<h4>0.2.4</h4>\n<ul>\n<li>Renamed to Taspinar Legacy REST API Bridge for WooCommerce so directory search finds it under the name stores actually search for (legacy REST API, wc-api).</li>\n<li>Tags refreshed: &#8220;legacy rest api&#8221; and &#8220;php 8.3&#8221; replace &#8220;legacy api&#8221; and &#8220;compatibility&#8221;. No functional change.</li>\n</ul>\n<h4>0.2.3</h4>\n<ul>\n<li>Removed the opt-in filter that could re-enable customer writes; remote customer create/edit/delete/bulk routes are now permanently disabled (HTTP 403).</li>\n<li>Customer metadata in the ?filter[meta]=true response requires the list_users capability; sensitive keys (tokens, sessions, passwords, API keys) are never returned.</li>\n<li>v1 customer metadata now reads user meta only (no post meta fallback for WC_Customer objects).</li>\n<li>Tax rate queries use $wpdb-&gt;prepare() for the tax class filter.</li>\n<li>Development test files excluded from the distributed build; remaining test files guard against direct access.</li>\n</ul>\n<h4>0.2.2</h4>\n<ul>\n<li>Input sanitization: GET, POST, JSON body and request headers are sanitized before they reach the dispatch filter (sanitize_text_field for plain values, wp_kses_post for rich text fields such as description, content and notes).</li>\n<li>XML response handler escapes the CDATA terminator so values cannot break the XML structure.</li>\n</ul>\n<h4>0.2.1</h4>\n<ul>\n<li>Customer write operations (create, edit, delete, bulk) are now permanently disabled and always return 403; the opt-in filter was removed, so the plugin cannot perform remote administrative actions.</li>\n<li>Short description shortened to fit the 150-character limit.</li>\n<li>Plugin URI points to a working page.</li>\n<li>Removed direct loading of wp-admin/includes/admin.php and a deprecated get_terms() argument.</li>\n<li>Requires Plugins: woocommerce.</li>\n</ul>\n<h4>0.2.0</h4>\n<ul>\n<li>Renamed to Taspinar Legacy API Bridge for WooCommerce (distinctive name, new slug).</li>\n<li>Added Requires Plugins: woocommerce header.</li>\n<li>Shortened the short description to 150 characters.</li>\n<li>Replaced deprecated get_terms() two-argument calls with the array signature (v2/v3 products API).</li>\n<li>Replaced direct loading of wp-admin/includes/admin.php with the specific user.php file needed by the API.</li>\n<li>Declared legacy API resource properties and allowed dynamic properties for third-party resources (PHP 8.2+ deprecation notices).</li>\n<li>Fixed customer metadata lookup in the meta filter (uses user meta for WC_Customer instead of post meta).</li>\n</ul>\n<h4>0.1.3</h4>\n<ul>\n<li>readme: Tested up to 7.2; development tests excluded from the distributed build.</li>\n</ul>\n<h4>0.1.2</h4>\n<ul>\n<li>Text domain unified to the plugin slug (Plugin Check: 482 occurrences fixed).</li>\n<li>Translators comments added for 150 placeholder strings (Plugin Check: I18n errors cleared).</li>\n</ul>\n<h4>0.1.1</h4>\n<ul>\n<li>Plugin and author URIs made distinct (wordpress.org submission requirement).</li>\n</ul>\n<h4>0.1.1</h4>\n<ul>\n<li>Fork of the official WooCommerce Legacy REST API plugin (1.0.6), GPL-3.0.</li>\n<li>Added: master switch and per-version switches (v1/v2/v3).</li>\n<li>Added: 403 JSON response with <code>lrab_version_disabled</code> for disabled versions.</li>\n<li>Added: safe activation when WooCommerce is missing (admin notice, no fatal).</li>\n<li>Added: diagnostics panel and uninstall cleanup.</li>\n</ul>\n"
+    },
+    "short_description": "Keeps the retired WooCommerce legacy REST API (v1/v2/v3) alive on modern PHP, with per-version switches and a diagnostics panel.",
+    "description": "<p>WooCommerce removed the legacy REST API (<code>/wc-api/v1</code>, <code>/wc-api/v2</code>, <code>/wc-api/v3</code>) in version 9.0. The official companion plugin keeps it alive, but many stores report: a critical error on activation, PHP 8.3 deprecation noise, and no way to turn the endpoints off.</p>\n<p>This plugin is a maintained fork (GPL-3.0, credits to WooCommerce) that adds what those stores asked for:</p>\n<ul>\n<li><strong>Per-version switches</strong> — v1, v2 and v3 can be enabled or disabled independently.</li>\n<li><strong>Master switch</strong> — turn the whole bridge off without deactivating the plugin.</li>\n<li><strong>Clear 403 JSON</strong> — a disabled version answers with <code>code: lrab_version_disabled</code> instead of a blank page or a fatal error.</li>\n<li><strong>Safe activation</strong> — if WooCommerce is not active, the bridge does not fatal; it waits and shows an admin notice.</li>\n<li><strong>Diagnostics panel</strong> — PHP / WordPress / WooCommerce versions, active versions, HPOS state, last error, install time.</li>\n<li><strong>Clean uninstall</strong> — all options are removed when the plugin is deleted.</li>\n</ul>\n<p>Who needs this: stores with integrations, ERP/accounting connectors, label printers or marketplace syncs that still call the legacy <code>wc-api</code> endpoints and broke when WooCommerce 9 removed them.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/taspinar-legacy-api-bridge-for-woocommerce.0.2.4.zip",
+    "upgrade_notice": {
+        "0.1.1": "<p>First release of the maintained fork with per-version switches and diagnostics.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/taspinar-legacy-api-bridge-for-woocommerce/assets/screenshot-1.png?rev=3880270",
+            "caption": "Settings page with master switch, per-version switches and the diagnostics panel."
+        },
+        {
+            "src": "https://ps.w.org/taspinar-legacy-api-bridge-for-woocommerce/assets/screenshot-2.png?rev=3880586",
+            "caption": "Example 403 response for a disabled version."
+        }
+    ],
+    "tags": {
+        "legacy-rest-api": "legacy rest api",
+        "php-8-3": "php 8.3",
+        "rest-api": "rest-api",
+        "wc-api": "wc-api",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "0.2.4",
+    "versions": {
+        "0.2.3": "https://downloads.wordpress.org/plugin/taspinar-legacy-api-bridge-for-woocommerce.0.2.3.zip",
+        "0.2.4": "https://downloads.wordpress.org/plugin/taspinar-legacy-api-bridge-for-woocommerce.0.2.4.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/taspinar-legacy-api-bridge-for-woocommerce.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/taspinar-legacy-api-bridge-for-woocommerce/assets/banner-772x250.png?rev=3880270",
+        "high": "https://ps.w.org/taspinar-legacy-api-bridge-for-woocommerce/assets/banner-1544x500.png?rev=3880270"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/taspinar-legacy-api-bridge-for-woocommerce/assets/icon-128x128.png?rev=3880270",
+        "2x": "https://ps.w.org/taspinar-legacy-api-bridge-for-woocommerce/assets/icon-256x256.png?rev=3880270"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
