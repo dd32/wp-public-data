@@ -1,0 +1,106 @@
+{
+    "name": "Product Agent Connector",
+    "slug": "product-agent-connector",
+    "version": "1.3.3",
+    "author": "<a href=\"https://profiles.wordpress.org/productagent/\">productagent</a>",
+    "author_profile": "https://profiles.wordpress.org/productagent/",
+    "contributors": {
+        "productagent": {
+            "profile": "https://profiles.wordpress.org/productagent/",
+            "avatar": "https://secure.gravatar.com/avatar/9cf9328210cc1b8617f758ac31f2a2336cab467df4b1b13150105ce22a3fb75a?s=96&d=monsterid&r=g",
+            "display_name": "productagent"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/product-agent-connector/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-22 02:40:00",
+    "added": "2026-12-22",
+    "homepage": "https://productagent.app/integrations/woocommerce",
+    "sections": {
+        "description": "<p>Product Agent Connector completes WooCommerce delivery setup for Product Agent, an Android app that turns product photos into review-ready marketplace listings. Native WooCommerce browser authorization remains the primary connection path, and this plugin provides the authenticated helper endpoints required for direct media upload. Once configured, you can:</p>\n<ul>\n<li>Upload processed product photos directly to your WordPress media library</li>\n<li>Attach photos to WooCommerce products and new listings from your phone</li>\n<li>Confirm delivery readiness from the Product Agent app</li>\n</ul>\n<p><strong>How it works:</strong></p>\n<ol>\n<li>Connect the store in Product Agent using the default WooCommerce browser authorization flow</li>\n<li>Install and activate this plugin on the WooCommerce store</li>\n<li>If browser auth is blocked on your site, use the plugin pairing fallback from the app</li>\n<li>Paste the full app token shown in the app</li>\n<li>Use &#8220;Check Again&#8221; in the app to confirm delivery setup is complete</li>\n</ol>\n<h3>External services</h3>\n<p>This plugin connects to the Product Agent backend, the service behind the Product Agent app, hosted on Google Cloud Functions at <code>https://australia-southeast1-starthere-studio-production.cloudfunctions.net</code>. It only does so when a store admin takes one of these actions:</p>\n<ul>\n<li><strong>Plugin pairing (<code>completeWooPairing</code>, user-initiated):</strong> when you submit the pairing form, the plugin sends your store URL, store name, WordPress/WooCommerce versions, and the WooCommerce REST API credentials it just generated to the Product Agent pairing endpoint. These credentials are required so Product Agent can deliver media to your store. Pairing only happens when an admin with <code>manage_woocommerce</code> permission submits the form.</li>\n<li><strong>Disconnect notice (<code>disconnectWooStore</code>, user-initiated):</strong> when an admin clicks &#8220;Disconnect&#8221; on the Product Agent admin page, the plugin sends a short notice to the Product Agent <code>disconnectWooStore</code> endpoint so the app stops showing the store as connected. The notice contains the store ID Product Agent assigned at pairing, your site URL, a timestamp, a random nonce, and a signature made with the generated WooCommerce API key&#8217;s consumer secret; the consumer secret itself is never sent. The plugin waits at most 5 seconds and removes the local connection whether or not the notice gets through.</li>\n</ul>\n<p>The plugin also registers REST routes that the Product Agent backend calls on your site: <code>/wp-json/starthere-studio/v1/capabilities</code> (public; reports only the plugin slug, REST namespace, and whether WooCommerce is active), and <code>/wp-json/starthere-studio/v1/delivery-readiness</code> plus <code>/wp-json/starthere-studio/v1/media</code> (both require WooCommerce REST API credentials sent as a Basic authorization header). Processed images are uploaded to your own media library; image files are never sent to Product Agent&#8217;s servers by this plugin.</p>\n<p>The backend endpoint URL and the <code>starthere-studio</code> REST namespace retain the legacy project name from before the app was renamed to Product Agent. The service is operated by eProduct Studios; the name is kept for compatibility with stores connected before the rename and changing it would break those connections.</p>\n<p>No analytics, tracking, or advertising calls are made. Plugin data is stored only in your WordPress database and is removed when the plugin is uninstalled.</p>\n<p>Product Agent terms of use: <a href=\"https://productagent.app/terms\" rel=\"nofollow ugc\">https://productagent.app/terms</a><br />\nProduct Agent privacy policy: <a href=\"https://productagent.app/privacy\" rel=\"nofollow ugc\">https://productagent.app/privacy</a></p>\n",
+        "installation": "<ol>\n<li>In WordPress, go to Plugins &gt; Add New, search for &#8220;Product Agent Connector&#8221;, then install and activate it. You can also upload the plugin zip under Plugins &gt; Add New &gt; Upload Plugin, or upload the plugin files to <code>/wp-content/plugins/product-agent-connector/</code> and activate the plugin through the &#8216;Plugins&#8217; menu</li>\n<li>Connect the store in the Product Agent app and approve it in WooCommerce</li>\n<li>Only if that approval can&#8217;t complete on your site: go to Product Agent in your admin menu</li>\n<li>Paste the full app token from the Product Agent app to connect your store</li>\n<li>Optional legacy fallback: add <code>define('PACONN_WOO_PAIRING_SECRET', 'your-secret-from-product-agent-team');</code> to <code>wp-config.php</code></li>\n</ol>\n",
+        "faq": "\n<h4>\nWhen should I use this plugin?\n</h4>\n<p>\n<p>Product Agent needs this plugin to send listings to your WooCommerce store, so install it once your store is connected. Use the plugin pairing fallback only if the default WooCommerce browser authorization flow in the Product Agent app does not work with your site configuration.</p>\n</p>\n<h4>\nDo I need a Product Agent account?\n</h4>\n<p>\n<p>Yes, you need the Product Agent Android app to use this plugin. Download it from Google Play.</p>\n</p>\n<h4>\nIs my store data secure?\n</h4>\n<p>\n<p>Yes! The plugin creates a dedicated WooCommerce API key for Product Agent with only the permissions needed. Your main admin credentials are never shared. Helper endpoints authenticate with WooCommerce API credentials and media uploads require a user that can upload files.</p>\n</p>\n<h4>\nCan I disconnect my store?\n</h4>\n<p>\n<p>Yes, go to Product Agent in your admin menu and click &#8220;Disconnect&#8221; at any time.</p>\n</p>\n<h4>\nWhat happens when I deactivate or uninstall the plugin?\n</h4>\n<p>\n<p>Deactivating the plugin is non-destructive: your connection and the generated API key are kept so you can reactivate safely. Uninstalling removes the stored connection state and the generated WooCommerce API key.</p>\n</p>\n<h4>\nDo I need the pairing secret?\n</h4>\n<p>\n<p>Not for the primary path. The plugin accepts the pairing bundle/token from the app directly. <code>PACONN_WOO_PAIRING_SECRET</code> remains available only as a temporary legacy fallback for legacy pairing codes.</p>\n</p>\n\n",
+        "changelog": "<h4>1.3.3</h4>\n<ul>\n<li>Ready for the WordPress.org directory: updates now come from WordPress.org</li>\n<li>Uninstalling now removes the stored connection and the generated WooCommerce API key, as described</li>\n<li>The disconnect confirmation is escaped for JavaScript</li>\n<li>The readme has an External services section</li>\n</ul>\n<h4>1.3.2</h4>\n<ul>\n<li>Declared compatibility with WooCommerce High-Performance Order Storage (HPOS), so WooCommerce no longer marks the plugin incompatible</li>\n<li>Added an Update URI header (removed again in 1.3.3)</li>\n<li>Tested with WordPress 7.2 and WooCommerce 11.4</li>\n<li>The readme now describes the notice sent to Product Agent when you disconnect</li>\n</ul>\n<h4>1.3.1</h4>\n<ul>\n<li>Disconnecting now also notifies Product Agent so the store no longer shows as connected</li>\n</ul>\n<h4>1.3.0</h4>\n<ul>\n<li>Renamed the plugin to Product Agent Connector with Product Agent branding</li>\n<li>Helper REST routes now authenticate through their permission callbacks</li>\n<li>The public capabilities endpoint now returns only the minimum needed for helper detection</li>\n<li>Deactivation is now non-destructive; connection state and the generated API key are removed on uninstall</li>\n<li>Added the <code>Requires Plugins: woocommerce</code> dependency header and plugin text domain translations</li>\n<li>Updated tested versions for WordPress and WooCommerce</li>\n</ul>\n<h4>1.2.2</h4>\n<ul>\n<li>Hardened helper media uploads to derive persisted filenames from verified image MIME types</li>\n</ul>\n<h4>1.2.0</h4>\n<ul>\n<li>Added authenticated delivery-readiness endpoint for secure helper checks</li>\n<li>Clarified native browser auth as the primary connection path</li>\n<li>Improved direct-media-upload setup guidance in the app</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>Initial release</li>\n<li>Secure pairing code connection flow</li>\n<li>WooCommerce REST API integration</li>\n</ul>\n"
+    },
+    "short_description": "Connect your WooCommerce store to Product Agent so processed product photos upload straight to your media library.",
+    "description": "<p>Product Agent Connector completes WooCommerce delivery setup for Product Agent, an Android app that turns product photos into review-ready marketplace listings. Native WooCommerce browser authorization remains the primary connection path, and this plugin provides the authenticated helper endpoints required for direct media upload. Once configured, you can:</p>\n<ul>\n<li>Upload processed product photos directly to your WordPress media library</li>\n<li>Attach photos to WooCommerce products and new listings from your phone</li>\n<li>Confirm delivery readiness from the Product Agent app</li>\n</ul>\n<p><strong>How it works:</strong></p>\n<ol>\n<li>Connect the store in Product Agent using the default WooCommerce browser authorization flow</li>\n<li>Install and activate this plugin on the WooCommerce store</li>\n<li>If browser auth is blocked on your site, use the plugin pairing fallback from the app</li>\n<li>Paste the full app token shown in the app</li>\n<li>Use &#8220;Check Again&#8221; in the app to confirm delivery setup is complete</li>\n</ol>\n<h3>External services</h3>\n<p>This plugin connects to the Product Agent backend, the service behind the Product Agent app, hosted on Google Cloud Functions at <code>https://australia-southeast1-starthere-studio-production.cloudfunctions.net</code>. It only does so when a store admin takes one of these actions:</p>\n<ul>\n<li><strong>Plugin pairing (<code>completeWooPairing</code>, user-initiated):</strong> when you submit the pairing form, the plugin sends your store URL, store name, WordPress/WooCommerce versions, and the WooCommerce REST API credentials it just generated to the Product Agent pairing endpoint. These credentials are required so Product Agent can deliver media to your store. Pairing only happens when an admin with <code>manage_woocommerce</code> permission submits the form.</li>\n<li><strong>Disconnect notice (<code>disconnectWooStore</code>, user-initiated):</strong> when an admin clicks &#8220;Disconnect&#8221; on the Product Agent admin page, the plugin sends a short notice to the Product Agent <code>disconnectWooStore</code> endpoint so the app stops showing the store as connected. The notice contains the store ID Product Agent assigned at pairing, your site URL, a timestamp, a random nonce, and a signature made with the generated WooCommerce API key&#8217;s consumer secret; the consumer secret itself is never sent. The plugin waits at most 5 seconds and removes the local connection whether or not the notice gets through.</li>\n</ul>\n<p>The plugin also registers REST routes that the Product Agent backend calls on your site: <code>/wp-json/starthere-studio/v1/capabilities</code> (public; reports only the plugin slug, REST namespace, and whether WooCommerce is active), and <code>/wp-json/starthere-studio/v1/delivery-readiness</code> plus <code>/wp-json/starthere-studio/v1/media</code> (both require WooCommerce REST API credentials sent as a Basic authorization header). Processed images are uploaded to your own media library; image files are never sent to Product Agent&#8217;s servers by this plugin.</p>\n<p>The backend endpoint URL and the <code>starthere-studio</code> REST namespace retain the legacy project name from before the app was renamed to Product Agent. The service is operated by eProduct Studios; the name is kept for compatibility with stores connected before the rename and changing it would break those connections.</p>\n<p>No analytics, tracking, or advertising calls are made. Plugin data is stored only in your WordPress database and is removed when the plugin is uninstalled.</p>\n<p>Product Agent terms of use: <a href=\"https://productagent.app/terms\" rel=\"nofollow ugc\">https://productagent.app/terms</a><br />\nProduct Agent privacy policy: <a href=\"https://productagent.app/privacy\" rel=\"nofollow ugc\">https://productagent.app/privacy</a></p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/product-agent-connector.1.3.3.zip",
+    "upgrade_notice": {
+        "1.3.3": "<p>Ready for the WordPress.org directory. Uninstalling now removes the stored connection and the generated API key.</p>",
+        "1.3.2": "<p>Works on WooCommerce stores that use High-Performance Order Storage (HPOS).</p>",
+        "1.3.0": "<p>Product Agent Connector is the renamed release of the StartHere Studio Connector with the same delivery features, now authenticating helper routes through permission callbacks and exposing less data publicly.</p>",
+        "1.2.2": "<p>Helper media uploads now reject unsupported image types and store files with MIME-derived safe image extensions.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/product-agent-connector/assets/screenshot-1.png?rev=3883673",
+            "caption": "Take photos of an item in the Product Agent app"
+        },
+        {
+            "src": "https://ps.w.org/product-agent-connector/assets/screenshot-2.png?rev=3883673",
+            "caption": "Save or share your photos, or tap Sell it to send the item to your WooCommerce store"
+        },
+        {
+            "src": "https://ps.w.org/product-agent-connector/assets/screenshot-3.png?rev=3883673",
+            "caption": "Edit photos: crop, remove the background or try an AI look"
+        },
+        {
+            "src": "https://ps.w.org/product-agent-connector/assets/screenshot-4.png?rev=3883673",
+            "caption": "Check the listing the AI wrote; nothing is sent to your store until you tap Send"
+        },
+        {
+            "src": "https://ps.w.org/product-agent-connector/assets/screenshot-5.png?rev=3883673",
+            "caption": "What's it worth? See what similar items are listed at online"
+        }
+    ],
+    "tags": {
+        "ai": "AI",
+        "ecommerce": "ecommerce",
+        "media": "media",
+        "product-photos": "product-photos",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.3.3",
+    "versions": {
+        "1.3.3": "https://downloads.wordpress.org/plugin/product-agent-connector.1.3.3.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/product-agent-connector.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/product-agent-connector/assets/banner-772x250.png?rev=3883673",
+        "high": false
+    },
+    "icons": {
+        "1x": "https://ps.w.org/product-agent-connector/assets/icon-256x256.png?rev=3883673",
+        "2x": "https://ps.w.org/product-agent-connector/assets/icon-256x256.png?rev=3883673"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
