@@ -1,0 +1,103 @@
+{
+    "name": "Text.lk SMS Gateway",
+    "slug": "textlk",
+    "version": "2.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/textlk/\">textlk</a>",
+    "author_profile": "https://profiles.wordpress.org/textlk/",
+    "contributors": {
+        "textlk": {
+            "profile": "https://profiles.wordpress.org/textlk/",
+            "avatar": "https://secure.gravatar.com/avatar/4fde478d00c67315b3a245c5b4bff9db6b1d8b6067358a84c4130e3dd897eda5?s=96&d=monsterid&r=g",
+            "display_name": "textlk"
+        }
+    },
+    "requires": "6.2",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/textlk/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-22 11:24:00",
+    "added": "2026-12-22",
+    "homepage": "https://text.lk/plugins/wordpress",
+    "sections": {
+        "description": "<p>Connect your WordPress / WooCommerce site to your Text.lk account.</p>\n<ul>\n<li><strong>Order SMS</strong> — customers get an SMS when their order changes status; your team gets one for every new order. Custom statuses from other plugins are detected automatically. Sent in the background (Action Scheduler), so checkout never waits.</li>\n<li><strong>2-step login</strong> — after the password, users enter a code sent by SMS. Works on wp-login.php and WooCommerce My Account. Limit it to chosen roles.</li>\n<li><strong>Verified registration</strong> — WordPress and WooCommerce registration forms ask for a mobile number and verify it.</li>\n<li><strong>Verified guest checkout</strong> — confirm the billing mobile number before an order is placed. Works with both the Checkout block and the classic checkout.</li>\n<li><strong>Send SMS</strong> — message a list of numbers or all customers, and greet each person by name.</li>\n<li><strong>Logs</strong> — every message and verification attempt, kept on your own server for 7 days by default (OTP text is never stored). Includes a daily chart and CSV export.</li>\n</ul>\n<p>You need a <a href=\"https://text.lk/\" rel=\"nofollow ugc\">Text.lk</a> account with an approved sender ID and SMS credits.</p>\n<h4>Built to stay out of the way</h4>\n<ul>\n<li>Loads only the code for features you switch on. Front-end assets (about 6 KB gzipped, no jQuery) load only on pages that show a verification form.</li>\n<li>No PHP sessions or cookies for visitors — page caches keep working.</li>\n<li>Works with WooCommerce HPOS (custom order tables) and the Checkout block.</li>\n<li>Everything is prefixed (<code>textlk_</code>, <code>TextLK\\</code>) to avoid clashes with other plugins.</li>\n</ul>\n<h4>Security</h4>\n<ul>\n<li>API token encrypted at rest (or set <code>TEXTLK_API_KEY</code> in wp-config.php). TLS verification always on.</li>\n<li>OTPs from a CSPRNG, stored only as HMACs, bound to purpose and number, 5 attempts max.</li>\n<li>SMS-pumping protection: allowed country codes, resend cooldown, per-number, per-IP and site-wide hourly caps.</li>\n<li>Optional CAPTCHA (Cloudflare Turnstile, Google reCAPTCHA v2/v3, hCaptcha) before any code is sent, verified on the server.</li>\n<li>Nonces and capability checks on every admin action; all output escaped.</li>\n<li>Every login goes through WordPress&#8217;s own <code>wp_signon()</code>, so login-limit, lockout and blocked-user plugins keep working. Accounts are never created or logged in by an SMS code alone.</li>\n</ul>\n<h3>External services</h3>\n<p>This plugin connects to the following services. Nothing is sent until you configure the plugin and a message is sent.</p>\n<p><strong>Text.lk API</strong> — required. Used to send SMS (order updates, verification codes, messages you send from the admin screen) and to show your account balance.<br />\n* Sent: your API token, the sender ID, recipient phone numbers and the message text. Your site URL is included in the User-Agent header.<br />\n* When: each time a message is sent, when you save or test your connection, and when the Text.lk admin screen shows your balance.<br />\n* Service: https://text.lk/ — API endpoint https://app.text.lk/api/v3/<br />\n* Terms: https://text.lk/terms-conditions/ — Privacy: https://text.lk/privacy-policy/</p>\n<p><strong>CAPTCHA providers</strong> — optional, off by default. Only the provider you choose is used, and only on pages that show a verification form (registration, checkout). Its script loads in the visitor&#8217;s browser, and when a code is requested the plugin sends the CAPTCHA token, your secret key and the visitor&#8217;s IP address to the provider to check it.<br />\n* Cloudflare Turnstile — https://www.cloudflare.com/products/turnstile/ — Terms: https://www.cloudflare.com/website-terms/ — Privacy: https://www.cloudflare.com/turnstile-privacy-policy/<br />\n* Google reCAPTCHA — https://www.google.com/recaptcha/ — Terms: https://policies.google.com/terms — Privacy: https://policies.google.com/privacy<br />\n* hCaptcha — https://www.hcaptcha.com/ — Terms: https://www.hcaptcha.com/terms — Privacy: https://www.hcaptcha.com/privacy</p>\n<p>Delivery and verification logs are stored only in your own WordPress database. They are not sent to Text.lk.</p>\n<h3>Developer notes</h3>\n<p>Constants (wp-config.php):</p>\n<ul>\n<li><code>TEXTLK_API_KEY</code> — API token (overrides the saved one).</li>\n<li><code>TEXTLK_API_BASE</code> — API base URL (HTTPS only), for staging.</li>\n</ul>\n<p>Filters / actions:</p>\n<ul>\n<li><code>textlk_channels</code> — register extra delivery channels (e.g. WhatsApp).</li>\n<li><code>textlk_channel_strategy</code> — choose channels per message.</li>\n<li><code>textlk_before_send</code>, <code>textlk_after_send</code> — inspect or change messages.</li>\n<li><code>textlk_order_placeholders</code>, <code>textlk_order_status_message</code> — customise order SMS.</li>\n<li><code>textlk_admin_sender_id</code> — sender ID for shop-team alerts (default: the setting, or the main sender ID when empty).</li>\n<li><code>textlk_login_requires_otp</code>, <code>textlk_checkout_otp_required</code> — who must verify.</li>\n<li><code>textlk_otp_limits</code>, <code>textlk_client_ip</code> — rate-limit tuning (e.g. behind a proxy/CDN).</li>\n<li><code>textlk_normalize_phone</code> — custom number rules.</li>\n<li><code>textlk_use_queue</code>, <code>textlk_enable_log</code>, <code>textlk_capability</code>.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Install the plugin from <strong>Plugins <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Add New</strong> and activate it.</li>\n<li>Open <strong>Text.lk</strong> in the admin menu and click <strong>Open the setup guide</strong>.</li>\n<li>Paste your API token from app.text.lk <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Developers and enter your sender ID.</li>\n<li>Send yourself a test SMS, then choose the features you need.</li>\n</ol>\n<p>Updating from 1.x: settings, templates and the API token are migrated automatically on first load.</p>\n",
+        "faq": "\n<h4>\nDo I need a Text.lk account?\n</h4>\n<p>\n<p>Yes. Messages are sent through your own Text.lk account, using its SMS credits and an approved sender ID. You can sign up at <a href=\"https://text.lk/\" rel=\"nofollow ugc\">text.lk</a>.</p>\n</p>\n<h4>\nDo I need WooCommerce?\n</h4>\n<p>\n<p>Only for order SMS and checkout verification. 2-step login, verified WordPress registration and Send SMS work without it.</p>\n</p>\n<h4>\nDoes it work with the WooCommerce Checkout block?\n</h4>\n<p>\n<p>Yes. Order SMS and mobile number verification work with both the Checkout block and the classic checkout.</p>\n</p>\n<h4>\nCan I change the wording of the messages?\n</h4>\n<p>\n<p>Yes. Every order message, the new-order alert and the verification code message can be edited. Placeholders such as <code>[billing_first_name]</code> and <code>[order_number]</code> are filled in for you, and the editor shows how many SMS each message uses.</p>\n</p>\n<h4>\nWhich phone number formats are accepted?\n</h4>\n<p>\n<p>Sri Lankan numbers in any common format, such as 0771234567, 771234567 or +94771234567. Verification codes go to Sri Lankan numbers by default; you can allow more country codes in the settings.</p>\n</p>\n<h4>\nHow do I stop bots from using up my SMS credits?\n</h4>\n<p>\n<p>Codes are limited per number, per IP address and per hour for the whole site. You can also turn on a CAPTCHA (Cloudflare Turnstile, Google reCAPTCHA or hCaptcha) that must be passed before a code is sent.</p>\n</p>\n<h4>\nWhere are the logs kept?\n</h4>\n<p>\n<p>In your own WordPress database, for 7 days by default. The text of verification codes is never stored.</p>\n</p>\n<h4>\nWhat happens to my settings if I delete the plugin?\n</h4>\n<p>\n<p>Deleting the plugin removes its settings, API token and logs. Deactivating it keeps them.</p>\n</p>\n\n",
+        "changelog": "<h4>2.0.0</h4>\n<ul>\n<li>Complete rewrite for speed, security and compatibility.</li>\n<li>Order SMS are sent in the background and support HPOS, the Checkout block and custom order statuses.</li>\n<li>New setup guide, redesigned settings, live balance, and SMS previews with length and cost.</li>\n<li>Verification codes in a popup or inline for login, registration and checkout, including the Checkout block.</li>\n<li>2-step login is stricter: nobody is logged in before the code is verified.</li>\n<li>Send SMS: name and store placeholders.</li>\n<li>Logs with a summary, daily chart, filters and CSV export; kept for 7 days by default.</li>\n<li>Protection against SMS abuse: rate limits, allowed countries and optional CAPTCHA.</li>\n<li>API token is now stored encrypted; TLS verification is always on; PHP sessions removed, so page caching works.</li>\n<li>Each mobile number can belong to only one account.</li>\n<li>Settings, templates and the API token from 1.x are moved over automatically.</li>\n</ul>\n"
+    },
+    "short_description": "WooCommerce order SMS, SMS OTP for login, registration and checkout, and bulk SMS — for Text.lk customers.",
+    "description": "<p>Connect your WordPress / WooCommerce site to your Text.lk account.</p>\n<ul>\n<li><strong>Order SMS</strong> — customers get an SMS when their order changes status; your team gets one for every new order. Custom statuses from other plugins are detected automatically. Sent in the background (Action Scheduler), so checkout never waits.</li>\n<li><strong>2-step login</strong> — after the password, users enter a code sent by SMS. Works on wp-login.php and WooCommerce My Account. Limit it to chosen roles.</li>\n<li><strong>Verified registration</strong> — WordPress and WooCommerce registration forms ask for a mobile number and verify it.</li>\n<li><strong>Verified guest checkout</strong> — confirm the billing mobile number before an order is placed. Works with both the Checkout block and the classic checkout.</li>\n<li><strong>Send SMS</strong> — message a list of numbers or all customers, and greet each person by name.</li>\n<li><strong>Logs</strong> — every message and verification attempt, kept on your own server for 7 days by default (OTP text is never stored). Includes a daily chart and CSV export.</li>\n</ul>\n<p>You need a <a href=\"https://text.lk/\" rel=\"nofollow ugc\">Text.lk</a> account with an approved sender ID and SMS credits.</p>\n<h4>Built to stay out of the way</h4>\n<ul>\n<li>Loads only the code for features you switch on. Front-end assets (about 6 KB gzipped, no jQuery) load only on pages that show a verification form.</li>\n<li>No PHP sessions or cookies for visitors — page caches keep working.</li>\n<li>Works with WooCommerce HPOS (custom order tables) and the Checkout block.</li>\n<li>Everything is prefixed (<code>textlk_</code>, <code>TextLK\\</code>) to avoid clashes with other plugins.</li>\n</ul>\n<h4>Security</h4>\n<ul>\n<li>API token encrypted at rest (or set <code>TEXTLK_API_KEY</code> in wp-config.php). TLS verification always on.</li>\n<li>OTPs from a CSPRNG, stored only as HMACs, bound to purpose and number, 5 attempts max.</li>\n<li>SMS-pumping protection: allowed country codes, resend cooldown, per-number, per-IP and site-wide hourly caps.</li>\n<li>Optional CAPTCHA (Cloudflare Turnstile, Google reCAPTCHA v2/v3, hCaptcha) before any code is sent, verified on the server.</li>\n<li>Nonces and capability checks on every admin action; all output escaped.</li>\n<li>Every login goes through WordPress&#8217;s own <code>wp_signon()</code>, so login-limit, lockout and blocked-user plugins keep working. Accounts are never created or logged in by an SMS code alone.</li>\n</ul>\n<h3>External services</h3>\n<p>This plugin connects to the following services. Nothing is sent until you configure the plugin and a message is sent.</p>\n<p><strong>Text.lk API</strong> — required. Used to send SMS (order updates, verification codes, messages you send from the admin screen) and to show your account balance.<br />\n* Sent: your API token, the sender ID, recipient phone numbers and the message text. Your site URL is included in the User-Agent header.<br />\n* When: each time a message is sent, when you save or test your connection, and when the Text.lk admin screen shows your balance.<br />\n* Service: https://text.lk/ — API endpoint https://app.text.lk/api/v3/<br />\n* Terms: https://text.lk/terms-conditions/ — Privacy: https://text.lk/privacy-policy/</p>\n<p><strong>CAPTCHA providers</strong> — optional, off by default. Only the provider you choose is used, and only on pages that show a verification form (registration, checkout). Its script loads in the visitor&#8217;s browser, and when a code is requested the plugin sends the CAPTCHA token, your secret key and the visitor&#8217;s IP address to the provider to check it.<br />\n* Cloudflare Turnstile — https://www.cloudflare.com/products/turnstile/ — Terms: https://www.cloudflare.com/website-terms/ — Privacy: https://www.cloudflare.com/turnstile-privacy-policy/<br />\n* Google reCAPTCHA — https://www.google.com/recaptcha/ — Terms: https://policies.google.com/terms — Privacy: https://policies.google.com/privacy<br />\n* hCaptcha — https://www.hcaptcha.com/ — Terms: https://www.hcaptcha.com/terms — Privacy: https://www.hcaptcha.com/privacy</p>\n<p>Delivery and verification logs are stored only in your own WordPress database. They are not sent to Text.lk.</p>\n<h3>Developer notes</h3>\n<p>Constants (wp-config.php):</p>\n<ul>\n<li><code>TEXTLK_API_KEY</code> — API token (overrides the saved one).</li>\n<li><code>TEXTLK_API_BASE</code> — API base URL (HTTPS only), for staging.</li>\n</ul>\n<p>Filters / actions:</p>\n<ul>\n<li><code>textlk_channels</code> — register extra delivery channels (e.g. WhatsApp).</li>\n<li><code>textlk_channel_strategy</code> — choose channels per message.</li>\n<li><code>textlk_before_send</code>, <code>textlk_after_send</code> — inspect or change messages.</li>\n<li><code>textlk_order_placeholders</code>, <code>textlk_order_status_message</code> — customise order SMS.</li>\n<li><code>textlk_admin_sender_id</code> — sender ID for shop-team alerts (default: the setting, or the main sender ID when empty).</li>\n<li><code>textlk_login_requires_otp</code>, <code>textlk_checkout_otp_required</code> — who must verify.</li>\n<li><code>textlk_otp_limits</code>, <code>textlk_client_ip</code> — rate-limit tuning (e.g. behind a proxy/CDN).</li>\n<li><code>textlk_normalize_phone</code> — custom number rules.</li>\n<li><code>textlk_use_queue</code>, <code>textlk_enable_log</code>, <code>textlk_capability</code>.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/textlk.2.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/textlk/assets/screenshot-1.png?rev=3884597",
+            "caption": "Order SMS: turn on the statuses you want and edit each message."
+        },
+        {
+            "src": "https://ps.w.org/textlk/assets/screenshot-2.png?rev=3884597",
+            "caption": "Checkout: the customer confirms their mobile number before the order is placed."
+        },
+        {
+            "src": "https://ps.w.org/textlk/assets/screenshot-3.png?rev=3884597",
+            "caption": "Registration: the code is entered in a small popup."
+        },
+        {
+            "src": "https://ps.w.org/textlk/assets/screenshot-4.png?rev=3884597",
+            "caption": "Send SMS: message a list or all customers, with names filled in."
+        },
+        {
+            "src": "https://ps.w.org/textlk/assets/screenshot-5.png?rev=3884597",
+            "caption": "Logs: a daily summary, then every message and verification attempt."
+        },
+        {
+            "src": "https://ps.w.org/textlk/assets/screenshot-6.png?rev=3884597",
+            "caption": "Setup guide: connect, send a test and choose features."
+        }
+    ],
+    "tags": {
+        "2fa": "2FA",
+        "otp": "otp",
+        "sms": "sms",
+        "sri-lanka": "sri lanka",
+        "woocommerce-sms": "woocommerce SMS"
+    },
+    "stable_tag": "2.0.0",
+    "versions": {
+        "2.0.0": "https://downloads.wordpress.org/plugin/textlk.2.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/textlk.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/textlk/assets/banner-772x250.png?rev=3884597",
+        "high": "https://ps.w.org/textlk/assets/banner-1544x500.png?rev=3884597"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/textlk/assets/icon-128x128.png?rev=3884597",
+        "2x": "https://ps.w.org/textlk/assets/icon-256x256.png?rev=3884597"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
