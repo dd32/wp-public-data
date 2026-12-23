@@ -1,0 +1,103 @@
+{
+    "name": "AisleBell – Back in Stock Alerts for WooCommerce",
+    "slug": "aisle-bell",
+    "version": "1.2.0",
+    "author": "<a href=\"https://profiles.wordpress.org/cleverhooks/\">cleverhooks</a>",
+    "author_profile": "https://profiles.wordpress.org/cleverhooks/",
+    "contributors": {
+        "cleverhooks": {
+            "profile": "https://profiles.wordpress.org/cleverhooks/",
+            "avatar": "https://secure.gravatar.com/avatar/939a4543b4d369349f59da6a301623a1d5f83230b781097758d7358817209144?s=96&d=monsterid&r=g",
+            "display_name": "cleverhooks"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.1.5",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/aisle-bell/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-23 04:53:00",
+    "added": "2026-12-23",
+    "homepage": "",
+    "sections": {
+        "description": "<p>AisleBell adds a waitlist form to sold-out WooCommerce products. Shoppers leave their email address, and the plugin sends them one message when the item is back in stock.</p>\n<h4>Restock detection</h4>\n<p>Stock can change from the product screen, a CSV import, the REST API, an inventory or ERP sync, or a WP-CLI script. AisleBell listens to WooCommerce stock-status changes, quantity updates and product saves. An hourly <strong>self-healing check</strong> also looks at the products people are waiting for, so a restock that never notified WordPress (for example, a direct database update) is still picked up and the waitlist is emailed. Sends are claimed atomically, so two overlapping jobs cannot email the same shopper twice.</p>\n<h4>Delivery receipts</h4>\n<p>Every product has <strong>delivery receipts</strong>: what detected the restock (admin edit, REST API, import, self-healing check), how many shoppers were emailed, and any failures with the mail server&#8217;s actual reason. A <strong>Send me a test</strong> button sends the real email for that product to you, and logs the result. A health line warns when WooCommerce background jobs are overdue (usually WP-Cron switched off). The log stores counts and reasons, never email addresses.</p>\n<h4>Fair waves</h4>\n<p>When fewer units come back than people waiting, <strong>fair waves</strong> email the longest-waiting shoppers first, in a wave sized to the stock that came back (2 shoppers per unit by default). If stock is still left after a few hours, the next wave goes out. Nobody is dropped: anyone not reached stays on the list for the next restock. Products that do not track stock quantity simply email everyone. Waves can be switched off if you prefer to email the whole list at once.</p>\n<h4>Signup form and consent</h4>\n<p>The signup form contains no nonce or per-visitor data, so it keeps working on fully cached pages (page-cache plugins, LiteSpeed, Cloudflare and similar). When a shopper starts using the form it fetches a short-lived signed token from an uncached REST route. Bots are stopped by a hidden trap field and a per-visitor rate limit, without CAPTCHA keys or outside services. The form always shows the same thank-you message after an accepted signup, including when the address is already on the waitlist.</p>\n<p>Every signup stores a <strong>consent receipt</strong>: the exact wording that was shown (versioned, so editing the text later does not rewrite history), when it was accepted and, with double opt-in, when it was confirmed. Receipts appear in the product&#8217;s waitlist and in the CSV export. Waitlist data is included in WordPress&#8217;s <strong>Export Personal Data</strong> and <strong>Erase Personal Data</strong> tools, suggested policy text is added to the Privacy settings page, and a daily clean-up removes finished and stale requests after the number of days you choose.</p>\n<h4>Also included</h4>\n<ul>\n<li>Simple and variable products (the form appears when a sold-out option is picked; no extra database queries per variation).</li>\n<li>Optional double opt-in.</li>\n<li>Optional minimum stock before anyone is emailed.</li>\n<li>Emails sent through the WooCommerce mailer, one recipient per message, editable under WooCommerce &gt; Settings &gt; Emails.</li>\n<li>Leave-waitlist link in every email (this product, or every waitlist for that address).</li>\n<li><code>[aislebell_form product_id=\"123\"]</code> shortcode.</li>\n<li>HPOS compatible. Translation ready. Clean uninstall (optional).</li>\n<li>Developer hooks, including <code>aislebell_wave_size</code>, <code>aislebell_batch_recipients</code>, <code>aislebell_form_fields</code> and <code>aislebell_send_channel_notification</code>.</li>\n</ul>\n<h4>Privacy</h4>\n<p>AisleBell does not phone home, track usage, load remote assets or send data to third-party services. Waitlist rows are stored in your WordPress database (<code>{prefix}aislebell_waitlist</code>). The delivery log (<code>{prefix}aislebell_log</code>) holds counts and reasons only. The rate limiter keeps a salted hash of the visitor&#8217;s IP for 10 minutes and never stores the IP itself.</p>\n<h4>Pro add-on</h4>\n<p>An optional paid add-on, AisleBell Pro, is sold separately at cleverhooks.com. It adds a store-wide dashboard, extra queue controls and other channels. This plugin is complete on its own and has no locked features.</p>\n",
+        "installation": "<ol>\n<li>Install and activate WooCommerce.</li>\n<li>Upload the <code>aisle-bell</code> folder to <code>/wp-content/plugins/</code>, or use Plugins &gt; Add New &gt; Upload Plugin.</li>\n<li>Activate AisleBell.</li>\n<li>Go to WooCommerce &gt; AisleBell to review the form text, consent wording, fair waves and data retention.</li>\n<li>Make sure out-of-stock products are visible (WooCommerce &gt; Settings &gt; Products &gt; Inventory) so the form can appear.</li>\n<li>Open any product and use <strong>Send me a test</strong> in the AisleBell panel to check that email delivery works.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDoes it work with page caching?\n</h4>\n<p>\n<p>Yes. The form&#8217;s HTML is the same for every visitor, and the security token is fetched on demand from an uncached REST route. You do not need to exclude product pages from your cache.</p>\n</p>\n<h4>\nWhat if my stock is updated by an import or a sync tool?\n</h4>\n<p>\n<p>Imports, the REST API and anything that uses WooCommerce&#8217;s product functions are detected straight away. Tools that write to the database directly are picked up by the hourly self-healing check. You can see which path detected each restock in the product&#8217;s delivery receipts.</p>\n</p>\n<h4>\nHow do fair waves work?\n</h4>\n<p>\n<p>With 3 units back, 200 people waiting and the default of 2 shoppers per unit, the 6 longest-waiting shoppers are emailed first. If stock is still available after the wave gap (6 hours by default), the next 6 are emailed, and so on. You can switch waves off to email everyone at once.</p>\n</p>\n<h4>\nCan a shopper get two emails for the same restock?\n</h4>\n<p>\n<p>No. Each send claims the shopper&#8217;s row in one database update before mailing, so overlapping jobs cannot pick the same person.</p>\n</p>\n<h4>\nWhere can I see whether emails went out?\n</h4>\n<p>\n<p>In the AisleBell panel on the product edit screen: delivery receipts list each restock, wave, send and failure, with the reason a send failed.</p>\n</p>\n<h4>\nIs it GDPR friendly?\n</h4>\n<p>\n<p>It is built to help: a consent checkbox with versioned receipts, optional double opt-in, export and erase through the WordPress privacy tools, automatic deletion of old requests, and no third-party services. Whether your store complies depends on your own policies.</p>\n</p>\n<h4>\nDoes it send SMS or WhatsApp?\n</h4>\n<p>\n<p>No. The free plugin sends email through WooCommerce. Add-ons can register other channels through the <code>aislebell_notification_channels</code> filter.</p>\n</p>\n\n",
+        "changelog": "<h4>1.2.0</h4>\n<ul>\n<li>Renamed to AisleBell – Back in Stock Alerts for WooCommerce (slug aisle-bell).</li>\n<li>Storefront form HTML is passed through wp_kses after the form filter.</li>\n<li>The public subscribe endpoint returns the same success message for new, duplicate and resubscribed signups.</li>\n<li>readme.txt describes the plugin without comparing other back-in-stock plugins.</li>\n</ul>\n<h4>1.1.0</h4>\n<ul>\n<li>New: restock detection across stock-status, stock-quantity and product-save paths (admin, REST API, CSV import, WP-CLI, syncs), plus an hourly self-healing check.</li>\n<li>New: atomic send claims, so no shopper is emailed twice; up to 3 attempts per failed send.</li>\n<li>New: fair waves sized to the restocked quantity (shoppers per unit and hours between waves). Selling out ends the current run of waves, so the next restock starts straight away.</li>\n<li>New: per-product delivery receipts, a Send me a test button and a background-job health line.</li>\n<li>New: cache-proof signup over REST with an on-demand signed token, spam-trap field and rate limit (no nonce in page HTML).</li>\n<li>New: versioned consent receipts, WordPress personal data export/erase, suggested privacy text and scheduled data retention.</li>\n<li>Changed: code reorganised into namespaced modules; 1.0 class names remain available for add-ons.</li>\n<li>Changed: rewritten storefront, admin and email wording. On upgrade, form text still set to the 1.0 defaults switches to the new wording; text you edited is kept.</li>\n<li>Requires WordPress 6.5+.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+    },
+    "short_description": "Back-in-stock waitlist emails for WooCommerce, with restock detection, fair sending waves, delivery receipts and a cache-friendly signup form.",
+    "description": "<p>AisleBell adds a waitlist form to sold-out WooCommerce products. Shoppers leave their email address, and the plugin sends them one message when the item is back in stock.</p>\n<h4>Restock detection</h4>\n<p>Stock can change from the product screen, a CSV import, the REST API, an inventory or ERP sync, or a WP-CLI script. AisleBell listens to WooCommerce stock-status changes, quantity updates and product saves. An hourly <strong>self-healing check</strong> also looks at the products people are waiting for, so a restock that never notified WordPress (for example, a direct database update) is still picked up and the waitlist is emailed. Sends are claimed atomically, so two overlapping jobs cannot email the same shopper twice.</p>\n<h4>Delivery receipts</h4>\n<p>Every product has <strong>delivery receipts</strong>: what detected the restock (admin edit, REST API, import, self-healing check), how many shoppers were emailed, and any failures with the mail server&#8217;s actual reason. A <strong>Send me a test</strong> button sends the real email for that product to you, and logs the result. A health line warns when WooCommerce background jobs are overdue (usually WP-Cron switched off). The log stores counts and reasons, never email addresses.</p>\n<h4>Fair waves</h4>\n<p>When fewer units come back than people waiting, <strong>fair waves</strong> email the longest-waiting shoppers first, in a wave sized to the stock that came back (2 shoppers per unit by default). If stock is still left after a few hours, the next wave goes out. Nobody is dropped: anyone not reached stays on the list for the next restock. Products that do not track stock quantity simply email everyone. Waves can be switched off if you prefer to email the whole list at once.</p>\n<h4>Signup form and consent</h4>\n<p>The signup form contains no nonce or per-visitor data, so it keeps working on fully cached pages (page-cache plugins, LiteSpeed, Cloudflare and similar). When a shopper starts using the form it fetches a short-lived signed token from an uncached REST route. Bots are stopped by a hidden trap field and a per-visitor rate limit, without CAPTCHA keys or outside services. The form always shows the same thank-you message after an accepted signup, including when the address is already on the waitlist.</p>\n<p>Every signup stores a <strong>consent receipt</strong>: the exact wording that was shown (versioned, so editing the text later does not rewrite history), when it was accepted and, with double opt-in, when it was confirmed. Receipts appear in the product&#8217;s waitlist and in the CSV export. Waitlist data is included in WordPress&#8217;s <strong>Export Personal Data</strong> and <strong>Erase Personal Data</strong> tools, suggested policy text is added to the Privacy settings page, and a daily clean-up removes finished and stale requests after the number of days you choose.</p>\n<h4>Also included</h4>\n<ul>\n<li>Simple and variable products (the form appears when a sold-out option is picked; no extra database queries per variation).</li>\n<li>Optional double opt-in.</li>\n<li>Optional minimum stock before anyone is emailed.</li>\n<li>Emails sent through the WooCommerce mailer, one recipient per message, editable under WooCommerce &gt; Settings &gt; Emails.</li>\n<li>Leave-waitlist link in every email (this product, or every waitlist for that address).</li>\n<li><code>[aislebell_form product_id=\"123\"]</code> shortcode.</li>\n<li>HPOS compatible. Translation ready. Clean uninstall (optional).</li>\n<li>Developer hooks, including <code>aislebell_wave_size</code>, <code>aislebell_batch_recipients</code>, <code>aislebell_form_fields</code> and <code>aislebell_send_channel_notification</code>.</li>\n</ul>\n<h4>Privacy</h4>\n<p>AisleBell does not phone home, track usage, load remote assets or send data to third-party services. Waitlist rows are stored in your WordPress database (<code>{prefix}aislebell_waitlist</code>). The delivery log (<code>{prefix}aislebell_log</code>) holds counts and reasons only. The rate limiter keeps a salted hash of the visitor&#8217;s IP for 10 minutes and never stores the IP itself.</p>\n<h4>Pro add-on</h4>\n<p>An optional paid add-on, AisleBell Pro, is sold separately at cleverhooks.com. It adds a store-wide dashboard, extra queue controls and other channels. This plugin is complete on its own and has no locked features.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/aisle-bell.1.2.0.zip",
+    "upgrade_notice": {
+        "1.1.0": "<p>Adds self-healing restock detection, fair waves, delivery receipts, a cache-proof form and consent receipts. Database tables are upgraded automatically.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/aisle-bell/assets/screenshot-1.png?rev=3886234",
+            "caption": "Sold-out product page with the AisleBell form and consent checkbox."
+        },
+        {
+            "src": "https://ps.w.org/aisle-bell/assets/screenshot-2.png?rev=3886234",
+            "caption": "Product edit screen: waitlist with consent receipts, delivery receipts and the Send me a test button."
+        },
+        {
+            "src": "https://ps.w.org/aisle-bell/assets/screenshot-3.png?rev=3886234",
+            "caption": "Settings: fair waves, consent and data retention."
+        },
+        {
+            "src": "https://ps.w.org/aisle-bell/assets/screenshot-4.png?rev=3886234",
+            "caption": "Send me a test: the result and every restock, wave and send in the delivery receipts."
+        },
+        {
+            "src": "https://ps.w.org/aisle-bell/assets/screenshot-5.png?rev=3886234",
+            "caption": "Personal data export including the consent wording."
+        }
+    ],
+    "tags": {
+        "back-in-stock": "back in stock",
+        "out-of-stock": "out of stock",
+        "restock": "restock",
+        "waitlist": "waitlist",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.2.0",
+    "versions": {
+        "1.2.0": "https://downloads.wordpress.org/plugin/aisle-bell.1.2.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/aisle-bell.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/aisle-bell/assets/banner-772x250.png?rev=3886234",
+        "high": "https://ps.w.org/aisle-bell/assets/banner-1544x500.png?rev=3886234"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/aisle-bell/assets/icon-128x128.png?rev=3886234",
+        "2x": "https://ps.w.org/aisle-bell/assets/icon-256x256.png?rev=3886234"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
