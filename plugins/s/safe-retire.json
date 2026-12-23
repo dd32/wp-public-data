@@ -1,0 +1,90 @@
+{
+    "name": "Safe Retire",
+    "slug": "safe-retire",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/weetech/\">weetech</a>",
+    "author_profile": "https://profiles.wordpress.org/weetech/",
+    "contributors": {
+        "weetech": {
+            "profile": "https://profiles.wordpress.org/weetech/",
+            "avatar": "https://secure.gravatar.com/avatar/f202f8d655212798c465ad2780cc61e891979eb9cee15876791f2b2ef5bb2ed8?s=96&d=monsterid&r=g",
+            "display_name": "weetech"
+        },
+        "divyaweetech": {
+            "profile": "https://profiles.wordpress.org/divyaweetech/",
+            "avatar": "https://secure.gravatar.com/avatar/388fadcb8dc90ed8f94d35f678a4b280354e07df870ac82dee0755c9a715e08e?s=96&d=monsterid&r=g",
+            "display_name": "Divya Patil"
+        }
+    },
+    "requires": "6.3",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/safe-retire/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-23 12:06:00",
+    "added": "2026-11-24",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Safe Retire checks for known references at the moment a post or page is moved<br />\nto Trash. References found, query failures, candidate-limit exhaustion and<br />\ninspection time-budget exhaustion block that move.</p>\n<p>Admin bulk Trash continues past blocked items and reports moved, blocked,<br />\nlocked and failed items separately. Blocked items are listed in one notice with<br />\nthe content that references each, plus an expandable description of inspection<br />\ncoverage. REST Trash failures return<br />\nHTTP 409 with a Safe Retire error code, message and coverage information.</p>\n<p>IMPORTANT: Only the original move to Trash is protected. Permanent deletion,<br />\nEmpty Trash, automatic trash cleanup and forced API/CLI deletion are NOT<br />\nprotected. A previously blocked item can still be permanently deleted.<br />\nIf WordPress Trash is disabled (EMPTY_TRASH_DAYS is zero), deletion is not<br />\nprotected at all.</p>\n<p>Coverage:</p>\n<ul>\n<li>Absolute, site-root-relative and query-string URLs in stored post content,<br />\nincluding content in block navigation, templates and template parts.</li>\n<li>Core navigation-link and navigation-submenu post-type object IDs.</li>\n<li>Classic menu post-type object IDs and exact current/earlier absolute or<br />\nsite-root-relative custom menu URLs.</li>\n</ul>\n<p>Not checked:</p>\n<ul>\n<li>Custom fields, Elementor, JetEngine and other page-builder data.</li>\n<li>Widgets and Customizer settings.</li>\n<li>Theme/plugin code, comments and term descriptions.</li>\n<li>External backlinks, redirects, dynamically generated links and arbitrary<br />\nURL encodings.</li>\n<li>Relative URLs without a leading slash (for example ../contact).</li>\n<li>Custom menu URL variants with added query strings or fragments.</li>\n</ul>\n<p>Source content in Trash is included because it can be restored. Moving a<br />\nsource post to Trash does not remove its protection of linked targets, even<br />\nwithin the same bulk action. Remove the link and save the source to clear it,<br />\nor permanently delete the source only if its loss is intentional.<br />\nRevisions, auto-drafts, inherited content, attachments<br />\nand menu-item post content are excluded. Other stored post types can be sources;<br />\nonly posts and pages are protected targets. Self-references are excluded.<br />\nOld slug metadata is used to reconstruct earlier URLs where possible; it is<br />\nnot a complete history of permalink, parent or site URL changes.</p>\n<p>&#8220;No references found&#8221; means no references found in the covered data, not<br />\n&#8220;safe to delete&#8221;. Unchecked sources do not themselves block Trash.<br />\nInspection incomplete means the covered inspection failed; it never means<br />\nno references found. Counts on incomplete inspections can be partial.</p>\n<p>Each item is checked immediately before its Trash operation, not from an<br />\nearlier preview or cached report. Bulk operations currently run one inspection<br />\nper item. The 1,000-candidate limit fails closed; the five-second budget is<br />\nchecked after queries and is not a database statement timeout. Large sites<br />\nneed staging performance testing before deployment. Concurrent edits between<br />\ninspection and mutation are not transactionally locked.</p>\n<p>The plugin stores a rolling local log of 200 decisions in the safe_retire_log<br />\noption (timestamp, user ID, post ID, action, result, caller, reference count,<br />\ninspection status and any override reason). It does not send data externally.<br />\nAdmin feedback is stored per user for up to two minutes, with up to 20<br />\nreference details per blocked item. The decision log is removed when the<br />\nplugin is uninstalled; deactivation alone does not remove it.</p>\n<p>Developer API:</p>\n<ul>\n<li>Safe_Retire::scan( $post_id ) returns an inspection report without mutation.</li>\n<li>Safe_Retire::allow_once( $post_id, $reason ) permits one Trash attempt in the<br />\ncurrent request, requires delete_post permission and a nonempty sanitized<br />\nreason, and records the reason when used. No override UI is provided.</li>\n<li>wp safe-retire check  prints a JSON inspection report.</li>\n</ul>\n<p>Development happens on GitHub. Report bugs or contribute at<br />\nhttps://github.com/WeeTech-Solution-Pvt-Ltd/safe-retire</p>\n",
+        "installation": "<ol>\n<li>Copy the safe-retire directory to wp-content/plugins/.</li>\n<li>Activate Safe Retire in the Plugins screen.</li>\n<li>Test on a staging copy before using it on a production site.</li>\n</ol>\n<p>There are no settings. Attachments and custom post types are not protected.</p>\n",
+        "faq": "\n<h4>\nDoes this guarantee a page is safe to remove?\n</h4>\n<p>\n<p>No. Read the inspection coverage and exclusions above.</p>\n</p>\n<h4>\nCan Empty Trash remove content that still has references?\n</h4>\n<p>\n<p>Yes. Only moves to Trash are guarded. Permanent deletion is deliberately<br />\nunguarded, including Empty Trash and automatic cleanup.</p>\n</p>\n<h4>\nDoes it protect posts removed by other plugins or scheduled tasks?\n</h4>\n<p>\n<p>Yes, if they use WordPress&#8217;s standard &#8220;move to Trash&#8221; function and Trash is<br />\nenabled. Those moves are checked like any other. Tools that delete content<br />\npermanently, bypassing Trash, are not protected. Safe Retire has not been<br />\ntested with specific third-party plugins.</p>\n</p>\n<h4>\nWill it slow down my site?\n</h4>\n<p>\n<p>The check runs only at the moment you move a post or page to Trash, not on<br />\nfront-end page loads. Each item triggers a few database searches of stored<br />\ncontent, so very large sites should test bulk Trash on a staging copy first.</p>\n</p>\n<h4>\nDoes it work on multisite?\n</h4>\n<p>\n<p>Each site is checked on its own. References on other sites in a network are<br />\nnot inspected. Uninstalling removes the decision log from every site.</p>\n</p>\n<h4>\nWhy was an item blocked?\n</h4>\n<p>\n<p>The notice lists each blocked item with the content that links to it, or the<br />\nreason the inspection could not complete. Expand &#8220;Inspection coverage&#8221; to see<br />\nwhat was and was not checked. Remove the link and save the source, then try again.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
+    },
+    "short_description": "Checks known references before posts and pages move to Trash. Permanent deletion is not protected.",
+    "description": "<p>Safe Retire checks for known references at the moment a post or page is moved<br />\nto Trash. References found, query failures, candidate-limit exhaustion and<br />\ninspection time-budget exhaustion block that move.</p>\n<p>Admin bulk Trash continues past blocked items and reports moved, blocked,<br />\nlocked and failed items separately. Blocked items are listed in one notice with<br />\nthe content that references each, plus an expandable description of inspection<br />\ncoverage. REST Trash failures return<br />\nHTTP 409 with a Safe Retire error code, message and coverage information.</p>\n<p>IMPORTANT: Only the original move to Trash is protected. Permanent deletion,<br />\nEmpty Trash, automatic trash cleanup and forced API/CLI deletion are NOT<br />\nprotected. A previously blocked item can still be permanently deleted.<br />\nIf WordPress Trash is disabled (EMPTY_TRASH_DAYS is zero), deletion is not<br />\nprotected at all.</p>\n<p>Coverage:</p>\n<ul>\n<li>Absolute, site-root-relative and query-string URLs in stored post content,<br />\nincluding content in block navigation, templates and template parts.</li>\n<li>Core navigation-link and navigation-submenu post-type object IDs.</li>\n<li>Classic menu post-type object IDs and exact current/earlier absolute or<br />\nsite-root-relative custom menu URLs.</li>\n</ul>\n<p>Not checked:</p>\n<ul>\n<li>Custom fields, Elementor, JetEngine and other page-builder data.</li>\n<li>Widgets and Customizer settings.</li>\n<li>Theme/plugin code, comments and term descriptions.</li>\n<li>External backlinks, redirects, dynamically generated links and arbitrary<br />\nURL encodings.</li>\n<li>Relative URLs without a leading slash (for example ../contact).</li>\n<li>Custom menu URL variants with added query strings or fragments.</li>\n</ul>\n<p>Source content in Trash is included because it can be restored. Moving a<br />\nsource post to Trash does not remove its protection of linked targets, even<br />\nwithin the same bulk action. Remove the link and save the source to clear it,<br />\nor permanently delete the source only if its loss is intentional.<br />\nRevisions, auto-drafts, inherited content, attachments<br />\nand menu-item post content are excluded. Other stored post types can be sources;<br />\nonly posts and pages are protected targets. Self-references are excluded.<br />\nOld slug metadata is used to reconstruct earlier URLs where possible; it is<br />\nnot a complete history of permalink, parent or site URL changes.</p>\n<p>&#8220;No references found&#8221; means no references found in the covered data, not<br />\n&#8220;safe to delete&#8221;. Unchecked sources do not themselves block Trash.<br />\nInspection incomplete means the covered inspection failed; it never means<br />\nno references found. Counts on incomplete inspections can be partial.</p>\n<p>Each item is checked immediately before its Trash operation, not from an<br />\nearlier preview or cached report. Bulk operations currently run one inspection<br />\nper item. The 1,000-candidate limit fails closed; the five-second budget is<br />\nchecked after queries and is not a database statement timeout. Large sites<br />\nneed staging performance testing before deployment. Concurrent edits between<br />\ninspection and mutation are not transactionally locked.</p>\n<p>The plugin stores a rolling local log of 200 decisions in the safe_retire_log<br />\noption (timestamp, user ID, post ID, action, result, caller, reference count,<br />\ninspection status and any override reason). It does not send data externally.<br />\nAdmin feedback is stored per user for up to two minutes, with up to 20<br />\nreference details per blocked item. The decision log is removed when the<br />\nplugin is uninstalled; deactivation alone does not remove it.</p>\n<p>Developer API:</p>\n<ul>\n<li>Safe_Retire::scan( $post_id ) returns an inspection report without mutation.</li>\n<li>Safe_Retire::allow_once( $post_id, $reason ) permits one Trash attempt in the<br />\ncurrent request, requires delete_post permission and a nonempty sanitized<br />\nreason, and records the reason when used. No override UI is provided.</li>\n<li>wp safe-retire check  prints a JSON inspection report.</li>\n</ul>\n<p>Development happens on GitHub. Report bugs or contribute at<br />\nhttps://github.com/WeeTech-Solution-Pvt-Ltd/safe-retire</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/safe-retire.1.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/safe-retire/assets/screenshot-1.png?rev=3887260",
+            "caption": "A single post blocked from Trash, showing the content that links to it."
+        },
+        {
+            "src": "https://ps.w.org/safe-retire/assets/screenshot-2.png?rev=3887260",
+            "caption": "A bulk Trash result listing each blocked item in one notice."
+        }
+    ],
+    "tags": {
+        "content-management": "content management",
+        "internal-links": "internal links",
+        "trash": "trash"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/safe-retire.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/safe-retire.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/safe-retire/assets/banner-772x250.png?rev=3887260",
+        "high": "https://ps.w.org/safe-retire/assets/banner-1544x500.png?rev=3887260"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/safe-retire/assets/icon-128x128.png?rev=3887260",
+        "2x": "https://ps.w.org/safe-retire/assets/icon-256x256.png?rev=3887260"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
