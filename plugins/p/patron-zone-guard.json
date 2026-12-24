@@ -1,0 +1,140 @@
+{
+    "name": "Patron Zone Guard",
+    "slug": "patron-zone-guard",
+    "version": "0.6.0",
+    "author": "<a href=\"https://profiles.wordpress.org/jaclas/\">JacLas</a>",
+    "author_profile": "https://profiles.wordpress.org/jaclas/",
+    "contributors": {
+        "jaclas": {
+            "profile": "https://profiles.wordpress.org/jaclas/",
+            "avatar": "https://secure.gravatar.com/avatar/198634534a2628255721e56484c9ea403354c95125e128a1627310b301ed6ac4?s=96&d=monsterid&r=g",
+            "display_name": "JacLas"
+        }
+    },
+    "requires": "7.0",
+    "tested": "7.2",
+    "requires_php": "8.2",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/patron-zone-guard/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-24 12:05:00",
+    "added": "2026-12-24",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Patron Zone Guard protects the content field of single posts. You choose which WordPress roles the plugin supports and give each of them a priority. A post gets a <strong>minimal role</strong>: that role and every supported role with a higher priority can read the content. Everyone else sees the title, the excerpt, the featured image and the other fields of the post, and a message instead of the content.</p>\n<p>Patron Zone Guard has no dependencies: it needs no other plugin, theme or page builder. It works with any theme and page builder that shows the post content from the WordPress content field.</p>\n<ul>\n<li><strong>Supported roles with priorities.</strong> Pick any existing roles (except Administrator) or create new ones in the plugin settings. WordPress has no screen for creating roles; the plugin adds one, with guards against deleting roles that are still in use. Roles left by other plugins (for example after a migration) can be taken over, so that they can be renamed and deleted too.</li>\n<li><strong>Minimal role per post.</strong> An &#8220;Access&#8221; panel in the block editor, a meta box in the classic editor, an &#8220;Access&#8221; column in post lists.</li>\n<li><strong>Protection at the source.</strong> The content is replaced where WordPress reads it (<code>get_the_content()</code>), so it works with <code>the_content()</code>, the Post Content block and page builders, and other texts filtered through <code>the_content</code> stay untouched. The REST API, feeds, embeds and automatic excerpts never expose protected content.</li>\n<li><strong>Message with placeholders.</strong> Separate templates for logged-out users and for logged-in users without access, with <code>{roles}</code>, <code>{required_role}</code>, <code>{login_url}</code> and <code>{upgrade_url}</code>.</li>\n<li><strong>Data for any template.</strong> The names of the roles with access, the minimal role of the post and the role of the user: PHP functions, shortcodes, the &#8220;Roles with access&#8221; block and the Block Bindings source <code>pzguard/data</code>.</li>\n<li><strong>Visibility conditions.</strong> An &#8220;Access&#8221; setting on every block (everyone, logged-out users, logged-in users, selected roles, from a role; combined with: protected post, user can or cannot read the post), the <code>[pzguard_if]</code> shortcode and <code>pzguard_is_visible()</code>.</li>\n<li><strong>Menu item visibility.</strong> A field on every item in Appearance <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Menus, and the block &#8220;Access&#8221; setting on Navigation blocks.</li>\n<li><strong>No dashboard for supported roles.</strong> Accounts with a supported role are redirected from wp-admin to the home page and do not see the admin bar.</li>\n<li><strong>WP-CLI.</strong> <code>wp pzguard</code> commands for rules and roles.</li>\n</ul>\n<p>The plugin does not create accounts, handle registration, logins or e-mails: these remain WordPress features. Categories have no effect on protection, and protected posts are listed everywhere like other posts.</p>\n<p>Documentation is in the <code>docs</code> folder of the plugin: <code>user-guide.md</code> (settings, editor, what visitors see) and <code>api.md</code> (every PHP function, shortcode, block, hook, REST field, WP-CLI command and integration, with examples).</p>\n<p>The JavaScript and CSS files in the <code>build</code> folder are compiled from the source in the <code>src</code> folder, which is included in the plugin. To build them, run <code>npm install</code> and <code>npm run build</code> in the plugin folder (configuration: <code>package.json</code>, <code>webpack.config.js</code>).</p>\n<h3>Integrations</h3>\n<p>Patron Zone Guard has no dependencies and works without any of the plugins below. The folder <code>includes/Integrations</code> holds optional code for other plugins: each file is loaded only when its plugin is active and uses only the public functions of Patron Zone Guard (<code>docs/api.md</code>).</p>\n<h4>Bricks</h4>\n<ul>\n<li>Element conditions in the group &#8220;Access&#8221;: &#8220;Post protection&#8221; (protected or not), &#8220;Post content&#8221; (accessible to the user or not) and &#8220;User role from&#8221;.</li>\n<li>Dynamic data tags in the group &#8220;Patron Zone Guard&#8221;: <code>{pzguard_roles}</code>, <code>{pzguard_required_role}</code> and <code>{pzguard_user_role}</code>.</li>\n<li>The functions <code>pzguard_roles_text()</code>, <code>pzguard_required_role_text()</code> and <code>pzguard_user_role_text()</code> are allowed in <code>{echo:…}</code> tags.</li>\n</ul>\n<h4>Rank Math</h4>\n<p>Rank Math builds the <code>%excerpt%</code> variable of a post without a manual excerpt from the raw post content, not through <code>get_the_content()</code>. For people without access, the meta description and the Facebook and Twitter descriptions of a protected post become its own Rank Math description (when it contains no variables), otherwise its manual excerpt, otherwise nothing.</p>\n<h4>Ultimate Member</h4>\n<p>The WP-CLI command <code>wp pzguard import-um</code> imports supported roles, post rules and menu item visibility from Ultimate Member.</p>\n<h4>Other builders and SEO plugins</h4>\n<ul>\n<li>A builder or SEO plugin that reads the content through <code>get_the_content()</code> or <code>get_the_excerpt()</code> shows the message instead of protected content without any integration.</li>\n<li>One that reads the post content directly, or has its own conditions and dynamic tags, needs an integration modeled on <code>includes/Integrations/Bricks.php</code> (conditions and tags) or <code>includes/Integrations/RankMath.php</code> (descriptions). Put it in a separate plugin or a must-use plugin: an update of Patron Zone Guard replaces the plugin folder.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Upload the <code>patron-zone-guard</code> folder to <code>wp-content/plugins/</code> and activate the plugin.</li>\n<li>Go to Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Patron Zone Guard, mark the supported roles and give each a unique priority, or create new roles.</li>\n<li>Choose the protected content types (posts and pages by default) and adjust the message.</li>\n<li>Set the minimal role in the &#8220;Access&#8221; panel of a post.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWho can always read protected content?\n</h4>\n<p>\n<p>Administrators and everyone who can edit the post.</p>\n</p>\n<h4>\nWhat happens to roles when I delete the plugin?\n</h4>\n<p>\n<p>Roles stay in WordPress. With the &#8220;remove data&#8221; setting, the plugin removes its settings and the access data of posts and menu items; the Access setting of blocks stays in the content and has no effect.</p>\n</p>\n<h4>\nIs protected content hidden from search?\n</h4>\n<p>\n<p>No. Protected posts appear in lists, archives, search results, feeds and sitemaps like any other post; only their content is replaced. WordPress search also searches the content, so a protected post can be found by a word from its content.</p>\n</p>\n<h4>\nAre uploaded files protected?\n</h4>\n<p>\n<p>No. Files in <code>wp-content/uploads</code> are available at their addresses.</p>\n</p>\n<h4>\nDoes it work with my page builder?\n</h4>\n<p>\n<p>Yes, when the builder shows the post content from the WordPress content field, for example with a Post Content element. A layout saved by a builder in its own data is not the content field and is not protected.</p>\n</p>\n<h4>\nDoes it work with page caching?\n</h4>\n<p>\n<p>Content, blocks and menus depend on the user&#8217;s role. Pages for logged-in users must not be stored in a shared cache.</p>\n</p>\n\n",
+        "changelog": "<h4>0.6.0</h4>\n<ul>\n<li>First release in the WordPress.org plugin directory.</li>\n<li>Every name of the plugin (functions, hooks, shortcodes, blocks, options, Bricks conditions and tags, REST field, WP-CLI command) uses the prefix <code>pzguard</code> instead of <code>pzg</code>. Sites using 0.5.0 must rename their data; see <code>CHANGELOG.md</code>.</li>\n</ul>\n<h4>0.5.0</h4>\n<ul>\n<li>Roles of other plugins or code can be taken over (settings page, <code>wp pzg role adopt</code>, <code>wp pzg import-um</code>).</li>\n<li>The message is rendered as a block, so excerpts built from the content do not repeat it.</li>\n<li>Clearer settings page and <code>wp pzg import-um</code> report; fixes for Bricks conditions and role priority errors.</li>\n<li>API reference in <code>docs/api.md</code>.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>First version.</li>\n</ul>\n"
+    },
+    "short_description": "Protects post content by WordPress roles with priorities: a post sets its minimal role, and every role with a higher priority can read it too.",
+    "description": "<p>Patron Zone Guard protects the content field of single posts. You choose which WordPress roles the plugin supports and give each of them a priority. A post gets a <strong>minimal role</strong>: that role and every supported role with a higher priority can read the content. Everyone else sees the title, the excerpt, the featured image and the other fields of the post, and a message instead of the content.</p>\n<p>Patron Zone Guard has no dependencies: it needs no other plugin, theme or page builder. It works with any theme and page builder that shows the post content from the WordPress content field.</p>\n<ul>\n<li><strong>Supported roles with priorities.</strong> Pick any existing roles (except Administrator) or create new ones in the plugin settings. WordPress has no screen for creating roles; the plugin adds one, with guards against deleting roles that are still in use. Roles left by other plugins (for example after a migration) can be taken over, so that they can be renamed and deleted too.</li>\n<li><strong>Minimal role per post.</strong> An &#8220;Access&#8221; panel in the block editor, a meta box in the classic editor, an &#8220;Access&#8221; column in post lists.</li>\n<li><strong>Protection at the source.</strong> The content is replaced where WordPress reads it (<code>get_the_content()</code>), so it works with <code>the_content()</code>, the Post Content block and page builders, and other texts filtered through <code>the_content</code> stay untouched. The REST API, feeds, embeds and automatic excerpts never expose protected content.</li>\n<li><strong>Message with placeholders.</strong> Separate templates for logged-out users and for logged-in users without access, with <code>{roles}</code>, <code>{required_role}</code>, <code>{login_url}</code> and <code>{upgrade_url}</code>.</li>\n<li><strong>Data for any template.</strong> The names of the roles with access, the minimal role of the post and the role of the user: PHP functions, shortcodes, the &#8220;Roles with access&#8221; block and the Block Bindings source <code>pzguard/data</code>.</li>\n<li><strong>Visibility conditions.</strong> An &#8220;Access&#8221; setting on every block (everyone, logged-out users, logged-in users, selected roles, from a role; combined with: protected post, user can or cannot read the post), the <code>[pzguard_if]</code> shortcode and <code>pzguard_is_visible()</code>.</li>\n<li><strong>Menu item visibility.</strong> A field on every item in Appearance <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Menus, and the block &#8220;Access&#8221; setting on Navigation blocks.</li>\n<li><strong>No dashboard for supported roles.</strong> Accounts with a supported role are redirected from wp-admin to the home page and do not see the admin bar.</li>\n<li><strong>WP-CLI.</strong> <code>wp pzguard</code> commands for rules and roles.</li>\n</ul>\n<p>The plugin does not create accounts, handle registration, logins or e-mails: these remain WordPress features. Categories have no effect on protection, and protected posts are listed everywhere like other posts.</p>\n<p>Documentation is in the <code>docs</code> folder of the plugin: <code>user-guide.md</code> (settings, editor, what visitors see) and <code>api.md</code> (every PHP function, shortcode, block, hook, REST field, WP-CLI command and integration, with examples).</p>\n<p>The JavaScript and CSS files in the <code>build</code> folder are compiled from the source in the <code>src</code> folder, which is included in the plugin. To build them, run <code>npm install</code> and <code>npm run build</code> in the plugin folder (configuration: <code>package.json</code>, <code>webpack.config.js</code>).</p>\n<h3>Integrations</h3>\n<p>Patron Zone Guard has no dependencies and works without any of the plugins below. The folder <code>includes/Integrations</code> holds optional code for other plugins: each file is loaded only when its plugin is active and uses only the public functions of Patron Zone Guard (<code>docs/api.md</code>).</p>\n<h4>Bricks</h4>\n<ul>\n<li>Element conditions in the group &#8220;Access&#8221;: &#8220;Post protection&#8221; (protected or not), &#8220;Post content&#8221; (accessible to the user or not) and &#8220;User role from&#8221;.</li>\n<li>Dynamic data tags in the group &#8220;Patron Zone Guard&#8221;: <code>{pzguard_roles}</code>, <code>{pzguard_required_role}</code> and <code>{pzguard_user_role}</code>.</li>\n<li>The functions <code>pzguard_roles_text()</code>, <code>pzguard_required_role_text()</code> and <code>pzguard_user_role_text()</code> are allowed in <code>{echo:…}</code> tags.</li>\n</ul>\n<h4>Rank Math</h4>\n<p>Rank Math builds the <code>%excerpt%</code> variable of a post without a manual excerpt from the raw post content, not through <code>get_the_content()</code>. For people without access, the meta description and the Facebook and Twitter descriptions of a protected post become its own Rank Math description (when it contains no variables), otherwise its manual excerpt, otherwise nothing.</p>\n<h4>Ultimate Member</h4>\n<p>The WP-CLI command <code>wp pzguard import-um</code> imports supported roles, post rules and menu item visibility from Ultimate Member.</p>\n<h4>Other builders and SEO plugins</h4>\n<ul>\n<li>A builder or SEO plugin that reads the content through <code>get_the_content()</code> or <code>get_the_excerpt()</code> shows the message instead of protected content without any integration.</li>\n<li>One that reads the post content directly, or has its own conditions and dynamic tags, needs an integration modeled on <code>includes/Integrations/Bricks.php</code> (conditions and tags) or <code>includes/Integrations/RankMath.php</code> (descriptions). Put it in a separate plugin or a must-use plugin: an update of Patron Zone Guard replaces the plugin folder.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/patron-zone-guard.0.6.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "access-control": "access-control",
+        "block-editor": "block-editor",
+        "content-restriction": "content restriction",
+        "membership": "membership",
+        "roles": "roles"
+    },
+    "stable_tag": "0.6.0",
+    "versions": {
+        "0.6.0": "https://downloads.wordpress.org/plugin/patron-zone-guard.0.6.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/patron-zone-guard.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "https://paypal.me/lasjac",
+    "banners": {
+        "low": "https://ps.w.org/patron-zone-guard/assets/banner-772x250.png?rev=3889508",
+        "high": "https://ps.w.org/patron-zone-guard/assets/banner-1544x500.png?rev=3889508"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/patron-zone-guard/assets/icon-128x128.png?rev=3889508",
+        "2x": "https://ps.w.org/patron-zone-guard/assets/icon-256x256.png?rev=3889508"
+    },
+    "blocks": {
+        "pzguard/roles": {
+            "$schema": "https://schemas.wp.org/trunk/block.json",
+            "apiVersion": 3,
+            "name": "pzguard/roles",
+            "version": "0.5.0",
+            "title": "Roles with access",
+            "category": "theme",
+            "icon": "lock",
+            "description": "Names of the roles with access to the post, the minimal role of the post or the role of the user. Shows nothing when the text is empty.",
+            "keywords": [
+                "access",
+                "role",
+                "patron"
+            ],
+            "textdomain": "patron-zone-guard",
+            "usesContext": [
+                "postId",
+                "postType"
+            ],
+            "attributes": {
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "roles",
+                        "required_role",
+                        "user_role"
+                    ],
+                    "default": "roles"
+                },
+                "before": {
+                    "type": "string",
+                    "default": ""
+                },
+                "after": {
+                    "type": "string",
+                    "default": ""
+                },
+                "separator": {
+                    "type": "string",
+                    "default": ""
+                }
+            },
+            "supports": {
+                "html": false,
+                "align": true,
+                "color": {
+                    "text": true,
+                    "background": true,
+                    "link": false
+                },
+                "typography": {
+                    "fontSize": true,
+                    "lineHeight": true
+                },
+                "spacing": {
+                    "margin": true,
+                    "padding": true
+                }
+            },
+            "editorScript": "file:./index.js"
+        }
+    },
+    "block_assets": [],
+    "author_block_count": 1,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
