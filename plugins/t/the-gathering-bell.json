@@ -1,0 +1,111 @@
+{
+    "name": "The Gathering Bell",
+    "slug": "the-gathering-bell",
+    "version": "1.0.1",
+    "author": "<a href=\"https://profiles.wordpress.org/miguelbraga/\">Miguel Braga</a>",
+    "author_profile": "https://profiles.wordpress.org/miguelbraga/",
+    "contributors": {
+        "miguelbraga": {
+            "profile": "https://profiles.wordpress.org/miguelbraga/",
+            "avatar": "https://secure.gravatar.com/avatar/e611d91b102fdc1e10bbc5d42c8702cfd5b2ec61248675b6ddad741074bb2881?s=96&d=monsterid&r=g",
+            "display_name": "Miguel Braga"
+        }
+    },
+    "requires": "6.4",
+    "tested": "7.2",
+    "requires_php": "8.2",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/the-gathering-bell/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-23 23:16:00",
+    "added": "2026-12-23",
+    "homepage": "",
+    "sections": {
+        "description": "<p>The Gathering Bell is an independent open-source plugin by Miguel Braga for Catholic parishes and ecclesial communities. Staff manage events in Google Calendar; the plugin publishes a dedicated calendar on WordPress. It is not an official product of the Catholic Church, Google or WordPress.</p>\n<ul>\n<li>Monthly, weekly, daily and list views, plus chronological agenda and upcoming events shortcodes.</li>\n<li>Five locally bundled FullCalendar themes and 18 theme/palette combinations; responsive layout for narrow containers.</li>\n<li>Read-only Google service account access, native WP-Cron, local cache and manual/on-demand synchronization.</li>\n<li>Dynamic REST loading or server rendering; optional last successful synchronization and freshness status.</li>\n<li>English and Portuguese (Portugal), selected by WordPress.</li>\n</ul>\n<p>Use a separate publication calendar, privately shared with a dedicated reader service account. Never connect an internal pastoral calendar containing private information. Only enter events intended for publication. Test with fictitious data on a staging site first.</p>\n",
+        "installation": "<p>Requires WordPress 6.4+, PHP 8.2+ and OpenSSL. No Composer, SSH or external cron required. Network activation is not supported; multisite compatibility is not validated. Use current security-supported WordPress and PHP in production.</p>\n<ol>\n<li>Back up files and database. Create a separate publication calendar in Google Calendar.</li>\n<li>In Google Cloud, enable the Google Calendar API and create a dedicated service account and its JSON key. No domain-wide delegation is needed. Share only the publication calendar with the account as a reader.</li>\n<li>Store the JSON outside WordPress and every public document root with restrictive permissions (0600 where feasible). Never upload it to the media library.</li>\n<li>Add the following to wp-config.php before WordPress loads, using your real private file path: <code>define('GATHERING_BELL_GOOGLE_CREDENTIALS', '/home/USER/private/google-calendar.json');</code><br />\nUse a regular, readable file at an absolute filesystem path. Relative paths, PHP wrappers, explicit UNC paths and devices are refused. When HTTP omits DOCUMENT_ROOT, or WP-CLI or CLI cron omits it or supplies an empty value, set GATHERING_BELL_PUBLIC_ROOT to the verified public directory. An invalid HTTP root still blocks reading. Keep the credentials and parent directories protected, including against exposure by aliases or links.</li>\n<li>Install and activate the plugin. Open The Gathering Bell &gt; Settings, enter the calendar ID and save. In Diagnostics, run the first synchronization. Keep WP-Cron enabled.</li>\n<li>Configure appearance and integration. Insert shortcodes and apply the cache exclusions below.</li>\n</ol>\n",
+        "faq": "\n<h4>\nHow do I display the calendar?\n</h4>\n<p>\n<ul>\n<li><code>[gathering_bell_calendar]</code> — graphical calendar.</li>\n<li><code>[gathering_bell_calendar view=\"week\" mobile=\"list\"]</code> — weekly calendar, list on mobile.</li>\n<li><code>[gathering_bell_agenda days=\"7\" limit=\"20\"]</code> — chronological agenda.</li>\n<li><code>[gathering_bell_upcoming limit=\"5\" days=\"30\"]</code> — upcoming events.</li>\n</ul>\n<p>Use the built-in shortcode generator for additional settings. Shortcode identifiers are English in both languages. The interface follows WordPress language settings; event titles and locations are not translated.</p>\n</p>\n<h4>\nWhich external services does the plugin use?\n</h4>\n<p>\n<p>Google Calendar API is required for synchronization. When configured by an administrator, the server sends a signed OAuth assertion to https://oauth2.googleapis.com/token and fetches calendar data from https://www.googleapis.com/calendar/v3/ using the administrator-provided service account. The scope is calendar.events.readonly and the calendar role must be reader. The Google service processes the authentication assertion and calendar requests; see <a href=\"https://developers.google.com/terms\" rel=\"nofollow ugc\">Google API terms</a> and <a href=\"https://policies.google.com/privacy\" rel=\"nofollow ugc\">Google privacy policy</a>. No telemetry or third-party intermediary is used. FullCalendar assets are served locally.</p>\n</p>\n<h4>\nWhat data is published?\n</h4>\n<p>\n<p>The API requests event titles, dates, locations, identifiers, status, visibility and event type. Private, confidential, non-confirmed and non-default events are excluded. Public responses include title, start/end, all-day status, location, an opaque identifier and formatted labels. Descriptions, guests, organizer data, attachments, keys and tokens are not published. The key stays on the server. WordPress may retain a local snapshot, a temporary access token and synchronization diagnostics. Expired tokens and older records can remain in storage or backups until overwritten or cleared. Protect backups. Event titles and locations may contain personal data. The WordPress privacy policy editor offers suggested text for the site operator to review and adapt. Public REST endpoints are intentionally unauthenticated; CORS is not authentication. Already received data cannot be recalled. No GDPR compliance claim is made.</p>\n</p>\n<h4>\nHow should I configure caching?\n</h4>\n<p>\n<p>Dynamic mode loads events via same-origin REST. Exclude /wp-json/the-gathering-bell/v1/*, equivalent rest_route requests and admin-post.php (public fallback) from caches/CDNs. Verify no-store. Exclude pages containing server-rendered event data from page caches. Purge page and asset caches after changing settings or upgrading. The plugin uses its own local event cache; native WP-Cron, manual and on-demand synchronization are supported. A valid public list request can trigger a bounded refresh when on-demand synchronization is enabled. The /info route reads status without triggering a refresh. Temporary Google failures can retain the last valid snapshot until its original expiry. An observed revocation suppresses the snapshot for that request. If invalidation cannot be saved, other requests may still see the previous snapshot until its original expiry or a later confirmed invalidation. JavaScript removes expired displayed data, but static HTML without JavaScript cannot do so. Apply appropriate host-level rate limits to public REST/fallback requests if needed, without caching those responses.</p>\n</p>\n<h4>\nWhat happens when I update The Gathering Bell?\n</h4>\n<p>\n<p>The plugin preserves its existing settings and canonical shortcodes. Back up the site before upgrading. Other plugins’ settings, cron tasks and content are left untouched.</p>\n</p>\n<h4>\nWhy are my settings still present after deleting and reinstalling the plugin?\n</h4>\n<p>\n<p>The native WordPress deletion dialog may warn that plugin data will be deleted even though The Gathering Bell retains its settings by default. Deactivation and uninstall clear the plugin&#8217;s temporary data and schedule, subject to synchronization safety checks. To explicitly remove local settings on a single-site installation, back up first, deactivate, wait for synchronization to finish (at least 120 seconds if uncertain), add <code>define('GATHERING_BELL_DELETE_DATA_ON_UNINSTALL', true);</code> to wp-config.php before deleting the plugin, then remove the constant. An active synchronization lock prevents uninstall cleanup; reinstall, deactivate, wait and retry if necessary. Network-wide cleanup is not supported.</p>\n<p>The plugin never deletes the Google credential file, Google Calendar events, wp-config.php or other plugins’ settings. For a clean setup, use a fresh staging installation without existing The Gathering Bell settings or a calendar ID constant.</p>\n</p>\n<h4>\nWhere can I find source code and documentation?\n</h4>\n<p>\n<p>Project source, full English and Portuguese guides, development tests, dependency audit and security reporting information: <a href=\"https://github.com/miguelbraga/the-gathering-bell\" rel=\"nofollow ugc\">GitHub</a>.</p>\n<p>FullCalendar Standard 7.1.5 is bundled locally under MIT. <a href=\"https://github.com/fullcalendar/fullcalendar/tree/v7.1.5\" rel=\"nofollow ugc\">Upstream source</a> and <a href=\"https://github.com/fullcalendar/fullcalendar/releases/tag/v7.1.5\" rel=\"nofollow ugc\">release</a>. Exact source/package references and original notices for identified runtime dependencies are in THIRD-PARTY-NOTICES.txt. Translation sources are included in languages/. The plugin is licensed GPL-2.0-or-later. Independent reproduction of the compiled upstream bundle and comprehensive security/accessibility certification are not claimed.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.1</h4>\n<ul>\n<li>Harden calendar configuration, credentials, administrative methods and CORS.</li>\n<li>Coordinate publication and revocation across concurrent workers.</li>\n<li>Add bilingual privacy guidance. Replace legacy shortcodes with the documented canonical tags.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First stable version, with calendar, agenda, upcoming events and read-only Google Calendar integration.</li>\n<li>Correct Portuguese MO compatibility with WordPress 6.4.</li>\n<li>Include audited third-party notices and bilingual documentation.</li>\n<li>Improve responsive list layout and spacing across all five themes.</li>\n<li>Provide canonical shortcode and REST interfaces.</li>\n</ul>\n"
+    },
+    "short_description": "Publish Catholic pastoral calendars and community events from a privately shared Google Calendar.",
+    "description": "<p>The Gathering Bell is an independent open-source plugin by Miguel Braga for Catholic parishes and ecclesial communities. Staff manage events in Google Calendar; the plugin publishes a dedicated calendar on WordPress. It is not an official product of the Catholic Church, Google or WordPress.</p>\n<ul>\n<li>Monthly, weekly, daily and list views, plus chronological agenda and upcoming events shortcodes.</li>\n<li>Five locally bundled FullCalendar themes and 18 theme/palette combinations; responsive layout for narrow containers.</li>\n<li>Read-only Google service account access, native WP-Cron, local cache and manual/on-demand synchronization.</li>\n<li>Dynamic REST loading or server rendering; optional last successful synchronization and freshness status.</li>\n<li>English and Portuguese (Portugal), selected by WordPress.</li>\n</ul>\n<p>Use a separate publication calendar, privately shared with a dedicated reader service account. Never connect an internal pastoral calendar containing private information. Only enter events intended for publication. Test with fictitious data on a staging site first.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/the-gathering-bell.1.0.1.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-1.png?rev=3888775",
+            "caption": "Monthly pastoral calendar with fictional community events."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-2.png?rev=3888775",
+            "caption": "Weekly calendar with timed events and an all-day event."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-3.png?rev=3888775",
+            "caption": "Responsive mobile list view, grouping events by date."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-4.png?rev=3888775",
+            "caption": "Event details with date, time and location."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-5.png?rev=3888775",
+            "caption": "General settings and Google Calendar configuration."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-6.png?rev=3888775",
+            "caption": "Calendar themes and appearance customization."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-7.png?rev=3888775",
+            "caption": "Built-in shortcode generator."
+        },
+        {
+            "src": "https://ps.w.org/the-gathering-bell/assets/screenshot-8.png?rev=3888775",
+            "caption": "Synchronization diagnostics."
+        }
+    ],
+    "tags": {
+        "calendar": "calendar",
+        "catholic": "catholic",
+        "church": "church",
+        "events": "events",
+        "google-calendar": "google calendar"
+    },
+    "stable_tag": "1.0.1",
+    "versions": {
+        "1.0.1": "https://downloads.wordpress.org/plugin/the-gathering-bell.1.0.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/the-gathering-bell.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/the-gathering-bell/assets/banner-772x250.png?rev=3888775",
+        "high": "https://ps.w.org/the-gathering-bell/assets/banner-1544x500.png?rev=3888775"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/the-gathering-bell/assets/icon-128x128.png?rev=3888775",
+        "2x": "https://ps.w.org/the-gathering-bell/assets/icon-256x256.png?rev=3888775"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
