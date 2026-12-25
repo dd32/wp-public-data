@@ -1,0 +1,77 @@
+{
+    "name": "Auto Updates Status for MainWP",
+    "slug": "auto-updates-status-for-mainwp",
+    "version": "1.1.1",
+    "author": "<a href=\"https://profiles.wordpress.org/proadmin/\">ProAdmin LLC</a>",
+    "author_profile": "https://profiles.wordpress.org/proadmin/",
+    "contributors": {
+        "proadmin": {
+            "profile": "https://profiles.wordpress.org/proadmin/",
+            "avatar": "https://secure.gravatar.com/avatar/7bcf648d4b1fa7c7153ab568f127e82fc5bacab78c529f5bca38e3aab2a823f6?s=96&d=monsterid&r=g",
+            "display_name": "ProAdmin LLC"
+        }
+    },
+    "requires": "6.2",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "mainwp"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/auto-updates-status-for-mainwp/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-25 19:41:00",
+    "added": "2026-12-25",
+    "homepage": "https://github.com/proadmin/mainwp-auto-updates-status",
+    "sections": {
+        "description": "<p>Widget (MainWP &gt; Operations), four views from the widget menu:</p>\n<ul>\n<li>Status: running / scheduled / overdue / disabled, next run, last run result, schedule, update delay, enabled update types, trusted plugin and theme counts, and a live progress bar while a run is in progress (auto-refreshes every 60 seconds).</li>\n<li>Latest Run: every update in the most recent run with old and new version and result (updated, failed, rolled back, with the error on hover).</li>\n<li>Run History: the last 10 runs with updated and failed counts.</li>\n<li>Recent Failures: failed updates across all runs.</li>\n</ul>\n<p>The extension page (Add-ons &gt; Auto Updates Status for MainWP) shows the full paginated run history, per-run details, and a history retention setting (default 90 days).</p>\n<h3>Documentation</h3>\n<ul>\n<li>docs/installation-guide.pdf &#8211; installing, enabling the widget, updating and removing.</li>\n<li>docs/user-guide.pdf &#8211; using the widget and history page.</li>\n<li>LICENSE.txt &#8211; the GNU General Public License, version 2.</li>\n</ul>\n<h3>How it works</h3>\n<p>MainWP keeps only the latest run&#8217;s results (option mainwp_updates_report_storage) and clears them when the next run starts. This extension copies each result into its own tables (wp_mainwp_aus_runs, wp_mainwp_aus_items) the moment MainWP saves it, so history builds up from activation onward. Nothing in MainWP is modified. On activation it imports the latest run&#8217;s results and up to ~20 previous run start times (start times only, MainWP does not keep their details).</p>\n<p>Tested with MainWP Dashboard 6.3.</p>\n<h3>Known limitations</h3>\n<ul>\n<li>Live progress and each run&#8217;s site count use the same per-site start time that MainWP&#8217;s batch updates use. If a batch update is started while an automatic run is in progress, the progress bar drops and that run&#8217;s site count is too low. A batch update also holds MainWP&#8217;s cron, so the widget can show Overdue until it finishes.</li>\n<li>On WordPress multisite, activation and uninstall only act on the current site.</li>\n<li>If the extension is not loaded when MainWP finishes a run (for example, it was deactivated during the run), the run is closed the next time the widget or history page is viewed, without an end time or duration.</li>\n</ul>\n<h3>Hooks</h3>\n<ul>\n<li>mainwp_aus_capability (filter, string) &#8211; WordPress capability required to see the widget and history. Default manage_options.</li>\n<li>mainwp_aus_can_view (filter, bool) &#8211; final yes/no on who can see the widget and history.</li>\n<li>mainwp_aus_refresh_interval (filter, int seconds, 0 disables) &#8211; live refresh while running.</li>\n<li>mainwp_aus_widget_title (filter, string).</li>\n<li>mainwp_aus_run_finished (action, $run_start, $status) &#8211; fires when a run is recorded as finished.</li>\n</ul>\n<h3>Copyright</h3>\n<p>Auto Updates Status for MainWP is Copyright (c) 2026 ProAdmin (https://proadmin.com).<br />\nReleased under the GNU General Public License v2 or later.</p>\n",
+        "changelog": "<h4>1.1.1</h4>\n<ul>\n<li>Tested up to WordPress 7.2.</li>\n</ul>\n<h4>1.1.0</h4>\n<ul>\n<li>Renamed from &#8220;MainWP Auto Updates Status Extension&#8221; to &#8220;Auto Updates Status for MainWP&#8221; to meet the WordPress.org plugin naming guidelines. The plugin folder and text domain are now auto-updates-status-for-mainwp.</li>\n<li>The plugin now declares MainWP Dashboard as a required plugin (WordPress 6.5+).</li>\n<li>Removed the load_plugin_textdomain() call; WordPress loads translations automatically.</li>\n<li>Readme: added tags, shortened the summary and removed the donate link.</li>\n</ul>\n<h4>1.0.3</h4>\n<ul>\n<li>Fix: a run could stay &#8220;Running&#8221; forever if the extension missed the end of the run. Such runs are now closed automatically.</li>\n<li>Fix: returning 0 from mainwp_aus_refresh_interval now turns off live refresh.</li>\n<li>Fix: the import of MainWP&#8217;s existing results now also runs on reactivation, and when MainWP is activated after this extension. Runs already recorded are not duplicated.</li>\n<li>Fix: very long error messages could stop an update result from being saved. Errors are now capped at 2,000 characters, and names are shortened without breaking accented or non-Latin characters.</li>\n<li>Fix: imported failures now show the run&#8217;s time instead of the activation time.</li>\n<li>Fix: the retention setting is capped before old runs are removed, and saving settings now uses the same access check as viewing the page.</li>\n<li>Performance: the extension&#8217;s options are now autoloaded, saving one database query per page load. The widget also runs fewer queries.</li>\n<li>&#8220;Sites Changed&#8221; is renamed &#8220;Sites with Updates&#8221;.</li>\n</ul>\n<h4>1.0.2</h4>\n<ul>\n<li>Plugin site link now opens the GitHub repository; author link now opens proadmin.com.</li>\n</ul>\n<h4>1.0.1</h4>\n<ul>\n<li>Security: all database queries now pass table names through $wpdb-&gt;prepare with %i placeholders.</li>\n<li>Security: the widget and history page now require the manage_options capability as well as MainWP access.</li>\n<li>New: mainwp_aus_capability filter to change the required capability.</li>\n<li>Plugin zip now includes the GPL licence and the user and installation guides.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
+    },
+    "short_description": "Shows the status, schedule, live progress and history of MainWP&#39;s Advanced Automatic Updates in a widget on the MainWP Operations page.",
+    "description": "<p>Widget (MainWP &gt; Operations), four views from the widget menu:</p>\n<ul>\n<li>Status: running / scheduled / overdue / disabled, next run, last run result, schedule, update delay, enabled update types, trusted plugin and theme counts, and a live progress bar while a run is in progress (auto-refreshes every 60 seconds).</li>\n<li>Latest Run: every update in the most recent run with old and new version and result (updated, failed, rolled back, with the error on hover).</li>\n<li>Run History: the last 10 runs with updated and failed counts.</li>\n<li>Recent Failures: failed updates across all runs.</li>\n</ul>\n<p>The extension page (Add-ons &gt; Auto Updates Status for MainWP) shows the full paginated run history, per-run details, and a history retention setting (default 90 days).</p>\n<h3>Documentation</h3>\n<ul>\n<li>docs/installation-guide.pdf &#8211; installing, enabling the widget, updating and removing.</li>\n<li>docs/user-guide.pdf &#8211; using the widget and history page.</li>\n<li>LICENSE.txt &#8211; the GNU General Public License, version 2.</li>\n</ul>\n<h3>How it works</h3>\n<p>MainWP keeps only the latest run&#8217;s results (option mainwp_updates_report_storage) and clears them when the next run starts. This extension copies each result into its own tables (wp_mainwp_aus_runs, wp_mainwp_aus_items) the moment MainWP saves it, so history builds up from activation onward. Nothing in MainWP is modified. On activation it imports the latest run&#8217;s results and up to ~20 previous run start times (start times only, MainWP does not keep their details).</p>\n<p>Tested with MainWP Dashboard 6.3.</p>\n<h3>Known limitations</h3>\n<ul>\n<li>Live progress and each run&#8217;s site count use the same per-site start time that MainWP&#8217;s batch updates use. If a batch update is started while an automatic run is in progress, the progress bar drops and that run&#8217;s site count is too low. A batch update also holds MainWP&#8217;s cron, so the widget can show Overdue until it finishes.</li>\n<li>On WordPress multisite, activation and uninstall only act on the current site.</li>\n<li>If the extension is not loaded when MainWP finishes a run (for example, it was deactivated during the run), the run is closed the next time the widget or history page is viewed, without an end time or duration.</li>\n</ul>\n<h3>Hooks</h3>\n<ul>\n<li>mainwp_aus_capability (filter, string) &#8211; WordPress capability required to see the widget and history. Default manage_options.</li>\n<li>mainwp_aus_can_view (filter, bool) &#8211; final yes/no on who can see the widget and history.</li>\n<li>mainwp_aus_refresh_interval (filter, int seconds, 0 disables) &#8211; live refresh while running.</li>\n<li>mainwp_aus_widget_title (filter, string).</li>\n<li>mainwp_aus_run_finished (action, $run_start, $status) &#8211; fires when a run is recorded as finished.</li>\n</ul>\n<h3>Copyright</h3>\n<p>Auto Updates Status for MainWP is Copyright (c) 2026 ProAdmin (https://proadmin.com).<br />\nReleased under the GNU General Public License v2 or later.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/auto-updates-status-for-mainwp.1.1.1.zip",
+    "upgrade_notice": {
+        "1.1.1": "<p>Confirms compatibility with WordPress 7.2. No functional changes.</p>",
+        "1.1.0": "<p>The plugin folder has a new name. To keep your history, deactivate the old &quot;MainWP Auto Updates Status Extension&quot; and remove its folder (wp-content/plugins/mainwp-auto-updates-status) by FTP or your host&#039;s file manager. Do not use Delete on the Plugins page, because that erases the history. Then install and activate this version.</p>"
+    },
+    "screenshots": [],
+    "tags": {
+        "auto-updates": "auto updates",
+        "automatic-updates": "Automatic updates",
+        "dashboard-widget": "dashboard widget",
+        "mainwp": "MainWP",
+        "update-history": "update history"
+    },
+    "stable_tag": "1.1.1",
+    "versions": {
+        "1.1.1": "https://downloads.wordpress.org/plugin/auto-updates-status-for-mainwp.1.1.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/auto-updates-status-for-mainwp.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "default": "https://s.w.org/plugins/geopattern-icon/auto-updates-status-for-mainwp.svg"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
