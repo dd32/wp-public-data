@@ -1,0 +1,76 @@
+{
+    "name": "Fehlfrei Kassenwache – Checkout Monitor",
+    "slug": "fehlfrei-kassenwache",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/chenjiawen/\">chenjiawen</a>",
+    "author_profile": "https://profiles.wordpress.org/chenjiawen/",
+    "contributors": {
+        "chenjiawen": {
+            "profile": "https://profiles.wordpress.org/chenjiawen/",
+            "avatar": "https://secure.gravatar.com/avatar/b70fcfb473179dc191b1623f9de9c953721cde5745ce61e550ce113c34f9d3f8?s=96&d=monsterid&r=g",
+            "display_name": "chenjiawen"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/fehlfrei-kassenwache/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-27 01:13:00",
+    "added": "2026-12-27",
+    "homepage": "https://wordpress.org/plugins/fehlfrei-kassenwache/",
+    "sections": {
+        "description": "<p>A broken checkout is silent: the shop still looks fine, plugins still update happily — but nobody can buy anything. Most often it breaks through an update of WooCommerce, a plugin or the theme, and the owner finds out when sales stop.</p>\n<p><strong>Fehlfrei Kassenwache</strong> places a real test order on a schedule, exactly the way an anonymous visitor does — through the Store API, without an account and without logging in. When the order fails, you get an email. When it works again after a failure, you get another email. The test order is cancelled immediately and deleted, so the shop stays clean.</p>\n<p><strong>What it tests</strong></p>\n<ul>\n<li>The Store API session, the cart and the checkout of your shop, end to end.</li>\n<li>With cash-on-delivery style payment methods (cash on delivery, bank transfer, cheque) nothing is charged at order time.</li>\n<li>The test order carries a note and, if kept, is easy to recognize.</li>\n</ul>\n<p><strong>The test stays invisible</strong></p>\n<ul>\n<li>The requests of the test carry a secret token of your installation. In such a request no email leaves the shop: WooCommerce does not send &#8220;new order&#8221; or &#8220;cancelled order&#8221; emails about the test order, and neither does the cancellation afterwards.</li>\n<li>The test order carries the mark <code>_fehlfrei_kassenwache_test</code>, so plugins that react to new orders can skip it (see the FAQ).</li>\n<li>Only the alerts go out: one email when the checkout breaks, one when it works again.</li>\n</ul>\n<p><strong>Privacy</strong></p>\n<p>Everything runs on your own server. The test order is placed from your shop to your shop; no data leaves it, and there is no connection to an outside service.</p>\n<p><strong>How to set up</strong></p>\n<ol>\n<li>Under <em>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Fehlfrei Kassenwache</em>, switch the scheduled test on.</li>\n<li>Choose how often: every 6 hours, daily or weekly.</li>\n<li>Automatic is usually right for the product and the payment method: the cheapest published product (virtual first) and cash on delivery or a similar free-of-charge method.</li>\n</ol>\n<p>Wichtig für deutsche Shop-Betreiber: Der Testlauf erzeugt echte Bestellungen über die Store API und bricht sie sofort ab (Standard) — Zahlungen mit Nachnahme, Banküberweisung oder Scheck werden zu keinem Zeitpunkt ausgelöst. Über die Testbestellung verschickt WooCommerce keine E-Mails; alle Benachrichtigungen und Daten bleiben auf Ihrem eigenen Server.</p>\n<p>From the maker of <a href=\"https://wordpress.org/plugins/fehlfrei-e-rechnung-for-woocommerce/\" rel=\"ugc\">Fehlfrei – E-Rechnung for WooCommerce</a>, the e-invoice plugin for German shops.</p>\n",
+        "installation": "<ol>\n<li>Install and activate the plugin.</li>\n<li>Under <em>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Fehlfrei Kassenwache</em>, switch the scheduled test on and save.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWill customers see the test order?\n</h4>\n<p>\n<p>No. The order goes through the same API a customer uses, but it is cancelled and deleted right after it is placed, and it carries a note that says it is a test order.</p>\n</p>\n<h4>\nDo I get order emails about the test order?\n</h4>\n<p>\n<p>No. The requests of the test carry a secret token; in such a request no email is sent, and the cancellation is silent as well. You only get the alert emails of the plugin.</p>\n</p>\n<h4>\nWhat about plugins that react to new orders?\n</h4>\n<p>\n<p>A plugin that exports orders, books them or creates documents sees the test order like any other order while it exists. The order carries the meta field <code>_fehlfrei_kassenwache_test</code> with the value 1 from its first moment, so such plugins can skip it:</p>\n<pre><code>if ( $order-&gt;get_meta( '_fehlfrei_kassenwache_test' ) ) { return; }\n</code></pre>\n</p>\n<h4>\nDoes the test charge anything?\n</h4>\n<p>\n<p>No. The order is placed with a payment method that does not charge at order time: cash on delivery, bank transfer or cheque. The plugin picks one automatically; you can choose it yourself in the settings.</p>\n</p>\n<h4>\nWhat happens when the checkout is broken?\n</h4>\n<p>\n<p>You get an email with the step that failed and what the shop answered. When a later test works again, you get an all-clear email.</p>\n</p>\n<h4>\nDoes it work with the block checkout and the classic checkout?\n</h4>\n<p>\n<p>Yes. The test goes through the Store API of WooCommerce 8.6 or later, which the block checkout uses. On a WooCommerce that cannot hold the cart between two Store API requests (the 8.x token sessions), the test falls back to the classic checkout form.</p>\n</p>\n<h4>\nDoes it send data anywhere?\n</h4>\n<p>\n<p>No. The test runs on your server, the order goes from your shop to your shop, and the alert emails go from your shop to your inbox.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>First release: scheduled checkout test, alert and all-clear emails, dashboard widget. The test order is silent for the shop owner and marked for other plugins.</li>\n</ul>\n"
+    },
+    "short_description": "Places a scheduled real test order through the Store API and alerts you by email when the checkout breaks. Everything runs on your own server.",
+    "description": "<p>A broken checkout is silent: the shop still looks fine, plugins still update happily — but nobody can buy anything. Most often it breaks through an update of WooCommerce, a plugin or the theme, and the owner finds out when sales stop.</p>\n<p><strong>Fehlfrei Kassenwache</strong> places a real test order on a schedule, exactly the way an anonymous visitor does — through the Store API, without an account and without logging in. When the order fails, you get an email. When it works again after a failure, you get another email. The test order is cancelled immediately and deleted, so the shop stays clean.</p>\n<p><strong>What it tests</strong></p>\n<ul>\n<li>The Store API session, the cart and the checkout of your shop, end to end.</li>\n<li>With cash-on-delivery style payment methods (cash on delivery, bank transfer, cheque) nothing is charged at order time.</li>\n<li>The test order carries a note and, if kept, is easy to recognize.</li>\n</ul>\n<p><strong>The test stays invisible</strong></p>\n<ul>\n<li>The requests of the test carry a secret token of your installation. In such a request no email leaves the shop: WooCommerce does not send &#8220;new order&#8221; or &#8220;cancelled order&#8221; emails about the test order, and neither does the cancellation afterwards.</li>\n<li>The test order carries the mark <code>_fehlfrei_kassenwache_test</code>, so plugins that react to new orders can skip it (see the FAQ).</li>\n<li>Only the alerts go out: one email when the checkout breaks, one when it works again.</li>\n</ul>\n<p><strong>Privacy</strong></p>\n<p>Everything runs on your own server. The test order is placed from your shop to your shop; no data leaves it, and there is no connection to an outside service.</p>\n<p><strong>How to set up</strong></p>\n<ol>\n<li>Under <em>Settings <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Fehlfrei Kassenwache</em>, switch the scheduled test on.</li>\n<li>Choose how often: every 6 hours, daily or weekly.</li>\n<li>Automatic is usually right for the product and the payment method: the cheapest published product (virtual first) and cash on delivery or a similar free-of-charge method.</li>\n</ol>\n<p>Wichtig für deutsche Shop-Betreiber: Der Testlauf erzeugt echte Bestellungen über die Store API und bricht sie sofort ab (Standard) — Zahlungen mit Nachnahme, Banküberweisung oder Scheck werden zu keinem Zeitpunkt ausgelöst. Über die Testbestellung verschickt WooCommerce keine E-Mails; alle Benachrichtigungen und Daten bleiben auf Ihrem eigenen Server.</p>\n<p>From the maker of <a href=\"https://wordpress.org/plugins/fehlfrei-e-rechnung-for-woocommerce/\" rel=\"ugc\">Fehlfrei – E-Rechnung for WooCommerce</a>, the e-invoice plugin for German shops.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/fehlfrei-kassenwache.1.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "checkout": "checkout",
+        "monitoring": "monitoring",
+        "shop-health": "shop health",
+        "test-order": "test order",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/fehlfrei-kassenwache.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/fehlfrei-kassenwache.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "default": "https://s.w.org/plugins/geopattern-icon/fehlfrei-kassenwache.svg"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
