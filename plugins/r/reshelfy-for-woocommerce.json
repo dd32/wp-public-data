@@ -1,0 +1,105 @@
+{
+    "name": "Reshelfy &#8211; Sell Returned Items for WooCommerce",
+    "slug": "reshelfy-for-woocommerce",
+    "version": "1.0.1",
+    "author": "<a href=\"https://profiles.wordpress.org/munizasultan/\">munizasultan</a>",
+    "author_profile": "https://profiles.wordpress.org/munizasultan/",
+    "contributors": {
+        "munizasultan": {
+            "profile": "https://profiles.wordpress.org/munizasultan/",
+            "avatar": "https://secure.gravatar.com/avatar/7e223af1551b8344762571df017b4bb4d2fbc0298f31ef5fb6a579a82e28a7cc?s=96&d=monsterid&r=g",
+            "display_name": "munizasultan"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "8.0",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/reshelfy-for-woocommerce/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-29 10:06:00",
+    "added": "2026-12-27",
+    "homepage": "",
+    "sections": {
+        "description": "<p><strong>Reshelfy</strong> lets store admins record returned or open-box units with a condition grade, price and note, then sell them from the original product page at a discount.</p>\n<p>There are no separate pages and no duplicate products in your catalog. Customers see a small &#8220;More buying options&#8221; link under the product summary and click it to see the available return items.</p>\n<p>Return items work for both simple and variable products. For a variable product, pick the exact variation a returned unit belongs to, and its attributes (color, size and so on) carry over automatically.</p>\n<h4>How it works</h4>\n<ol>\n<li>Open any product in your WooCommerce admin.</li>\n<li>In the <strong>Reshelfy &#8211; Return Items</strong> box, add a returned unit with its condition, price and note. For a variable product, pick which variation the unit is.</li>\n<li>The return item appears on the product page behind a &#8220;More buying options&#8221; toggle.</li>\n<li>Customers add it to the cart and check out as usual.</li>\n<li>When its stock reaches zero, the item drops out of the panel automatically.</li>\n</ol>\n<h4>Features</h4>\n<ul>\n<li>Four condition grades: Like New, Very Good, Good, Acceptable</li>\n<li>A condition note per return item, shown to customers</li>\n<li>A separate price per return item, which can never be set above the original product&#8217;s price</li>\n<li>Works with variable products: pick the exact variation, and its attributes are copied onto the return item</li>\n<li>A collapsible panel at the bottom of the product summary, so it never gets in the way</li>\n<li>Stock management: an item hides itself when sold out</li>\n<li>Readable SKUs based on the original product, e.g. TSHIRT-RED-R1</li>\n<li>Return items follow the original product: unpublished when it&#8217;s trashed, deleted when it&#8217;s deleted</li>\n<li>Return items are hidden from the catalog, search and REST API</li>\n<li>The condition is shown in the cart, on orders and in emails</li>\n<li>Theming-friendly: CSS custom properties and developer filters (see below)</li>\n<li>Translation-ready</li>\n<li>Clean uninstall: removes all plugin data when deleted</li>\n</ul>\n<p>Reshelfy is an independent plugin. It is not affiliated with, or endorsed by, WooCommerce or Automattic.</p>\n<h3>Hooks &amp; Filters</h3>\n<pre><code>reshelfy_conditions - filters the list of condition grades. Receives an array of `key =&gt; label`. The built-in keys are `like_new`, `very_good`, `good` and `acceptable`.\n</code></pre>\n<p>Example: rename a grade, add one and remove one:</p>\n<pre><code>add_filter( 'reshelfy_conditions', function ( $conditions ) {\n    $conditions['like_new']    = 'Open box';     // rename\n    $conditions['refurbished'] = 'Refurbished';  // add\n    unset( $conditions['acceptable'] );          // remove\n    return $conditions;\n} );\n</code></pre>\n<p>Keys may use lowercase letters, numbers and underscores. The key is what is saved on each return item, so change labels freely, but keep a key once items use it. Removing a condition only stops it being offered for new return items: existing items keep it, and its label, until you edit them.</p>\n<pre><code>reshelfy_sku_prefix - filters the letters before the running number in a return item's SKU. Default `R`. Receives the prefix and the original product.\n\nreshelfy_return_item_sku - filters the full SKU of a new return item. Receives the proposed SKU, the original product, the condition key and the running number. An empty or already-used SKU is ignored.\n</code></pre>\n<p>Example: SKUs like <code>TSHIRT-RED-OB1</code> for open-box stock:</p>\n<pre><code>add_filter( 'reshelfy_sku_prefix', function () { return 'OB'; } );\n\nreshelfy_panel_label - filters the text on the toggle that opens the panel. Default \"More buying options\". Receives the label and the product (or, for a variable product, the selected variation).\n</code></pre>\n<p>Example: <code>add_filter( 'reshelfy_panel_label', function () { return 'Open-box deals'; } );</code></p>\n<pre><code>reshelfy_panel_subtitle - filters the text shown above the list of return items. Receives the default text and the product (or, for a variable product, the selected variation).\n</code></pre>\n<p>Example: <code>add_filter( 'reshelfy_panel_subtitle', function () { return 'Checked, graded and ready to ship.'; } );</code></p>\n<pre><code>reshelfy_load_frontend_styles - return `false` to stop the plugin's stylesheet from loading. The panel's JavaScript still loads, since the toggle needs it.\n</code></pre>\n<p>Example: <code>add_filter( 'reshelfy_load_frontend_styles', '__return_false' );</code></p>\n<p>CSS custom properties, declared on <code>.reshelfy-panel</code>: <code>--reshelfy-accent</code>, <code>--reshelfy-accent-hover</code>, <code>--reshelfy-radius</code>, <code>--reshelfy-item-radius</code>, <code>--reshelfy-border-color</code>, <code>--reshelfy-item-border-color</code>, <code>--reshelfy-bg</code>, <code>--reshelfy-item-bg</code>, <code>--reshelfy-text-muted</code>, <code>--reshelfy-price-color</code>, <code>--reshelfy-badge-bg</code>, <code>--reshelfy-badge-color</code>.</p>\n<p>Example:</p>\n<pre><code>.reshelfy-panel { --reshelfy-accent: #d4af37; --reshelfy-radius: 0; }\n</code></pre>\n",
+        "installation": "<ol>\n<li>Install and activate WooCommerce 8.0 or higher.</li>\n<li>In WordPress, go to <strong>Plugins &gt; Add New</strong>, search for &#8220;Reshelfy&#8221;, then install and activate it. Or upload the plugin folder to <code>/wp-content/plugins/</code> and activate it from the <strong>Plugins</strong> screen.</li>\n<li>Open any product and use the <strong>Reshelfy &#8211; Return Items</strong> box to add your first return item.</li>\n</ol>\n",
+        "faq": "\n<h4>\nDo return items appear in my shop or search results?\n</h4>\n<p>\n<p>No. Return items are hidden from the catalog, search and REST API. They only appear on the original product&#8217;s page.</p>\n</p>\n<h4>\nWhat happens when a return item sells out?\n</h4>\n<p>\n<p>It drops out of the &#8220;More buying options&#8221; panel automatically once stock reaches zero.</p>\n</p>\n<h4>\nCan I have several return items for one product?\n</h4>\n<p>\n<p>Yes. Add as many as you have returned units, each with its own condition, price, note and stock quantity.</p>\n</p>\n<h4>\nCan I add a return item for a specific variation?\n</h4>\n<p>\n<p>Yes. On a variable product, a variation picker lets you choose exactly which variation the returned unit is.</p>\n</p>\n<h4>\nWhat happens if I delete the original product?\n</h4>\n<p>\n<p>Return items follow the product they belong to. Move the product to the trash and its return items are unpublished, so they can&#8217;t be bought. Restore it and they come back. Delete it permanently, or delete a single variation, and its return items are deleted too. Past orders are not affected.</p>\n</p>\n<h4>\nHow are return item SKUs created?\n</h4>\n<p>\n<p>Each return item gets the original product&#8217;s SKU plus a running number, for example <code>TSHIRT-RED-R1</code>, <code>TSHIRT-RED-R2</code>. Products without a SKU use their ID instead, for example <code>123-R1</code>. Developers can change the <code>R</code> with the <code>reshelfy_sku_prefix</code> filter, or build the whole SKU with <code>reshelfy_return_item_sku</code> (see Hooks &amp; Filters below).</p>\n</p>\n<h4>\nCan I change the condition grades?\n</h4>\n<p>\n<p>Developers can use the <code>reshelfy_conditions</code> filter (see Hooks &amp; Filters below).</p>\n</p>\n<h4>\nCan a return item&#8217;s price be higher than the original product?\n</h4>\n<p>\n<p>No. This is checked in the admin form and again on the server.</p>\n</p>\n<h4>\nWill it work with my theme?\n</h4>\n<p>\n<p>Reshelfy hooks into the standard <code>woocommerce_single_product_summary</code> action, so it works with any theme that uses WooCommerce&#8217;s default product page. Page builders that replace the product page template entirely, and the fully block-based product template, may skip that hook.</p>\n</p>\n<h4>\nCan I change the &#8220;More buying options&#8221; text?\n</h4>\n<p>\n<p>Yes, with the <code>reshelfy_panel_label</code> filter (see Hooks &amp; Filters below). Translation plugins such as Loco Translate can also change it without code.</p>\n</p>\n<h4>\nCan I restyle the panel?\n</h4>\n<p>\n<p>Yes. All markup uses <code>reshelfy-</code> prefixed classes, and the panel exposes CSS custom properties for quick reskinning. See Hooks &amp; Filters below.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.1</h4>\n<ul>\n<li>Fix: return items no longer appear in the WooCommerce REST API product list (<code>/wc/v3/products</code>).</li>\n<li>Fix: trashing a variable product now also unpublishes the return items of its variations, and restoring it publishes them again.</li>\n<li>Fix: safer handling of products in the variation picker and when copying a variation&#8217;s attributes.</li>\n<li>Tweak: tidied how the plugin hooks into product list filtering and search (no visible change).</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>Initial release.</li>\n</ul>\n"
+    },
+    "short_description": "Turn returned products into new sales. List open-box and used items directly on the original product page.",
+    "description": "<p><strong>Reshelfy</strong> lets store admins record returned or open-box units with a condition grade, price and note, then sell them from the original product page at a discount.</p>\n<p>There are no separate pages and no duplicate products in your catalog. Customers see a small &#8220;More buying options&#8221; link under the product summary and click it to see the available return items.</p>\n<p>Return items work for both simple and variable products. For a variable product, pick the exact variation a returned unit belongs to, and its attributes (color, size and so on) carry over automatically.</p>\n<h4>How it works</h4>\n<ol>\n<li>Open any product in your WooCommerce admin.</li>\n<li>In the <strong>Reshelfy &#8211; Return Items</strong> box, add a returned unit with its condition, price and note. For a variable product, pick which variation the unit is.</li>\n<li>The return item appears on the product page behind a &#8220;More buying options&#8221; toggle.</li>\n<li>Customers add it to the cart and check out as usual.</li>\n<li>When its stock reaches zero, the item drops out of the panel automatically.</li>\n</ol>\n<h4>Features</h4>\n<ul>\n<li>Four condition grades: Like New, Very Good, Good, Acceptable</li>\n<li>A condition note per return item, shown to customers</li>\n<li>A separate price per return item, which can never be set above the original product&#8217;s price</li>\n<li>Works with variable products: pick the exact variation, and its attributes are copied onto the return item</li>\n<li>A collapsible panel at the bottom of the product summary, so it never gets in the way</li>\n<li>Stock management: an item hides itself when sold out</li>\n<li>Readable SKUs based on the original product, e.g. TSHIRT-RED-R1</li>\n<li>Return items follow the original product: unpublished when it&#8217;s trashed, deleted when it&#8217;s deleted</li>\n<li>Return items are hidden from the catalog, search and REST API</li>\n<li>The condition is shown in the cart, on orders and in emails</li>\n<li>Theming-friendly: CSS custom properties and developer filters (see below)</li>\n<li>Translation-ready</li>\n<li>Clean uninstall: removes all plugin data when deleted</li>\n</ul>\n<p>Reshelfy is an independent plugin. It is not affiliated with, or endorsed by, WooCommerce or Automattic.</p>\n<h3>Hooks &amp; Filters</h3>\n<pre><code>reshelfy_conditions - filters the list of condition grades. Receives an array of `key =&gt; label`. The built-in keys are `like_new`, `very_good`, `good` and `acceptable`.\n</code></pre>\n<p>Example: rename a grade, add one and remove one:</p>\n<pre><code>add_filter( 'reshelfy_conditions', function ( $conditions ) {\n    $conditions['like_new']    = 'Open box';     // rename\n    $conditions['refurbished'] = 'Refurbished';  // add\n    unset( $conditions['acceptable'] );          // remove\n    return $conditions;\n} );\n</code></pre>\n<p>Keys may use lowercase letters, numbers and underscores. The key is what is saved on each return item, so change labels freely, but keep a key once items use it. Removing a condition only stops it being offered for new return items: existing items keep it, and its label, until you edit them.</p>\n<pre><code>reshelfy_sku_prefix - filters the letters before the running number in a return item's SKU. Default `R`. Receives the prefix and the original product.\n\nreshelfy_return_item_sku - filters the full SKU of a new return item. Receives the proposed SKU, the original product, the condition key and the running number. An empty or already-used SKU is ignored.\n</code></pre>\n<p>Example: SKUs like <code>TSHIRT-RED-OB1</code> for open-box stock:</p>\n<pre><code>add_filter( 'reshelfy_sku_prefix', function () { return 'OB'; } );\n\nreshelfy_panel_label - filters the text on the toggle that opens the panel. Default \"More buying options\". Receives the label and the product (or, for a variable product, the selected variation).\n</code></pre>\n<p>Example: <code>add_filter( 'reshelfy_panel_label', function () { return 'Open-box deals'; } );</code></p>\n<pre><code>reshelfy_panel_subtitle - filters the text shown above the list of return items. Receives the default text and the product (or, for a variable product, the selected variation).\n</code></pre>\n<p>Example: <code>add_filter( 'reshelfy_panel_subtitle', function () { return 'Checked, graded and ready to ship.'; } );</code></p>\n<pre><code>reshelfy_load_frontend_styles - return `false` to stop the plugin's stylesheet from loading. The panel's JavaScript still loads, since the toggle needs it.\n</code></pre>\n<p>Example: <code>add_filter( 'reshelfy_load_frontend_styles', '__return_false' );</code></p>\n<p>CSS custom properties, declared on <code>.reshelfy-panel</code>: <code>--reshelfy-accent</code>, <code>--reshelfy-accent-hover</code>, <code>--reshelfy-radius</code>, <code>--reshelfy-item-radius</code>, <code>--reshelfy-border-color</code>, <code>--reshelfy-item-border-color</code>, <code>--reshelfy-bg</code>, <code>--reshelfy-item-bg</code>, <code>--reshelfy-text-muted</code>, <code>--reshelfy-price-color</code>, <code>--reshelfy-badge-bg</code>, <code>--reshelfy-badge-color</code>.</p>\n<p>Example:</p>\n<pre><code>.reshelfy-panel { --reshelfy-accent: #d4af37; --reshelfy-radius: 0; }\n</code></pre>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/reshelfy-for-woocommerce.1.0.1.zip",
+    "upgrade_notice": {
+        "1.0.1": "<p>Keeps return items out of the REST API product list and handles trashed variable products correctly. Recommended for all users.</p>",
+        "1.0.0": "<p>Initial release.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/reshelfy-for-woocommerce/assets/screenshot-1.png?rev=3894752",
+            "caption": "The Reshelfy box on the product edit screen, for adding and managing return items."
+        },
+        {
+            "src": "https://ps.w.org/reshelfy-for-woocommerce/assets/screenshot-2.png?rev=3894752",
+            "caption": "The variation picker shown for a variable product."
+        },
+        {
+            "src": "https://ps.w.org/reshelfy-for-woocommerce/assets/screenshot-3.png?rev=3894752",
+            "caption": "The \"More buying options\" panel, collapsed, as customers see it."
+        },
+        {
+            "src": "https://ps.w.org/reshelfy-for-woocommerce/assets/screenshot-4.png?rev=3894752",
+            "caption": "The panel expanded, showing available return items."
+        },
+        {
+            "src": "https://ps.w.org/reshelfy-for-woocommerce/assets/screenshot-5.png?rev=3894752",
+            "caption": "The condition label shown in the cart."
+        }
+    ],
+    "tags": {
+        "open-box": "open box",
+        "refurbished": "refurbished",
+        "returns": "returns",
+        "used-products": "used products",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.1",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/reshelfy-for-woocommerce.1.0.0.zip",
+        "1.0.1": "https://downloads.wordpress.org/plugin/reshelfy-for-woocommerce.1.0.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/reshelfy-for-woocommerce.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/reshelfy-for-woocommerce/assets/banner-772x250.png?rev=3894732",
+        "high": "https://ps.w.org/reshelfy-for-woocommerce/assets/banner-1544x500.png?rev=3894732"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/reshelfy-for-woocommerce/assets/icon.svg?rev=3894732",
+        "svg": "https://ps.w.org/reshelfy-for-woocommerce/assets/icon.svg?rev=3894732"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
