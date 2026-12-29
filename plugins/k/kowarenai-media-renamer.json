@@ -1,0 +1,87 @@
+{
+    "name": "Kowarenai Media Renamer",
+    "slug": "kowarenai-media-renamer",
+    "version": "0.1.2",
+    "author": "<a href=\"https://profiles.wordpress.org/safemediarename/\">safemediarename</a>",
+    "author_profile": "https://profiles.wordpress.org/safemediarename/",
+    "contributors": {
+        "safemediarename": {
+            "profile": "https://profiles.wordpress.org/safemediarename/",
+            "avatar": "https://secure.gravatar.com/avatar/57045f98c1b4a41d5978b6f4f0be02a0e43040c19987ec1b822559a2eca53621?s=96&d=monsterid&r=g",
+            "display_name": "safemediarename"
+        }
+    },
+    "requires": "6.0",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/kowarenai-media-renamer/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-29 01:23:00",
+    "added": "2026-12-29",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Renaming a file in the Media Library is scary for one reason: you cannot see what will break. Kowarenai Media Renamer removes that fear. It is built around three promises:</p>\n<p><strong>1. Manual rename, nothing automatic.</strong><br />\nOpen any attachment, type a new file name, and the real file on disk is renamed. The file extension never changes, thumbnails follow the new name, and if a file with the new name already exists, the rename simply stops — nothing is ever overwritten.</p>\n<p><strong>2. Scan before you rename.</strong><br />\nBefore anything changes, Kowarenai Media Renamer scans your posts, pages, post meta, Customizer settings and other core locations, and shows you exactly where this file is referenced — including references hidden inside serialized data, which it updates safely without ever corrupting the serialization.</p>\n<p><strong>3. Undo, with its limits stated up front.</strong><br />\nEvery rename is recorded. Undo restores the original file name and the attachment data, and every reference that has not been touched since the rename is restored exactly as it was. If you edited a reference after renaming, Undo keeps your edit and changes only the file name back. And if a reference was changed in a way that cannot be reversed safely, Undo stops before changing anything and tells you which locations to check manually. Rename first, decide later — going back is safe, and you know exactly how far it goes.</p>\n<p>Because a rename updates references across the whole site — including posts and settings written by other users — scanning, renaming and undoing require the &#8220;manage_options&#8221; capability (site administrators). Other users see an explanation in the rename box instead of the controls.</p>\n<p>What Kowarenai Media Renamer deliberately does <em>not</em> do in this free version: no bulk renaming, no automatic or &#8220;SEO suggested&#8221; renaming, no surprises. One file, renamed by hand, with a preview and an undo button.</p>\n<p>Note: like WordPress itself, this plugin does not rewrite the attachment &#8220;guid&#8221; field. The guid is a unique identifier, not a live URL, and changing it can break feed readers and external tools. Everything your visitors actually see is updated.</p>\n",
+        "installation": "<ol>\n<li>Upload the <code>kowarenai-media-renamer</code> folder to the <code>/wp-content/plugins/</code> directory.</li>\n<li>Activate the plugin through the &#8216;Plugins&#8217; menu in WordPress.</li>\n<li>Open any item in Media &gt; Library, find the &#8220;Kowarenai Media Renamer&#8221; box, scan, then rename.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWhat exactly does the pre-rename scan check?\n</h4>\n<p>\n<p>Post and page content, post excerpts, post meta, site options (which include Customizer theme settings and many widget settings), term meta and comment meta. The results list shows each location with a short context snippet, so you can judge the impact before you confirm.</p>\n</p>\n<h4>\nHow does Undo work?\n</h4>\n<p>\n<p>When a rename happens, the plugin stores the original file location, the original attachment metadata, and an exact backup of every database value it changed. Undo restores all three: the files move back, the metadata is restored, and each reference that has not been edited since the rename is put back byte for byte. References you edited afterwards keep your edits — only the file name is changed back — and if a reference cannot be reversed safely, Undo stops before changing anything (see the next question).</p>\n</p>\n<h4>\nWhat if I edit a post after renaming, and then undo?\n</h4>\n<p>\n<p>Your edit is never erased. Undo compares each reference with the value the rename left behind. References you have not touched are restored byte for byte. In references you edited afterwards, only the file name is changed back, so your edit stays. If a reference was changed in a way that cannot be reversed safely, Undo stops before changing anything and tells you which locations to check manually.</p>\n</p>\n<h4>\nWhat happens if a file with the new name already exists?\n</h4>\n<p>\n<p>Nothing. The rename is refused with an explanation. Existing files are never overwritten.</p>\n</p>\n<h4>\nDoes it change the file extension?\n</h4>\n<p>\n<p>No. The extension always stays the same as the current file, so <code>photo.jpg</code> can never accidentally become <code>photo.png</code>.</p>\n</p>\n<h4>\nWhat about references in serialized data?\n</h4>\n<p>\n<p>They are updated by unserializing the value, replacing the URL inside the data structure, and re-serializing it — the safe way that keeps serialized lengths correct. If a value claims to be serialized but cannot be parsed, it is left completely untouched and reported instead.</p>\n</p>\n<h4>\nI have another file whose name ends with the same name (like superhero.jpg next to hero.jpg). Is it safe?\n</h4>\n<p>\n<p>Yes. A bare file name is only replaced where it stands alone as a complete name — never when it is merely the tail of a longer file name — and full URLs must match the renamed file&#8217;s own URL. Renaming hero.jpg will update references to hero.jpg and leave every reference to superhero.jpg untouched. One deliberate exception: references in path form are matched by the file&#8217;s path relative to the uploads folder (for example /2026/01/hero.jpg), so if that same path is served from a mirror or CDN host, or appears under another directory that ends with the same path, it is updated too — those are almost always the same file served from another location, and leaving them behind would break them.</p>\n</p>\n<h4>\nWhat about percent-encoded URLs (like a Japanese file name copied from a browser address bar)?\n</h4>\n<p>\n<p>They are covered. For file names that contain non-ASCII characters or spaces, Kowarenai Media Renamer also looks for the percent-encoded forms of the URL, the path and the bare file name — including the encoded thumbnail URLs — in both the uppercase-hex form browsers produce and the lowercase-hex variant, and updates them exactly like the plain forms. The pre-rename scan lists them, and Undo restores them. One form is deliberately out of scope: encodings that mix uppercase and lowercase hex digits byte by byte within a single value. Browsers and WordPress never produce that form, and this plugin&#8217;s scan and replace simply do not cover it, so a reference written that way is left exactly as it is.</p>\n</p>\n<h4>\nDoes it rename thumbnails too?\n</h4>\n<p>\n<p>Yes. Every intermediate image size that belongs to the attachment is renamed to follow the new main file name, and the attachment metadata is updated to match.</p>\n</p>\n\n",
+        "changelog": "<h4>0.1.2</h4>\n<ul>\n<li>Fix: a rename no longer rewrites references to a different file whose name merely starts with the renamed file&#8217;s name (for example photo.jpg.webp or photo.jpg2 next to photo.jpg). URL, path, slash-escaped and percent-encoded references &#8211; for the main file and every thumbnail &#8211; are now only replaced where the file name ends at a real boundary, so longer references to other files are left untouched.</li>\n<li>Fix: if a thumbnail&#8217;s new file name already exists, the rename now stops before moving anything. Previously only the main file&#8217;s destination was checked, and an existing thumbnail file could be overwritten.</li>\n<li>Fix: Undo now moves the files back first and restores the database references only after every file move has succeeded. Previously the references were restored first, so a failed file move could leave references pointing at the old name while the files still had the new one.</li>\n</ul>\n<h4>0.1.1</h4>\n<ul>\n<li>Renamed to Kowarenai Media Renamer (new slug: kowarenai-media-renamer). All internal prefixes changed from smr to kowarenai, including the option name and the history table name. Version 0.1.0 was never publicly released, so no data migration is performed.</li>\n<li>Fix: if an Undo failed partway through moving files back, files that had already been moved back could not be restored to the renamed state. Undo now keeps the performed move records intact, so a failed Undo rolls the files back correctly.</li>\n<li>Scanning, renaming and undoing now also require the &#8220;manage_options&#8221; capability (site administrators), because they scan and update references across the whole site.</li>\n<li>Removed the load_plugin_textdomain() call; translations for plugins hosted on WordPress.org are loaded by WordPress itself.</li>\n<li>Documentation: the Undo description now states its exact behavior and limits (edited references keep their edits; an unsafe reversal stops the Undo), and the percent-encoding FAQ no longer claims that mixed-case hex encodings cannot resolve as URLs — they are simply outside this plugin&#8217;s scan and replace coverage.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>Initial release: manual rename with pre-rename reference scan and complete one-click Undo.</li>\n<li>Fix: Undo now restores post content references (previously one wp_posts column could be skipped when a post had both content and excerpt references).</li>\n<li>Fix: double-serialized values (the form WordPress itself stores) are now updated recursively, so their inner serialization stays valid; unparseable nested values are left untouched and reported as skipped.</li>\n<li>Undo now protects edits made after a rename: edited references keep their edits, and Undo stops safely instead of overwriting a reference it cannot reverse.</li>\n<li>Fix: renaming a file no longer rewrites references to a different file whose name ends with the same name (hero.jpg vs. superhero.jpg). Bare file-name references are now matched with token boundaries, in renames and in Undo alike.</li>\n<li>Fix: percent-encoded references to non-ASCII file names (for example a Japanese file name&#8217;s URL copied from a browser address bar) are now found by the pre-rename scan and updated on rename — previously they were invisible to both and silently broke. Encoded thumbnail URLs, lowercase-hex variants and the form-style encoding (space as &#8220;+&#8221;) are covered as well, and Undo restores the encoded forms too.</li>\n</ul>\n"
+    },
+    "short_description": "Rename media files without breaking your site. See every reference before you rename — and undo a rename with one click if you change your mind.",
+    "description": "<p>Renaming a file in the Media Library is scary for one reason: you cannot see what will break. Kowarenai Media Renamer removes that fear. It is built around three promises:</p>\n<p><strong>1. Manual rename, nothing automatic.</strong><br />\nOpen any attachment, type a new file name, and the real file on disk is renamed. The file extension never changes, thumbnails follow the new name, and if a file with the new name already exists, the rename simply stops — nothing is ever overwritten.</p>\n<p><strong>2. Scan before you rename.</strong><br />\nBefore anything changes, Kowarenai Media Renamer scans your posts, pages, post meta, Customizer settings and other core locations, and shows you exactly where this file is referenced — including references hidden inside serialized data, which it updates safely without ever corrupting the serialization.</p>\n<p><strong>3. Undo, with its limits stated up front.</strong><br />\nEvery rename is recorded. Undo restores the original file name and the attachment data, and every reference that has not been touched since the rename is restored exactly as it was. If you edited a reference after renaming, Undo keeps your edit and changes only the file name back. And if a reference was changed in a way that cannot be reversed safely, Undo stops before changing anything and tells you which locations to check manually. Rename first, decide later — going back is safe, and you know exactly how far it goes.</p>\n<p>Because a rename updates references across the whole site — including posts and settings written by other users — scanning, renaming and undoing require the &#8220;manage_options&#8221; capability (site administrators). Other users see an explanation in the rename box instead of the controls.</p>\n<p>What Kowarenai Media Renamer deliberately does <em>not</em> do in this free version: no bulk renaming, no automatic or &#8220;SEO suggested&#8221; renaming, no surprises. One file, renamed by hand, with a preview and an undo button.</p>\n<p>Note: like WordPress itself, this plugin does not rewrite the attachment &#8220;guid&#8221; field. The guid is a unique identifier, not a live URL, and changing it can break feed readers and external tools. Everything your visitors actually see is updated.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/kowarenai-media-renamer.0.1.2.zip",
+    "upgrade_notice": {
+        "0.1.2": "<p>Fixes three ways a rename or its Undo could break references to other files or leave references and files out of step (see Changelog).</p>",
+        "0.1.1": "<p>Name, slug and internal prefixes changed (see Changelog). Version 0.1.0 was never publicly released, so no data migration is needed.</p>",
+        "0.1.0": "<p>Initial release.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/kowarenai-media-renamer/assets/screenshot-1.png?rev=3899229",
+            "caption": "Scan first: every reference to the file is listed before anything changes, so you can rename with confidence."
+        },
+        {
+            "src": "https://ps.w.org/kowarenai-media-renamer/assets/screenshot-2.png?rev=3899229",
+            "caption": "Every rename is recorded in one place. Undo restores the original file name and its references exactly as they were."
+        }
+    ],
+    "tags": {
+        "file-rename": "file rename",
+        "media": "media",
+        "media-library": "media library",
+        "rename": "rename",
+        "undo": "undo"
+    },
+    "stable_tag": "0.1.2",
+    "versions": {
+        "0.1.2": "https://downloads.wordpress.org/plugin/kowarenai-media-renamer.0.1.2.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/kowarenai-media-renamer.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "default": "https://s.w.org/plugins/geopattern-icon/kowarenai-media-renamer.svg"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
