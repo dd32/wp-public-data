@@ -1,0 +1,74 @@
+{
+    "name": "Rapida &#8211; Page Cache",
+    "slug": "rapida",
+    "version": "1.0.9",
+    "author": "<a href=\"https://profiles.wordpress.org/motylanogha/\">WPPoland (Mariusz Szatkowski)</a>",
+    "author_profile": "https://profiles.wordpress.org/motylanogha/",
+    "contributors": {
+        "motylanogha": {
+            "profile": "https://profiles.wordpress.org/motylanogha/",
+            "avatar": "https://secure.gravatar.com/avatar/f36d29de5c13afd86496da617f5452e4cd45a7b17e23377b02819689c642393b?s=96&d=monsterid&r=g",
+            "display_name": "WPPoland (Mariusz Szatkowski)"
+        }
+    },
+    "requires": "6.9",
+    "tested": "7.2",
+    "requires_php": "8.1",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/rapida/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-30 07:18:00",
+    "added": "2026-12-30",
+    "homepage": "https://plogins.com/rapida/",
+    "sections": {
+        "description": "<p>Rapida stores each page as a static HTML file and serves it from a small drop-in before WordPress loads. It keeps the cache correct when content, stock or settings change.</p>\n<h4>Page cache</h4>\n<ul>\n<li>Works on Apache, LiteSpeed and nginx: pages are served by PHP from a folder with a random name under <code>wp-content/cache/rapida</code>, no server rules needed.</li>\n<li>A separate copy for phones when the theme prints different HTML on phones.</li>\n<li>Lifespan: cached pages are rebuilt after a set time, or kept until content changes.</li>\n<li>Never cache chosen URLs, cookies or browsers; cache chosen query parameters as separate copies; a copy per value of a chosen cookie (currency, language).</li>\n<li>Tracking parameters such as <code>utm_source</code>, <code>gclid</code> and <code>fbclid</code> are ignored, so ad traffic hits the cache.</li>\n<li>Every response carries an <code>X-Rapida-Cache</code> header: <code>HIT</code>, <code>MISS</code> or <code>BYPASS</code> with the reason.</li>\n</ul>\n<h4>WooCommerce</h4>\n<ul>\n<li>Cart, checkout and account pages are never cached, and visitors with something in the cart or a shop session always get a fresh page.</li>\n<li>A stock quantity change clears the product page; a change between in stock and out of stock also clears its categories and the shop page.</li>\n<li>Product and variation saves clear the product, its categories and the pages that list it.</li>\n<li>With &#8220;Geolocate (with page caching support)&#8221; each location hash gets its own copy.</li>\n</ul>\n<h4>Clearing the cache</h4>\n<ul>\n<li>A saved post clears its page, the home page, its archives, terms, author, date archives and the previous and next post. Unpublishing or a new address also clears the old one.</li>\n<li>Menus, widgets, the theme, the customizer and site-wide settings clear everything.</li>\n<li>Extra URLs to clear with every post change, with <code>(.*)</code> patterns.</li>\n<li>&#8220;Clear cache&#8221; and &#8220;Clear this page&#8221; in the admin bar.</li>\n</ul>\n<p>Rapida does not connect to any external service and sends no data anywhere.</p>\n",
+        "installation": "<ol>\n<li>Deactivate any other page cache plugin first. Rapida will not activate next to WP Rocket.</li>\n<li>Install and activate Rapida. It writes <code>wp-content/advanced-cache.php</code> and adds <code>define( 'WP_CACHE', true );</code> to <code>wp-config.php</code>.</li>\n<li>Open Settings, Rapida. Load a page in a private window twice and look for <code>X-Rapida-Cache: HIT</code> in the response headers.</li>\n</ol>\n<p>If <code>wp-config.php</code> is not writable, add <code>define( 'WP_CACHE', true );</code> to it yourself; the settings screen says so.</p>\n",
+        "faq": "\n<h4>\nWhy does a page show BYPASS?\n</h4>\n<p>\n<p>The header names the reason: <code>cookie</code> (logged in, cart or session cookie), <code>auth</code> (HTTP authentication), <code>query</code> (a query parameter that is not cached), <code>uri</code> (an excluded URL), <code>woocommerce</code> (cart, checkout or account) and so on. Add <code>?norapida</code> to a URL to see the page without Rapida.</p>\n</p>\n<h4>\nDoes it work with Redis or another object cache?\n</h4>\n<p>\n<p>Yes. Rapida never writes <code>object-cache.php</code> and never flushes the object cache when it clears pages.</p>\n</p>\n<h4>\nDoes it work on multisite?\n</h4>\n<p>\n<p>No. Rapida is for single-site WordPress and does not activate on a multisite network.</p>\n</p>\n<h4>\nCan I run it together with another page cache plugin?\n</h4>\n<p>\n<p>No. Two plugins cannot share <code>advanced-cache.php</code>. Rapida refuses to activate while WP Rocket is active and does not overwrite a drop-in that belongs to another plugin.</p>\n</p>\n<h4>\nHow do I clear the cache from my own code?\n</h4>\n<p>\n<p>do_action( &#8216;rapida_purge_cache&#8217; ); clears the whole cache at the end of the request.</p>\n</p>\n<h4>\nWhat is removed when I deactivate or delete it?\n</h4>\n<p>\n<p>Deactivation removes Rapida&#8217;s drop-in, its <code>WP_CACHE</code> line, the cached pages and its scheduled task. Deleting the plugin also removes its settings. Nothing that belongs to another plugin is touched.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.9</h4>\n<ul>\n<li>Fixed: when wp-config.php starts with <code>declare(strict_types=1);</code>, the WP_CACHE line is now written after it. Before, the site stopped loading on the next request.</li>\n<li>Fixed: a cached page now also replays the security headers the site sends, such as X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Strict-Transport-Security.</li>\n<li>Fixed: a &#8220;never cache&#8221; address typed with Polish letters, such as <code>/książka/</code>, now also matches the encoded form that browsers send.</li>\n</ul>\n<h4>1.0.8</h4>\n<ul>\n<li>Fixed: on PHP 8.4 and newer the request path was read with <code>parse_url()</code>, which rewrites the byte sequence behind letters such as &#8220;a with an ogonek&#8221;. Two addresses differing only in such a letter could then share one cache file.</li>\n<li>Fixed: the scheme in a cache file name no longer follows an <code>X-Forwarded-Proto</code> header unless the site says it sits behind a proxy it trusts (filter <code>rapida_trust_forwarded_proto</code>). Anyone can send that header.</li>\n<li>Fixed: &#8220;Another page cache plugin is active&#8221; stayed on screen for up to a day after that plugin was deleted. The recorded error is re-checked before it is shown and goes as soon as its cause does.</li>\n<li>Fixed: a Polish letter such as &#8220;ą&#8221; in a list setting no longer breaks the entry into pieces. If a list of yours contains &#8220;ą&#8221;, check it and save it again.</li>\n</ul>\n<h4>1.0.7</h4>\n<ul>\n<li>Pages whose Vary names Cookie or User-Agent are no longer stored: the cache keys on a few configured cookies and on mobile or desktop only, so one copy could reach the wrong visitor.</li>\n</ul>\n<h4>1.0.6</h4>\n<ul>\n<li>Cached pages keep the origin Cache-Control and Vary headers and always send Vary: Cookie (plus User-Agent when mobile pages are cached apart), so a proxy or CDN never mixes variants.</li>\n<li>Pages whose Vary names something the cache does not key on, or that send Cache-Control: no-cache, are not stored.</li>\n</ul>\n<h4>1.0.5</h4>\n<ul>\n<li>Tested with WordPress 7.2.</li>\n<li>Requests with HTTP authentication (Basic, Bearer, Digest) are never served from or stored in the cache, as a page may be personalised by those credentials.</li>\n</ul>\n<h4>1.0.4</h4>\n<ul>\n<li>Single-site only: Rapida does not activate on a multisite network and pauses itself if a site becomes one.</li>\n</ul>\n<h4>1.0.3</h4>\n<ul>\n<li>Cached pages and the cache settings live in a folder with a random name, so no cached file has a guessable address.</li>\n<li>Pages sent with a Content-Security-Policy header are not cached, so a per-visitor nonce is never reused.</li>\n<li>Removed sitemap preload, the .htaccess browser caching rules and the WP-CLI commands.</li>\n</ul>\n<h4>1.0.2</h4>\n<ul>\n<li>Logged-in visitors always get a fresh page; the cache is for anonymous visitors only.</li>\n<li>Settings for the cache are stored as data under wp-content/cache/rapida, one file per site, so subdirectory sites keep their own.</li>\n<li>The page is captured through the WordPress 6.9 template output buffer. Requires WordPress 6.9.</li>\n</ul>\n<h4>1.0.1</h4>\n<ul>\n<li>First release: page cache, WooCommerce-safe clearing, sitemap preload, browser caching rules and WP-CLI commands.</li>\n</ul>\n"
+    },
+    "short_description": "Page cache served before WordPress loads, with WooCommerce-safe purging.",
+    "description": "<p>Rapida stores each page as a static HTML file and serves it from a small drop-in before WordPress loads. It keeps the cache correct when content, stock or settings change.</p>\n<h4>Page cache</h4>\n<ul>\n<li>Works on Apache, LiteSpeed and nginx: pages are served by PHP from a folder with a random name under <code>wp-content/cache/rapida</code>, no server rules needed.</li>\n<li>A separate copy for phones when the theme prints different HTML on phones.</li>\n<li>Lifespan: cached pages are rebuilt after a set time, or kept until content changes.</li>\n<li>Never cache chosen URLs, cookies or browsers; cache chosen query parameters as separate copies; a copy per value of a chosen cookie (currency, language).</li>\n<li>Tracking parameters such as <code>utm_source</code>, <code>gclid</code> and <code>fbclid</code> are ignored, so ad traffic hits the cache.</li>\n<li>Every response carries an <code>X-Rapida-Cache</code> header: <code>HIT</code>, <code>MISS</code> or <code>BYPASS</code> with the reason.</li>\n</ul>\n<h4>WooCommerce</h4>\n<ul>\n<li>Cart, checkout and account pages are never cached, and visitors with something in the cart or a shop session always get a fresh page.</li>\n<li>A stock quantity change clears the product page; a change between in stock and out of stock also clears its categories and the shop page.</li>\n<li>Product and variation saves clear the product, its categories and the pages that list it.</li>\n<li>With &#8220;Geolocate (with page caching support)&#8221; each location hash gets its own copy.</li>\n</ul>\n<h4>Clearing the cache</h4>\n<ul>\n<li>A saved post clears its page, the home page, its archives, terms, author, date archives and the previous and next post. Unpublishing or a new address also clears the old one.</li>\n<li>Menus, widgets, the theme, the customizer and site-wide settings clear everything.</li>\n<li>Extra URLs to clear with every post change, with <code>(.*)</code> patterns.</li>\n<li>&#8220;Clear cache&#8221; and &#8220;Clear this page&#8221; in the admin bar.</li>\n</ul>\n<p>Rapida does not connect to any external service and sends no data anywhere.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/rapida.1.0.9.zip",
+    "upgrade_notice": [],
+    "screenshots": [],
+    "tags": {
+        "cache": "cache",
+        "caching": "caching",
+        "page-cache": "page cache",
+        "performance": "performance",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.9",
+    "versions": {
+        "1.0.9": "https://downloads.wordpress.org/plugin/rapida.1.0.9.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/rapida.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "default": "https://s.w.org/plugins/geopattern-icon/rapida.svg"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
