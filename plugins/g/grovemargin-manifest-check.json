@@ -1,0 +1,84 @@
+{
+    "name": "GroveMargin Manifest Check for WooCommerce",
+    "slug": "grovemargin-manifest-check",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/redpeaksoftware/\">redpeaksoftware</a>",
+    "author_profile": "https://profiles.wordpress.org/redpeaksoftware/",
+    "contributors": {
+        "redpeaksoftware": {
+            "profile": "https://profiles.wordpress.org/redpeaksoftware/",
+            "avatar": "https://secure.gravatar.com/avatar/76f1f743ded741b3ff38819a9ee6593191db82bdc69e5e8f21da163dbaf659f2?s=96&d=monsterid&r=g",
+            "display_name": "redpeaksoftware"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "8.0",
+    "requires_plugins": [
+        "woocommerce"
+    ],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/grovemargin-manifest-check/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-30 21:53:00",
+    "added": "2026-12-30",
+    "homepage": "",
+    "sections": {
+        "description": "<p>GroveMargin Manifest Check adds a read-only check under WooCommerce &gt; Manifest Check. Select a warehouse CSV before handing it to a third-party logistics provider (3PL). The verifier keeps every source row, including items split across different parcels.</p>\n<ul>\n<li>Inspect duplicate allocations, conflicting quantities or SKUs, blank shipping postcodes or countries, missing SKUs and zero or invalid quantities.</li>\n<li>Compare an optional expected-lines CSV from the same cutoff. Review missing, unexpected, mismatched and canceled allocations.</li>\n<li>Expand findings to see source record numbers and differences. Review preserved parcel splits separately.</li>\n<li>Download a plain-text Pre-3PL Verification Certificate or the full JSON diff summary with SHA-256 input hashes.</li>\n</ul>\n<p>No account, subscription or service is required. The plugin does not read or modify store orders. It declares compatibility with High-Performance Order Storage (HPOS).</p>\n<h4>Free and optional Pro features</h4>\n<p>All checks above, including a manual comparison and both report downloads, are free. A separate GroveMargin Pro add-on ($149/year) adds scheduled pre-cutoff audits, 15 3PL and carrier presets, HS codes and international customs checks, PO Box carrier blocks, insurance high-value holds, Clean CSV exports, SHA-256 diff certificates and local signed alert hooks. This free plugin includes no checkout, license check or premium code.</p>\n<h4>Privacy</h4>\n<p>The admin screen reads files in browser memory. It makes no uploads, telemetry requests or external calls and saves no batch history. WP-CLI reads local files on the machine running the command. Include only operational fields. Omit names, street addresses, payment and financial data. Reports include order, line, SKU and parcel identifiers. Keep downloads private. Postal and country values are excluded from reports.</p>\n<h4>Artwork and licensing</h4>\n<p>Red Peak Software LLC created the shield emblem (assets/caliper-shield.webp) and parcel inspection illustration (assets/cartons-loupe.webp) from original geometric drawings for this plugin. Both are licensed under GPLv2 or later, like the code. No third-party images or fonts are embedded.</p>\n",
+        "installation": "<ol>\n<li>Install and activate WooCommerce. Use WordPress 6.5 or later with PHP 8.0 or later.</li>\n<li>Install the grovemargin-manifest-check folder under wp-content/plugins and activate GroveMargin Manifest Check for WooCommerce.</li>\n<li>Open WooCommerce &gt; Manifest Check with a user who can manage WooCommerce. Use a current browser with JavaScript and Web Crypto on HTTPS or localhost.</li>\n<li>Choose a warehouse CSV. Optionally add expected lines for the same cutoff and select Verify export.</li>\n<li>Review findings before handoff. Correct the source export and run a new verification if necessary.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWhich CSV format is accepted?\n</h4>\n<p>\n<p>Use UTF-8, comma-separated values and a header. Each file supports up to 2 MiB, 5,000 data rows and 64 columns. Mapped fields are limited to 256 bytes each. Use double quotes around commas and double embedded quotes. Header case, spaces, hyphens and underscores are ignored.</p>\n<p>Example warehouse export:</p>\n<pre><code>Order,Line,SKU,Qty,Parcel,Postal,Country\n100,1,A,2,P1,10001,US\n100,1,A,1,P2,10001,US\n</code></pre>\n<p>Order, SKU and Qty headers are required. Order ID, Line Item ID, Quantity, Parcel ID, Shipping Postcode and Shipping Country are also recognized. Keep identifiers as text. Use positive integers of up to nine digits without leading zeros for quantities. Postal and country checks test presence only. Other columns are ignored.</p>\n</p>\n<h4>\nHow do I check for a dropped parcel?\n</h4>\n<p>\n<p>Supply an independent expected file with one row per allocation. Each allocation is identified by order, stable order line ID and parcel ID. Use a consistent parcel ID even for a single parcel. Identifiers and SKUs are case-sensitive after trimming outer spaces and tabs. Different lines may share a SKU. Quantities can differ between parcels. A repeated key with identical mapped fulfillment fields is a duplicate even if unrelated columns differ.</p>\n<p>Example expected file:</p>\n<pre><code>Order,Line,SKU,Qty,Parcel,Status\n100,1,A,2,P1,active\n100,1,A,1,P2,active\n101,1,B,1,P3,canceled\n</code></pre>\n<p>Status applies to expected lines only. Blank or omitted means active. Canceled or cancelled lines are excluded from expected totals and flagged if exported. Canceled quantities may be blank. Select both files for the same cutoff. The verifier cannot establish the cutoff or independently confirm the reference.</p>\n</p>\n<h4>\nWhat do the results mean?\n</h4>\n<p>\n<p>Verified means the supplied allocations matched a valid reference and all file checks passed. Hold for review means at least one finding requires attention. Cannot verify means essential keys or valid reference data are unavailable. Without a reference, completeness always remains unverified even if file checks find no issues. An incomplete key may still yield a review hint for the same order and SKU.</p>\n<p>Matched counts unique allocations with matching keys, SKUs and quantities. Shipping checks are separate. Source references count logical CSV records starting with the header as record 1. Blank records are skipped but count toward numbering. Reports are unsigned and do not authorize dispatch or prove that a file came from WooCommerce.</p>\n</p>\n<h4>\nCan I run a local check from the command line?\n</h4>\n<p>\n<p>With WP-CLI, use <code>wp grovemargin-manifest verify export.csv expected.csv</code> or omit the second path for a single-file check. Output is JSON. Exit 0 means verified, 2 means review or incomplete evidence, and 1 indicates an input error. No files are changed.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>Initial release with browser and PHP verification, optional expected-line comparison and local reports.</li>\n</ul>\n"
+    },
+    "short_description": "Check warehouse CSVs for repeated lines, conflicting quantities and missing shipping fields. Preserve valid parcel splits before fulfillment.",
+    "description": "<p>GroveMargin Manifest Check adds a read-only check under WooCommerce &gt; Manifest Check. Select a warehouse CSV before handing it to a third-party logistics provider (3PL). The verifier keeps every source row, including items split across different parcels.</p>\n<ul>\n<li>Inspect duplicate allocations, conflicting quantities or SKUs, blank shipping postcodes or countries, missing SKUs and zero or invalid quantities.</li>\n<li>Compare an optional expected-lines CSV from the same cutoff. Review missing, unexpected, mismatched and canceled allocations.</li>\n<li>Expand findings to see source record numbers and differences. Review preserved parcel splits separately.</li>\n<li>Download a plain-text Pre-3PL Verification Certificate or the full JSON diff summary with SHA-256 input hashes.</li>\n</ul>\n<p>No account, subscription or service is required. The plugin does not read or modify store orders. It declares compatibility with High-Performance Order Storage (HPOS).</p>\n<h4>Free and optional Pro features</h4>\n<p>All checks above, including a manual comparison and both report downloads, are free. A separate GroveMargin Pro add-on ($149/year) adds scheduled pre-cutoff audits, 15 3PL and carrier presets, HS codes and international customs checks, PO Box carrier blocks, insurance high-value holds, Clean CSV exports, SHA-256 diff certificates and local signed alert hooks. This free plugin includes no checkout, license check or premium code.</p>\n<h4>Privacy</h4>\n<p>The admin screen reads files in browser memory. It makes no uploads, telemetry requests or external calls and saves no batch history. WP-CLI reads local files on the machine running the command. Include only operational fields. Omit names, street addresses, payment and financial data. Reports include order, line, SKU and parcel identifiers. Keep downloads private. Postal and country values are excluded from reports.</p>\n<h4>Artwork and licensing</h4>\n<p>Red Peak Software LLC created the shield emblem (assets/caliper-shield.webp) and parcel inspection illustration (assets/cartons-loupe.webp) from original geometric drawings for this plugin. Both are licensed under GPLv2 or later, like the code. No third-party images or fonts are embedded.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/grovemargin-manifest-check.1.0.0.zip",
+    "upgrade_notice": {
+        "1.0.0": "<p>Initial release. No migration is required.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/grovemargin-manifest-check/assets/screenshot-1.png?rev=3904141",
+            "caption": "A pre-3PL certificate and diff summary with source rows and preserved parcel splits."
+        }
+    ],
+    "tags": {
+        "csv": "csv",
+        "fulfillment": "fulfillment",
+        "order-export": "order export",
+        "shipping": "shipping",
+        "woocommerce": "woocommerce"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/grovemargin-manifest-check.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/grovemargin-manifest-check.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "1x": "https://ps.w.org/grovemargin-manifest-check/assets/icon-128x128.png?rev=3904141",
+        "2x": "https://ps.w.org/grovemargin-manifest-check/assets/icon-256x256.png?rev=3904141"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
