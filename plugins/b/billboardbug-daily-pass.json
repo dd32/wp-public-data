@@ -1,0 +1,83 @@
+{
+    "name": "Billboardbug Daily Pass",
+    "slug": "billboardbug-daily-pass",
+    "version": "1.2.0",
+    "author": "<a href=\"https://profiles.wordpress.org/billboardbug/\">billboardbug</a>",
+    "author_profile": "https://profiles.wordpress.org/billboardbug/",
+    "contributors": {
+        "billboardbug": {
+            "profile": "https://profiles.wordpress.org/billboardbug/",
+            "avatar": "https://secure.gravatar.com/avatar/db5b14bd3ade58cc750425de60e83093f02fe053265bda9398c92e36f5b1e6be?s=96&d=monsterid&r=g",
+            "display_name": "billboardbug"
+        }
+    },
+    "requires": "6.0",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/billboardbug-daily-pass/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-30 13:36:00",
+    "added": "2026-12-30",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Billboardbug Daily Pass sells the Billboardbug $15 Daily Pass (Epiport Security included) on a business&#8217;s own WordPress site. Epiport Security is not sold on its own.</p>\n<p>$15 puts one billboard live for 24 hours in one zone, with Epiport Security included for thirty days. Epiport Security does not renew on its own. Buy another pass to renew, and until you do, cover is not active once the thirty days end.</p>\n<ul>\n<li>Shortcode: <code>[billboardbug_daily_pass]</code> shows the checkout button and the live cover status.</li>\n<li>Shortcode: <code>[billboardbug_verified_badge]</code> (turned on in settings) shows &#8220;Billboardbug verified business&#8221;, and &#8220;Epiport Security active&#8221; while the cover endpoint says the cover is live. A revoked, unknown or rejected token hides the whole badge, both lines. A timeout, network error, server error or bad reply keeps &#8220;Billboardbug verified business&#8221; and hides &#8220;Epiport Security active&#8221;. The &#8220;Epiport Security active&#8221; line is never shown when the cover can&#8217;t be read.</li>\n<li>wp-admin: read-only Flight Deck gauges on the settings page (no controls), pulled after the page loads; no answer, no gauges.</li>\n<li>Settings: Settings &gt; Billboardbug Daily Pass (one options row, <code>billboardbug_daily_pass_settings</code>).</li>\n</ul>\n<p>The cover end time is shown in the site&#8217;s local time next to UTC.</p>\n<h4>What it does not do</h4>\n<ul>\n<li>It does not change the gate or receipts. Receipts come from actions that pass through the gate.</li>\n<li>It writes no licence state and creates no Stripe product or price. The button opens the existing $15 checkout; the gate&#8217;s Stripe webhook alone writes the licence.</li>\n<li>It never works out cover itself and keeps no cached status. If the Epiport API can&#8217;t be reached, it says &#8220;Status could not be fetched. No active cover is claimed.&#8221;</li>\n</ul>\n<p>Billboardbug records what an agent was allowed to do, what it tried and what was refused. It does not stop hacks. Every allowed action that passes through the gate carries a signed receipt.</p>\n<h4>External services</h4>\n<p>This plugin connects to the Billboardbug service at the address that the site administrator enters. It sends no requests until the administrator saves the address, the business id and the read-only cover token. Each request is a GET sent by your WordPress server. It contains the business id in the request address and sends the business&#8217;s read-only cover token in the Authorization: Bearer header. As with any web request, the receiving server also sees your site&#8217;s server IP address and the standard WordPress request headers.</p>\n<ul>\n<li>Cover status is read from the saved Epiport API address, each time the [billboardbug_daily_pass] shortcode is shown, when the [billboardbug_verified_badge] shortcode is shown with the badge turned on, and when an administrator opens the settings page. It reads the business&#8217;s cover status and cover end date.</li>\n<li>Flight Deck data is read from the dashboard address derived from the saved cover address when an administrator opens the settings page. The gate returns the business&#8217;s gauges together with its own Permitted and Refused rows; this plugin displays only the gauges.</li>\n<li>The &#8220;Buy the $15 Daily Pass&#8221; button is a link to the Billboardbug checkout (https://app.billboardbug.com/create-deal by default) or to the checkout address saved by the administrator. The plugin sends nothing when the button is shown; the visitor&#8217;s browser opens that address only when the visitor clicks it.</li>\n<li>An inbound address on your own site, /wp-json/billboardbug/v1/hunter/revoke, accepts only requests authenticated with the business&#8217;s cover token (or a separate secret set in wp-config.php). A valid request clears the saved cover token and grant id on this site and stores a local record of the revocation. The reply to that request contains the revocation record; the plugin sends no separate request.</li>\n</ul>\n<p>Billboardbug service: https://billboardbug.com<br />\nTerms of Use: https://billboardbug.com/terms/<br />\nPrivacy Policy: https://billboardbug.com/privacy/</p>\n",
+        "installation": "<ol>\n<li>In wp-admin, go to Plugins &gt; Add New Plugin, click Upload Plugin, choose the plugin zip, and click Install Now. Or search for Billboardbug Daily Pass and click Install Now.</li>\n<li>Click Activate Plugin.</li>\n<li>Go to Settings &gt; Billboardbug Daily Pass. Enter the Epiport API status endpoint, your business id and your read-only cover token, then click Save Changes. The token is kept on this server and never shown again.</li>\n<li>Add the shortcode <code>[billboardbug_daily_pass]</code> to any page or post.</li>\n<li>Optional: tick Verified-business badge, save, and add <code>[billboardbug_verified_badge]</code> to any page.</li>\n</ol>\n<p>You need a Billboardbug business account, the Epiport API status endpoint and the read-only cover token issued for that account.</p>\n",
+        "faq": "\n<h4>\nWhat is the cover token?\n</h4>\n<p>\n<p>Billboardbug issues one cover token per business account. It starts with <code>bbcov_</code>. It is read-only: it reads the cover status, cover end date, Flight Deck gauges and Permitted and Refused rows of your own business account, and nothing else. Billboardbug can revoke it at any time.</p>\n</p>\n<h4>\nWhat happens when I uninstall the plugin?\n</h4>\n<p>\n<p>You can uninstall the plugin at any time from Plugins. Uninstalling removes the plugin and its settings from your site. It does not change your Billboardbug account, your cover or your records.</p>\n</p>\n<h4>\nWhere do I get support?\n</h4>\n<p>\n<p>Email jj@billboardbug.com.</p>\n</p>\n\n",
+        "changelog": "<h4>1.2.0</h4>\n<ul>\n<li>Verified-business badge and read-only Flight Deck gauges.</li>\n<li>Signed Hunter revoke endpoint with replay protection.</li>\n</ul>\n"
+    },
+    "short_description": "Put the Billboardbug $15 Daily Pass (Epiport Security included) on your own site, with live cover status and a verified-business badge.",
+    "description": "<p>Billboardbug Daily Pass sells the Billboardbug $15 Daily Pass (Epiport Security included) on a business&#8217;s own WordPress site. Epiport Security is not sold on its own.</p>\n<p>$15 puts one billboard live for 24 hours in one zone, with Epiport Security included for thirty days. Epiport Security does not renew on its own. Buy another pass to renew, and until you do, cover is not active once the thirty days end.</p>\n<ul>\n<li>Shortcode: <code>[billboardbug_daily_pass]</code> shows the checkout button and the live cover status.</li>\n<li>Shortcode: <code>[billboardbug_verified_badge]</code> (turned on in settings) shows &#8220;Billboardbug verified business&#8221;, and &#8220;Epiport Security active&#8221; while the cover endpoint says the cover is live. A revoked, unknown or rejected token hides the whole badge, both lines. A timeout, network error, server error or bad reply keeps &#8220;Billboardbug verified business&#8221; and hides &#8220;Epiport Security active&#8221;. The &#8220;Epiport Security active&#8221; line is never shown when the cover can&#8217;t be read.</li>\n<li>wp-admin: read-only Flight Deck gauges on the settings page (no controls), pulled after the page loads; no answer, no gauges.</li>\n<li>Settings: Settings &gt; Billboardbug Daily Pass (one options row, <code>billboardbug_daily_pass_settings</code>).</li>\n</ul>\n<p>The cover end time is shown in the site&#8217;s local time next to UTC.</p>\n<h4>What it does not do</h4>\n<ul>\n<li>It does not change the gate or receipts. Receipts come from actions that pass through the gate.</li>\n<li>It writes no licence state and creates no Stripe product or price. The button opens the existing $15 checkout; the gate&#8217;s Stripe webhook alone writes the licence.</li>\n<li>It never works out cover itself and keeps no cached status. If the Epiport API can&#8217;t be reached, it says &#8220;Status could not be fetched. No active cover is claimed.&#8221;</li>\n</ul>\n<p>Billboardbug records what an agent was allowed to do, what it tried and what was refused. It does not stop hacks. Every allowed action that passes through the gate carries a signed receipt.</p>\n<h4>External services</h4>\n<p>This plugin connects to the Billboardbug service at the address that the site administrator enters. It sends no requests until the administrator saves the address, the business id and the read-only cover token. Each request is a GET sent by your WordPress server. It contains the business id in the request address and sends the business&#8217;s read-only cover token in the Authorization: Bearer header. As with any web request, the receiving server also sees your site&#8217;s server IP address and the standard WordPress request headers.</p>\n<ul>\n<li>Cover status is read from the saved Epiport API address, each time the [billboardbug_daily_pass] shortcode is shown, when the [billboardbug_verified_badge] shortcode is shown with the badge turned on, and when an administrator opens the settings page. It reads the business&#8217;s cover status and cover end date.</li>\n<li>Flight Deck data is read from the dashboard address derived from the saved cover address when an administrator opens the settings page. The gate returns the business&#8217;s gauges together with its own Permitted and Refused rows; this plugin displays only the gauges.</li>\n<li>The &#8220;Buy the $15 Daily Pass&#8221; button is a link to the Billboardbug checkout (https://app.billboardbug.com/create-deal by default) or to the checkout address saved by the administrator. The plugin sends nothing when the button is shown; the visitor&#8217;s browser opens that address only when the visitor clicks it.</li>\n<li>An inbound address on your own site, /wp-json/billboardbug/v1/hunter/revoke, accepts only requests authenticated with the business&#8217;s cover token (or a separate secret set in wp-config.php). A valid request clears the saved cover token and grant id on this site and stores a local record of the revocation. The reply to that request contains the revocation record; the plugin sends no separate request.</li>\n</ul>\n<p>Billboardbug service: https://billboardbug.com<br />\nTerms of Use: https://billboardbug.com/terms/<br />\nPrivacy Policy: https://billboardbug.com/privacy/</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/billboardbug-daily-pass.1.2.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/billboardbug-daily-pass/assets/screenshot-1.png?rev=3903043",
+            "caption": "The Daily Pass and the verified-business badge on a page (sample data)."
+        },
+        {
+            "src": "https://ps.w.org/billboardbug-daily-pass/assets/screenshot-2.png?rev=3903043",
+            "caption": "Settings and read-only Flight Deck gauges in wp-admin (sample data)."
+        }
+    ],
+    "tags": {
+        "badge": "badge",
+        "billboard": "billboard",
+        "local-business": "local business",
+        "verification": "verification"
+    },
+    "stable_tag": "1.2.0",
+    "versions": {
+        "1.2.0": "https://downloads.wordpress.org/plugin/billboardbug-daily-pass.1.2.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/billboardbug-daily-pass.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": [],
+    "icons": {
+        "1x": "https://ps.w.org/billboardbug-daily-pass/assets/icon-128x128.png?rev=3903043",
+        "2x": "https://ps.w.org/billboardbug-daily-pass/assets/icon-256x256.png?rev=3903043"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
