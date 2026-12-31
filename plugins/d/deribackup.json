@@ -1,0 +1,95 @@
+{
+    "name": "DeriBackup",
+    "slug": "deribackup",
+    "version": "0.9.7",
+    "author": "<a href=\"https://profiles.wordpress.org/deritch150/\">DERITCH TECHNOLOGIES</a>",
+    "author_profile": "https://profiles.wordpress.org/deritch150/",
+    "contributors": {
+        "deritch150": {
+            "profile": "https://profiles.wordpress.org/deritch150/",
+            "avatar": "https://secure.gravatar.com/avatar/1ddcb16943c8d4aee5a9fac7c5175381f271be1fbaaf73933d473816cdbe19aa?s=96&d=monsterid&r=g",
+            "display_name": "DERITCH TECHNOLOGIES"
+        }
+    },
+    "requires": "7.1",
+    "tested": "7.2",
+    "requires_php": "8.3",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/deribackup/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-31 16:26:00",
+    "added": "2026-12-31",
+    "homepage": "",
+    "sections": {
+        "description": "<p>DeriBackup creates and verifies a portable .deribackup archive, downloads it through an administrator-only route, imports it in chunks, and restores supported files and tables through a reviewed, guarded workflow.</p>\n<p>No account, payment, license key, expiry, telemetry, remote backup service or commercial archive quota is required. Runtime dependencies are native PHP and WordPress APIs. Multisite, recurring schedules, cloud destinations and direct server transfer are excluded.</p>\n<p>Run a test restore on an isolated site before relying on a backup. Store an independent recovery copy on separate media. Keep sensitive configuration excluded unless you specifically need it for manual recovery.</p>\n<p>Supported boundary:<br />\n* 64-bit PHP 8.3+, single-site WordPress 7.1+, MySQLi, JSON, SHA-256 and one theme root.<br />\n* Local backups follow the configured WordPress content, plugins, must-use plugins, theme and uploads directories. Use the updated plugin at both ends when migrating custom paths.<br />\n* Automatic restore requires all destination folders and their URLs under the protected site root on the same volume as private storage. Previous default folders are retained for manual recovery. Symlinks, overlapping replacement folders and reserved .deribackup-original- folder names at the installation or content root are unsupported.<br />\n* Host-provisioned private local directory with an absolute path and no symlinks, mode 0700, outside every served root and web alias.<br />\n* Automatic restore currently requires a host-configured Apache 2.4 maintenance rule and early recovery guard, matching source/target WordPress core, InnoDB tables with primary keys, no early drop-ins or existing MU plugins, and same-volume staging.<br />\n* Automatic restore is unavailable on IIS, Nginx and LiteSpeed. Unsupported schemas, links, paths and server rules fail explicitly.<br />\n* Schema inspection needs directly provable TRIGGER metadata privileges. Role-only grants, CHECK constraints, triggers and foreign keys are unsupported; ask the host to review a failed preflight rather than bypassing it.<br />\n* Frames are bounded to 1 MiB and decoded database rows to 512 KiB. This technical row limit is a known compatibility restriction, not a paid feature. There is no total archive size limit.</p>\n<p>Backup is best effort across requests. Stop writes for a consistent migration. Restore replaces destination users, tables, plugins, themes and uploads. It preserves destination configuration, credentials, salts, matching core, running DeriBackup code and language packs. Custom content outside managed folders requires manual recovery. Imported cron events and sessions are cleared. You must know the source administrator credentials.</p>\n<p>Backup verification and import read files inside the archive. Restore prepares one private data file at a time after confirmation. Finish active operations before updating the plugin.</p>\n<p>Archives can contain secrets and executable PHP. Checksums verify integrity, not authenticity or malware safety. Only trust archives whose source you know. Imported SQL/PHP/serialized objects are never executed during inspection. Imported plugins/theme are enabled only after final confirmation. A separate host recovery copy is mandatory; atomic full-site restore and guaranteed rollback are not promised.</p>\n<p>The browser drives checkpointed jobs; closing it pauses further work. Archives, private staging and recovery copies are retained. Archive deletion removes only the selected archive. Settings offers explicit cleanup of terminal temporary jobs; all restore/recovery jobs require host-assisted cleanup. Uninstall deletes nothing.</p>\n",
+        "installation": "<ol>\n<li>Use a disposable test installation and verify a separate host/database recovery copy.</li>\n<li>Install the ZIP through Plugins &gt; Add New &gt; Upload Plugin, or copy the deribackup folder into the configured WordPress plugins directory.</li>\n<li>Ask the host to create an empty directory owned by the PHP worker, mode 0700, outside all public roots and web aliases.</li>\n<li>Add define( &#8216;DERIBACKUP_STORAGE_DIR&#8217;, &#8216;/absolute/private/site-backups&#8217; ); before WordPress loads in wp-config.php. Use the actual private path supplied by the host.</li>\n<li>Activate DeriBackup and open its Help screen. Create/download a backup on the source; import it on a separate destination; choose Review restore plan from Backups.</li>\n<li>Review all effects and confirmations. During restore, use the source administrator login when requested, then explicitly confirm code activation.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWhat must my host set up before automatic restore?\n</h4>\n<p>\n<p>Backups, downloads, verification and imports need no restore guard. Automatic restore needs the following additional setup on a dedicated Apache 2.4 site. Ask your host to test it on a disposable copy first. The plugin never installs a PHP loader or edits server rules. If the host cannot provide this isolation, use host-assisted recovery.</p>\n<p>For a standard installation at the domain root, place this in wp-config.php after ABSPATH and DERIBACKUP_STORAGE_DIR are defined and before loading wp-settings.php. Substitute the actual installed plugin directory for a custom layout.</p>\n<pre><code>if ( is_file( ABSPATH . 'wp-content/plugins/deribackup/includes/Recovery/guard.php' ) ) {\n    require_once ABSPATH . 'wp-content/plugins/deribackup/includes/Recovery/guard.php';\n}\n</code></pre>\n<p>Have the host put these directives first in the Apache virtual host for every route to this installation. Adjust the private path and plugin URL. The Apache worker must be able to stat the marker inside private storage. Keep storage private. Never grant public access to make this check pass.</p>\n<pre><code>RewriteEngine On\nRewriteCond \"/absolute/private/site-backups/restore-guard.json\" -f\nRewriteRule !^/(?:wp-login[.]php|wp-admin/(?:admin[.]php|admin-ajax[.]php|admin-post[.]php)|wp-content/plugins/deribackup/assets/admin[.]js)$ - [R=503,L]\nErrorDocument 503 default\n</code></pre>\n<p>Use a dedicated virtual host, disable overrides for this site, and migrate necessary site rules into the host configuration first. Exclude cached and alternate routes. Stop background workers and all other writers. Keep the guard and plugin installed during recovery. Restore tests the host on the same origin with your consent. It pauses if protection cannot be verified. If a job has already changed files or tables, keep maintenance active and contact your host before removing anything.</p>\n</p>\n<h4>\nWhere are my backups stored?\n</h4>\n<p>\n<p>Archives stay in private storage on your host. Download a separate copy so a failed server does not take your only backup with it.</p>\n</p>\n<h4>\nCan I restore to an IIS website?\n</h4>\n<p>\n<p>Automatic restore requires Apache 2.4 and mod_rewrite. The host checks show backup and restore compatibility separately.</p>\n</p>\n<h4>\nDoes it send backups to DERITCH?\n</h4>\n<p>\n<p>No. Only explicit restore confirmation permits same-origin HTTP checks of existing routes to verify the maintenance barrier. No backup content is sent to DERITCH or another service.</p>\n</p>\n<h4>\nCan I delete recovery files immediately?\n</h4>\n<p>\n<p>Keep them until the restored site and an independent recovery copy are verified. Use Settings for eligible temporary-job cleanup and the host procedure for restore/recovery data. Never delete an active job, its key, guard or recovery data to clear an error.</p>\n</p>\n\n",
+        "changelog": "<h4>0.9.7</h4>\n<ul>\n<li>Follow configured WordPress content, plugin, theme and media directories during backup and migration.</li>\n<li>Verify backups and imports without unpacking a second copy of the site.</li>\n<li>Use a host-configured Apache maintenance rule and the bundled recovery guard for automatic restore.</li>\n<li>Keep destination settings and clear source site caches during migration.</li>\n<li>Limit the optional plans link to the DeriBackup dashboard and simplify admin notices.</li>\n</ul>\n<h4>0.9.6</h4>\n<ul>\n<li>Updated the WordPress compatibility declaration to 7.2.</li>\n</ul>\n<h4>0.9.5</h4>\n<ul>\n<li>Added a walkthrough of the backup, download and import screens to the plugin listing.</li>\n</ul>\n<h4>0.9.4</h4>\n<ul>\n<li>Use the DeriBackup directory name and text domain consistently.</li>\n<li>Use the WordPress local filesystem API for permissions, directory creation and cleanup.</li>\n<li>Protect resumable writes and reject unsafe file replacements.</li>\n</ul>\n<h4>0.9.3</h4>\n<ul>\n<li>Added an optional link to compare Pro plans on the DeriBackup dashboard. Manual backups and restores remain independent.</li>\n</ul>\n<h4>0.9.2</h4>\n<ul>\n<li>Exclude additional sensitive configuration files by default, including mixed-case filenames and backup copies.</li>\n<li>Clarify private storage, manual recovery and host requirements.</li>\n</ul>\n<h4>0.9.1</h4>\n<ul>\n<li>Added separate host checks for backup and restore, verification timestamps and source/destination details.</li>\n</ul>\n<h4>0.9.0</h4>\n<ul>\n<li>Added private storage, durable journals, locking and resumable authenticated operations.</li>\n<li>Added framed format 2 archives, structured database/file backup, checksums and protected downloads.</li>\n<li>Added chunked imports, strict staging validation, restore planning and data-only URL migration.</li>\n<li>Added guarded file/table replacement, source administrator reauthentication and retained recovery artifacts.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>Historical admin/settings/diagnostics preview; no backup engines.</li>\n</ul>\n"
+    },
+    "short_description": "Create verified local WordPress backups, download recovery copies and migrate standalone sites with a guided restore.",
+    "description": "<p>DeriBackup creates and verifies a portable .deribackup archive, downloads it through an administrator-only route, imports it in chunks, and restores supported files and tables through a reviewed, guarded workflow.</p>\n<p>No account, payment, license key, expiry, telemetry, remote backup service or commercial archive quota is required. Runtime dependencies are native PHP and WordPress APIs. Multisite, recurring schedules, cloud destinations and direct server transfer are excluded.</p>\n<p>Run a test restore on an isolated site before relying on a backup. Store an independent recovery copy on separate media. Keep sensitive configuration excluded unless you specifically need it for manual recovery.</p>\n<p>Supported boundary:<br />\n* 64-bit PHP 8.3+, single-site WordPress 7.1+, MySQLi, JSON, SHA-256 and one theme root.<br />\n* Local backups follow the configured WordPress content, plugins, must-use plugins, theme and uploads directories. Use the updated plugin at both ends when migrating custom paths.<br />\n* Automatic restore requires all destination folders and their URLs under the protected site root on the same volume as private storage. Previous default folders are retained for manual recovery. Symlinks, overlapping replacement folders and reserved .deribackup-original- folder names at the installation or content root are unsupported.<br />\n* Host-provisioned private local directory with an absolute path and no symlinks, mode 0700, outside every served root and web alias.<br />\n* Automatic restore currently requires a host-configured Apache 2.4 maintenance rule and early recovery guard, matching source/target WordPress core, InnoDB tables with primary keys, no early drop-ins or existing MU plugins, and same-volume staging.<br />\n* Automatic restore is unavailable on IIS, Nginx and LiteSpeed. Unsupported schemas, links, paths and server rules fail explicitly.<br />\n* Schema inspection needs directly provable TRIGGER metadata privileges. Role-only grants, CHECK constraints, triggers and foreign keys are unsupported; ask the host to review a failed preflight rather than bypassing it.<br />\n* Frames are bounded to 1 MiB and decoded database rows to 512 KiB. This technical row limit is a known compatibility restriction, not a paid feature. There is no total archive size limit.</p>\n<p>Backup is best effort across requests. Stop writes for a consistent migration. Restore replaces destination users, tables, plugins, themes and uploads. It preserves destination configuration, credentials, salts, matching core, running DeriBackup code and language packs. Custom content outside managed folders requires manual recovery. Imported cron events and sessions are cleared. You must know the source administrator credentials.</p>\n<p>Backup verification and import read files inside the archive. Restore prepares one private data file at a time after confirmation. Finish active operations before updating the plugin.</p>\n<p>Archives can contain secrets and executable PHP. Checksums verify integrity, not authenticity or malware safety. Only trust archives whose source you know. Imported SQL/PHP/serialized objects are never executed during inspection. Imported plugins/theme are enabled only after final confirmation. A separate host recovery copy is mandatory; atomic full-site restore and guaranteed rollback are not promised.</p>\n<p>The browser drives checkpointed jobs; closing it pauses further work. Archives, private staging and recovery copies are retained. Archive deletion removes only the selected archive. Settings offers explicit cleanup of terminal temporary jobs; all restore/recovery jobs require host-assisted cleanup. Uninstall deletes nothing.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/deribackup.0.9.7.zip",
+    "upgrade_notice": {
+        "0.9.7": "<p>Finish active jobs first. Update both sites for custom paths. Automatic restore requires the Apache rules and early guard described in the FAQ.</p>"
+    },
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/deribackup/assets/screenshot-1.png?rev=3906170",
+            "caption": "Check whether your host supports local backups and automatic restore."
+        },
+        {
+            "src": "https://ps.w.org/deribackup/assets/screenshot-2.png?rev=3906170",
+            "caption": "Create a verified backup and choose whether to include sensitive settings."
+        },
+        {
+            "src": "https://ps.w.org/deribackup/assets/screenshot-3.png?rev=3906170",
+            "caption": "Download a saved archive, verify it again or review a restore plan."
+        },
+        {
+            "src": "https://ps.w.org/deribackup/assets/screenshot-4.png?rev=3906170",
+            "caption": "Import a trusted archive on the destination site before reviewing any changes."
+        }
+    ],
+    "tags": {
+        "backup": "backup",
+        "migration": "migration",
+        "restore": "restore"
+    },
+    "stable_tag": "0.9.7",
+    "versions": {
+        "0.9.7": "https://downloads.wordpress.org/plugin/deribackup.0.9.7.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/deribackup.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/deribackup/assets/banner-772x250.png?rev=3906170",
+        "high": "https://ps.w.org/deribackup/assets/banner-1544x500.png?rev=3906170"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/deribackup/assets/icon-128x128.png?rev=3906170",
+        "2x": "https://ps.w.org/deribackup/assets/icon-256x256.png?rev=3906170"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
