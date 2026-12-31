@@ -1,0 +1,81 @@
+{
+    "name": "DD User Session Limiter",
+    "slug": "dalmatian-dream-user-session-limiter",
+    "version": "2.3.10",
+    "author": "<a href=\"https://profiles.wordpress.org/whitedd/\">Marin Horvat</a>",
+    "author_profile": "https://profiles.wordpress.org/whitedd/",
+    "contributors": {
+        "whitedd": {
+            "profile": "https://profiles.wordpress.org/whitedd/",
+            "avatar": "https://secure.gravatar.com/avatar/6657572cb74c788f3fef7a7862ed112aa64b834952c463b6b4aacb7bbeec37fe?s=96&d=monsterid&r=g",
+            "display_name": "Marin Horvat"
+        }
+    },
+    "requires": "6.2",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/dalmatian-dream-user-session-limiter/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-31 09:53:00",
+    "added": "2026-11-06",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Configure maximum duration and inactivity in minutes for each user under Session limits. Defaults are 720 minutes maximum and 60 minutes inactivity. Zero disables the corresponding plugin limit; native WordPress expiration still applies. Existing _session_time_limit values remain maximum-duration settings.</p>\n<p>Each browser/device keeps its own existing WordPress token. Expiring one token preserves the user&#8217;s other valid tokens. The plugin never creates authentication tokens or synthesizes wp_login/wp_logout events.</p>\n<p>A local script warns during the final five minutes (or immediately for shorter sessions). Actual keyboard, pointer, touch and scroll input can renew inactivity via authenticated, nonce-protected AJAX. Background Heartbeat and polling do not renew inactivity. Multiple tabs in the same login share an activity marker.</p>\n<p>Server checks reject expired cookie-authenticated requests even without JavaScript. WP-Cron automatically scans up to 200 users per run every fifteen minutes. Scans advance a persistent cursor; large user populations require multiple runs. MySQL/MariaDB advisory locks prevent overlapping sweeps and serialize this plugin&#8217;s per-user changes. Compare-and-swap metadata writes protect concurrent token changes.</p>\n<p>IMPORTANT: WP-Cron depends on traffic or an external trigger. It cannot guarantee logout at the exact deadline on an inactive site. A running browser timer is also subject to browser suspension and throttling. Use system cron for more reliable scheduling, and size the batch/frequency for the site&#8217;s user count.</p>\n<h4>WP-CLI / system cron</h4>\n<p>wp &#8211;path=/absolute/path/to/wordpress dh-usl sweep &#8211;batch=200</p>\n<p>Run this from the operating system scheduler as the appropriate site account. The batch is clamped to 10..1000 users. A busy run reports busy:true without doing work. System cron remains supported alongside WP-Cron; both use the same sweep and lock. Even system cron is subject to scheduling delay, batch coverage and server availability.</p>\n<h4>Integrations</h4>\n<p>Previously published as DH User Session Limiter and Dalmatian Dream User Session Limiter. The public name is DD User Session Limiter. The directory slug and translation domain remain dalmatian-dream-user-session-limiter. Existing dh_usl_* hooks, AJAX actions, session fields, options, user metadata and the dh-usl CLI command intentionally retain their identifiers to preserve settings and integrations.</p>\n<p>The existing dh_usl_session_expired action receives four arguments: integer user ID, SHA-256 token verifier, reason (INACTIVITY, MAX_DURATION or NATIVE_SESSION), and Unix timestamp. No raw token is emitted. Events follow confirmed removal. A second sweep does not repeat an event. This is an at-most-once best effort notification, not a durable message queue: a process crash after removal can lose a notification.</p>\n<p>All In One WP Security renamed login configuration is respected. Its delete_logged_in_user method is called only when no valid WordPress sessions remain. Because AIOWPS records are user-level, records may remain while another device is active. No artificial login/logout events are fired.</p>\n<h4>Requirements and scope</h4>\n<p>Single-site WordPress only; on multisite the plugin remains inert and displays an administrator notice (activation does not produce a fatal error). Uses the default WP_User_Meta_Session_Tokens backend and MySQL 5.7.5+ or MariaDB 10.0.2+ supporting multiple named GET_LOCK/RELEASE_LOCK locks per connection. Custom session managers and SQLite are not supported. Cookie sessions are covered; Application Passwords are a different authentication mechanism and have no browser session to expire. Admin and subscriber sessions follow the same deadlines.</p>\n<h4>Privacy</h4>\n<p>No external services, telemetry, remote assets, or plugin-originated outbound network requests. Activity requests go only to this site&#8217;s admin-ajax.php. The plugin stores _dh_usl_max, _dh_usl_idle and legacy _session_time_limit per-user settings and dh_usl_started/dh_usl_last timestamps in existing WordPress session metadata. WordPress itself manages tokens, login time, IP and user-agent data. A sweep cursor is stored in options. A session-scoped HMAC activity key and most recent interaction timestamp are stored in browser localStorage; this is not sent to third parties. Old localStorage markers may remain until site data is cleared. Signed finish URLs contain user ID, a token hash, deadline and signature; servers may record request URLs. They contain no raw token and cannot clear a different browser login. The plugin adds no debug log records. Integration listeners may process expiry events under the site owner&#8217;s responsibility.</p>\n<p>Deactivation removes scheduled cleanup and its cursor. Limits and session timestamps are preserved for reactivation. Deleting the plugin also preserves settings; WordPress user deletion removes user metadata. Administrators can delete the three per-user limit keys when permanent removal is wanted. Clear browser site data to remove activity markers. Existing session tokens remain managed by WordPress.</p>\n",
+        "installation": "<ol>\n<li>Back up the site and test with your integrations on staging.</li>\n<li>Upload the ZIP via Plugins &gt; Add Plugin &gt; Upload Plugin, or extract the dalmatian-dream-user-session-limiter folder into wp-content/plugins.</li>\n<li>Activate on a single-site WordPress installation. A recurring cleanup event is registered automatically.</li>\n<li>Open Session limits as an administrator. Set maximum and idle minutes per user and save the displayed page.</li>\n<li>Verify separate browser logins and your notification listeners. Configure system cron when reliable scheduled cleanup is needed.</li>\n</ol>\n<p>When replacing an older manually installed folder named DH-user-session-limiter, dh-user-session-limiter or dd-user-session-limiter, deactivate it first and replace it with dalmatian-dream-user-session-limiter. Do not run both copies simultaneously. User settings are preserved.</p>\n",
+        "faq": "\n<h4>\nDoes inactivity mean any HTTP traffic?\n</h4>\n<p>\n<p>No. The browser script sends activity after real interaction. Server-only clients without this script do not renew idle timestamps automatically.</p>\n</p>\n<h4>\nCan an inactive site log out users at the exact second?\n</h4>\n<p>\n<p>No. Access is denied when a subsequent authenticated request is checked; background token cleanup depends on cron execution and batch coverage.</p>\n</p>\n<h4>\nDoes one device logout log out all devices?\n</h4>\n<p>\n<p>No. The plugin removes only the expired session token. Other WordPress plugins may implement their own global logout policies.</p>\n</p>\n\n",
+        "changelog": "<h4>2.3.10</h4>\n<ul>\n<li>Renamed the plugin to DD User Session Limiter.</li>\n<li>Confirmed compatibility with WordPress 7.2.</li>\n</ul>\n<h4>2.3.9</h4>\n<ul>\n<li>Updated public name, directory slug and translation domain to Dalmatian Dream User Session Limiter.</li>\n<li>Multisite activation no longer fails with wp_die; unsupported multisite installations remain inert and show an administrator notice.</li>\n<li>Cleanup scheduling failures now show an administrator notice instead of terminating activation.</li>\n<li>Preserved legacy session metadata, hooks, AJAX actions, CLI command and user settings.</li>\n</ul>\n<h4>2.3.8</h4>\n<ul>\n<li>Added bounded WP-Cron cleanup with activation/deactivation lifecycle and shared sweep locking.</li>\n<li>Hardened expiry enforcement, signed finish links, REST authentication and concurrent metadata writes.</li>\n<li>Removed sensitive tracing; added translations, GPL license and operator documentation.</li>\n</ul>\n<h4>2.3.7</h4>\n<ul>\n<li>Original supplied release: per-session limits, activity warnings, AIOWPS adapter and CLI sweep.</li>\n</ul>\n"
+    },
+    "short_description": "Limit maximum login duration and inactivity independently for each WordPress browser session, with warnings and bounded server-side cleanup.",
+    "description": "<p>Configure maximum duration and inactivity in minutes for each user under Session limits. Defaults are 720 minutes maximum and 60 minutes inactivity. Zero disables the corresponding plugin limit; native WordPress expiration still applies. Existing _session_time_limit values remain maximum-duration settings.</p>\n<p>Each browser/device keeps its own existing WordPress token. Expiring one token preserves the user&#8217;s other valid tokens. The plugin never creates authentication tokens or synthesizes wp_login/wp_logout events.</p>\n<p>A local script warns during the final five minutes (or immediately for shorter sessions). Actual keyboard, pointer, touch and scroll input can renew inactivity via authenticated, nonce-protected AJAX. Background Heartbeat and polling do not renew inactivity. Multiple tabs in the same login share an activity marker.</p>\n<p>Server checks reject expired cookie-authenticated requests even without JavaScript. WP-Cron automatically scans up to 200 users per run every fifteen minutes. Scans advance a persistent cursor; large user populations require multiple runs. MySQL/MariaDB advisory locks prevent overlapping sweeps and serialize this plugin&#8217;s per-user changes. Compare-and-swap metadata writes protect concurrent token changes.</p>\n<p>IMPORTANT: WP-Cron depends on traffic or an external trigger. It cannot guarantee logout at the exact deadline on an inactive site. A running browser timer is also subject to browser suspension and throttling. Use system cron for more reliable scheduling, and size the batch/frequency for the site&#8217;s user count.</p>\n<h4>WP-CLI / system cron</h4>\n<p>wp &#8211;path=/absolute/path/to/wordpress dh-usl sweep &#8211;batch=200</p>\n<p>Run this from the operating system scheduler as the appropriate site account. The batch is clamped to 10..1000 users. A busy run reports busy:true without doing work. System cron remains supported alongside WP-Cron; both use the same sweep and lock. Even system cron is subject to scheduling delay, batch coverage and server availability.</p>\n<h4>Integrations</h4>\n<p>Previously published as DH User Session Limiter and Dalmatian Dream User Session Limiter. The public name is DD User Session Limiter. The directory slug and translation domain remain dalmatian-dream-user-session-limiter. Existing dh_usl_* hooks, AJAX actions, session fields, options, user metadata and the dh-usl CLI command intentionally retain their identifiers to preserve settings and integrations.</p>\n<p>The existing dh_usl_session_expired action receives four arguments: integer user ID, SHA-256 token verifier, reason (INACTIVITY, MAX_DURATION or NATIVE_SESSION), and Unix timestamp. No raw token is emitted. Events follow confirmed removal. A second sweep does not repeat an event. This is an at-most-once best effort notification, not a durable message queue: a process crash after removal can lose a notification.</p>\n<p>All In One WP Security renamed login configuration is respected. Its delete_logged_in_user method is called only when no valid WordPress sessions remain. Because AIOWPS records are user-level, records may remain while another device is active. No artificial login/logout events are fired.</p>\n<h4>Requirements and scope</h4>\n<p>Single-site WordPress only; on multisite the plugin remains inert and displays an administrator notice (activation does not produce a fatal error). Uses the default WP_User_Meta_Session_Tokens backend and MySQL 5.7.5+ or MariaDB 10.0.2+ supporting multiple named GET_LOCK/RELEASE_LOCK locks per connection. Custom session managers and SQLite are not supported. Cookie sessions are covered; Application Passwords are a different authentication mechanism and have no browser session to expire. Admin and subscriber sessions follow the same deadlines.</p>\n<h4>Privacy</h4>\n<p>No external services, telemetry, remote assets, or plugin-originated outbound network requests. Activity requests go only to this site&#8217;s admin-ajax.php. The plugin stores _dh_usl_max, _dh_usl_idle and legacy _session_time_limit per-user settings and dh_usl_started/dh_usl_last timestamps in existing WordPress session metadata. WordPress itself manages tokens, login time, IP and user-agent data. A sweep cursor is stored in options. A session-scoped HMAC activity key and most recent interaction timestamp are stored in browser localStorage; this is not sent to third parties. Old localStorage markers may remain until site data is cleared. Signed finish URLs contain user ID, a token hash, deadline and signature; servers may record request URLs. They contain no raw token and cannot clear a different browser login. The plugin adds no debug log records. Integration listeners may process expiry events under the site owner&#8217;s responsibility.</p>\n<p>Deactivation removes scheduled cleanup and its cursor. Limits and session timestamps are preserved for reactivation. Deleting the plugin also preserves settings; WordPress user deletion removes user metadata. Administrators can delete the three per-user limit keys when permanent removal is wanted. Clear browser site data to remove activity markers. Existing session tokens remain managed by WordPress.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/dalmatian-dream-user-session-limiter.2.3.10.zip",
+    "upgrade_notice": {
+        "2.3.9": "<p>Rename and activation compatibility update. Deactivate older plugin copies before installing the renamed folder.</p>",
+        "2.3.8": "<p>Security and scheduling update. Test integrations on staging. Multisite and nonstandard session backends are unsupported.</p>"
+    },
+    "screenshots": [],
+    "tags": {
+        "inactivity": "inactivity",
+        "logout": "logout",
+        "security": "security",
+        "sessions": "sessions"
+    },
+    "stable_tag": "2.3.10",
+    "versions": {
+        "2.3.10": "https://downloads.wordpress.org/plugin/dalmatian-dream-user-session-limiter.2.3.10.zip",
+        "2.3.9": "https://downloads.wordpress.org/plugin/dalmatian-dream-user-session-limiter.2.3.9.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/dalmatian-dream-user-session-limiter.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/dalmatian-dream-user-session-limiter/assets/banner-772x250.png?rev=3787517",
+        "high": "https://ps.w.org/dalmatian-dream-user-session-limiter/assets/banner-1544x500.png?rev=3787517"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/dalmatian-dream-user-session-limiter/assets/icon-128x128.png?rev=3787517",
+        "2x": "https://ps.w.org/dalmatian-dream-user-session-limiter/assets/icon-256x256.png?rev=3787517"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}

@@ -1,0 +1,91 @@
+{
+    "name": "LinkPrune – Broken Link Checker",
+    "slug": "linkprune",
+    "version": "0.1.1",
+    "author": "<a href=\"https://profiles.wordpress.org/linkauditlocal/\">Redclan Ventures</a>",
+    "author_profile": "https://profiles.wordpress.org/linkauditlocal/",
+    "contributors": {
+        "linkauditlocal": {
+            "profile": "https://profiles.wordpress.org/linkauditlocal/",
+            "avatar": "https://secure.gravatar.com/avatar/878baa53e1c04f239b0af7144eac69c8d8708529822cdcb1a331d8d1781c29c0?s=96&d=monsterid&r=g",
+            "display_name": "Redclan Ventures"
+        }
+    },
+    "requires": "6.6",
+    "tested": "7.2",
+    "requires_php": "8.1",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/linkprune/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2026-12-31 08:56:00",
+    "added": "2026-12-30",
+    "homepage": "https://linkprune.com",
+    "sections": {
+        "description": "<p><strong>LinkPrune</strong> is a broken link checker that runs inside your WordPress dashboard. It finds internal and external links in your published content, checks them in small background batches with WP-Cron, and lists broken links, including 404 links, alongside redirects, timeouts and unverified links so you can fix them. You can scan on demand or schedule regular checks.</p>\n<h4>Privacy</h4>\n<p>Audit data, link inventories, and reports stay in your WordPress database. LinkPrune uses no third-party SaaS or cloud crawler. To check external links, your WordPress server sends standard HTTP HEAD or GET requests directly to the linked URLs. The destination receives the requested URL and your server’s IP address. LinkPrune also checks redirect targets. You can exclude domains in Settings.</p>\n<h4>How scans work</h4>\n<ul>\n<li><strong>Database-Safe Architecture:</strong> Uses a single lightweight indexed custom table (<code>{prefix}linkprune_links</code>) with a strict configurable row cap (default 25,000) and batched WP-Cron background scanning (default 10 links/batch, with a configurable delay between checks and a lock that stops batches overlapping) to keep database and CPU load lower.</li>\n<li><strong>Low False-Positive HTTP Engine:</strong>\n<ul>\n<li>Sends <code>HEAD</code> first, with automatic <code>GET</code> fallback when servers reject <code>HEAD</code> (<code>405</code>, <code>403</code>, <code>501</code>, <code>400</code>, <code>401</code>).</li>\n<li>Tracks redirect chains hop-by-hop (<code>301</code>/<code>302</code>/<code>307</code>/<code>308</code>) up to 5 hops.</li>\n<li>Classifies <code>401</code>/<code>403</code> bot-blockers as <strong>Unverified</strong> rather than falsely flagging them as <strong>Broken</strong>.</li>\n<li>Automatically retries <code>429</code>, <code>5xx</code>, and connection timeouts with exponential backoff before flagging.</li>\n<li>Enforces per-domain politeness delays.</li>\n</ul>\n</li>\n<li><strong>Safe Admin Workflow:</strong> Filter by Broken, Redirects, Timeouts, Unverified, Healthy, Ignored, or All. Recheck, Ignore, Unignore, Unlink (keeping anchor text intact), or Edit URL in place. The site-wide audit requires permission to edit other users’ posts. Each action, including each selected bulk row, also requires permission to edit its source post.</li>\n<li><strong>Scheduled Rescans:</strong> Choose twice-daily, daily or weekly WP-Cron rescans (daily by default) or scan manually. Each full scan rechecks every link still in your published posts and pages, so a link that worked before and breaks later is reported. Links marked Ignored stay ignored, and the previous results stay visible until each recheck finishes. Saving a published post rechecks that post&#8217;s links too.</li>\n<li><strong>Clean uninstall</strong> removes the table and settings on deletion unless you disable it in Settings.</li>\n</ul>\n<h4>Export</h4>\n<p>Export up to 500 results per status (Broken, Redirects, Timeouts, Unverified, Ignored, All) as CSV or JSON from the Export tab. CSV cells are neutralised against spreadsheet formula injection.</p>\n<h3>Configuration</h3>\n<ol>\n<li>As an administrator, open <strong>Tools &gt; LinkPrune &gt; Settings</strong>.</li>\n<li>Choose a scan schedule or select <strong>Manual only</strong>. The default is daily.</li>\n<li>Adjust the batch size, request delays and row limit for your server. Add domains to exclude, one per line.</li>\n<li>Click <strong>Save Settings</strong>.</li>\n</ol>\n<h3>Usage</h3>\n<ol>\n<li>Click <strong>Scan Now</strong> and let WP-Cron process the queue. Check the pending count and last completion time for progress.</li>\n<li>On the <strong>Link Audit</strong> tab, filter results by status or search for a URL.</li>\n<li>Use <strong>Edit URL</strong> to replace a destination or <strong>Unlink</strong> to keep the text without the link. Use <strong>Recheck</strong> to verify a result or <strong>Ignore</strong> to skip future checks.</li>\n<li>Administrators can download a CSV or JSON report from <strong>Export</strong>.</li>\n</ol>\n<h3>Update Notes</h3>\n<h4>0.1.1</h4>\n<p>Scheduled and manual rescans now recheck previously checked links, so links that break later are found.</p>\n<h4>0.1.0</h4>\n<p>Initial release of LinkPrune.</p>\n",
+        "installation": "<ol>\n<li>In <strong>Plugins &gt; Add New &gt; Upload Plugin</strong>, select the ZIP and click <strong>Install Now</strong>. Alternatively, copy the <code>linkprune</code> folder to <code>/wp-content/plugins/</code>.</li>\n<li>Activate <strong>LinkPrune</strong> and open <strong>Tools &gt; LinkPrune</strong>.</li>\n</ol>\n",
+        "faq": "\n<h4>\nWhich destinations can the scanner check?\n</h4>\n<p>\n<p>The scanner checks HTTP and HTTPS on ports 80, 443 and 8080. It skips local hostnames, private and reserved IP addresses, and IPv6 literals. It checks the destination again before following a redirect. If the server cannot verify that a hostname resolves to public addresses, the link is marked Unverified.</p>\n</p>\n<h4>\nWhich HTTP status codes does LinkPrune mark as Broken?\n</h4>\n<p>\n<p>LinkPrune marks a link Broken when its destination ends with HTTP 404 (Not Found), 410 (Gone) or 451, including when a redirect leads to one of those responses. It also marks other problems, such as redirect loops and persistent 5xx server errors, as Broken. The Link Audit tab shows the HTTP status, and you can filter by Broken. Detection relies on the HTTP response, so an error page that returns a successful 2xx status is not identified as a 404.</p>\n</p>\n<h4>\nWhy are 403 Forbidden links shown under &#8220;Unverified&#8221; instead of &#8220;Broken&#8221;?\n</h4>\n<p>\n<p>Many sites (such as Cloudflare-protected blogs, LinkedIn, and news outlets) block automated bots with 403 or 401 even though the page works normally in a browser. Separating Unverified from Broken prevents false alarms.</p>\n</p>\n<h4>\nWill scanning crash my database or spike CPU?\n</h4>\n<p>\n<p>Scanning is designed to limit load rather than promise none. It runs in the background in small WP-Cron batches (default 10 links per batch, adjustable from 1 to 50), waits between checks (250 ms by default, configurable) and between requests to the same domain, and uses a lock so two batches do not run at the same time. A configurable row cap (default 25,000) limits how many links are stored in the plugin&#8217;s table. Actual load depends on your hosting, the number of links and how quickly the linked sites respond.</p>\n</p>\n\n",
+        "changelog": "<h4>0.1.1</h4>\n<ul>\n<li>Restricted site-wide audit access and added permission checks for each source post.</li>\n<li>Added destination checks for initial requests and redirects.</li>\n<li>Relative links now resolve against the source permalink. Unlink and Edit URL report unchanged or failed saves.</li>\n<li>Fixed: scheduled and manual full scans now recheck links that were already checked, so links that break after an earlier scan are detected. Ignored links stay ignored.</li>\n<li>Fixed: saving a published post now rechecks that post&#8217;s existing links, not only newly added ones.</li>\n<li>Fixed: full scans now remove stored results for posts that were unpublished or deleted without the usual WordPress hooks.</li>\n<li>Fixed: pausing a scan while it is indexing posts, then resuming, now finishes indexing instead of skipping the remaining posts.</li>\n<li>Changed: a scheduled scan no longer restarts a scan that is still running or paused.</li>\n<li>LinkPrune stores results in its own table. Run a new scan after installation.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>Initial release: local HTML &amp; Gutenberg link extractor, low false-positive HTTP engine, indexed custom table with row cap, WP-Cron batch scanner, dashboard widget, Tools audit UI, and CSV/JSON export.</li>\n</ul>\n"
+    },
+    "short_description": "Broken link checker for WordPress. Find broken and 404 links in published posts and pages, review redirects, and edit or unlink URLs.",
+    "description": "<p><strong>LinkPrune</strong> is a broken link checker that runs inside your WordPress dashboard. It finds internal and external links in your published content, checks them in small background batches with WP-Cron, and lists broken links, including 404 links, alongside redirects, timeouts and unverified links so you can fix them. You can scan on demand or schedule regular checks.</p>\n<h4>Privacy</h4>\n<p>Audit data, link inventories, and reports stay in your WordPress database. LinkPrune uses no third-party SaaS or cloud crawler. To check external links, your WordPress server sends standard HTTP HEAD or GET requests directly to the linked URLs. The destination receives the requested URL and your server’s IP address. LinkPrune also checks redirect targets. You can exclude domains in Settings.</p>\n<h4>How scans work</h4>\n<ul>\n<li><strong>Database-Safe Architecture:</strong> Uses a single lightweight indexed custom table (<code>{prefix}linkprune_links</code>) with a strict configurable row cap (default 25,000) and batched WP-Cron background scanning (default 10 links/batch, with a configurable delay between checks and a lock that stops batches overlapping) to keep database and CPU load lower.</li>\n<li><strong>Low False-Positive HTTP Engine:</strong>\n<ul>\n<li>Sends <code>HEAD</code> first, with automatic <code>GET</code> fallback when servers reject <code>HEAD</code> (<code>405</code>, <code>403</code>, <code>501</code>, <code>400</code>, <code>401</code>).</li>\n<li>Tracks redirect chains hop-by-hop (<code>301</code>/<code>302</code>/<code>307</code>/<code>308</code>) up to 5 hops.</li>\n<li>Classifies <code>401</code>/<code>403</code> bot-blockers as <strong>Unverified</strong> rather than falsely flagging them as <strong>Broken</strong>.</li>\n<li>Automatically retries <code>429</code>, <code>5xx</code>, and connection timeouts with exponential backoff before flagging.</li>\n<li>Enforces per-domain politeness delays.</li>\n</ul>\n</li>\n<li><strong>Safe Admin Workflow:</strong> Filter by Broken, Redirects, Timeouts, Unverified, Healthy, Ignored, or All. Recheck, Ignore, Unignore, Unlink (keeping anchor text intact), or Edit URL in place. The site-wide audit requires permission to edit other users’ posts. Each action, including each selected bulk row, also requires permission to edit its source post.</li>\n<li><strong>Scheduled Rescans:</strong> Choose twice-daily, daily or weekly WP-Cron rescans (daily by default) or scan manually. Each full scan rechecks every link still in your published posts and pages, so a link that worked before and breaks later is reported. Links marked Ignored stay ignored, and the previous results stay visible until each recheck finishes. Saving a published post rechecks that post&#8217;s links too.</li>\n<li><strong>Clean uninstall</strong> removes the table and settings on deletion unless you disable it in Settings.</li>\n</ul>\n<h4>Export</h4>\n<p>Export up to 500 results per status (Broken, Redirects, Timeouts, Unverified, Ignored, All) as CSV or JSON from the Export tab. CSV cells are neutralised against spreadsheet formula injection.</p>\n<h3>Configuration</h3>\n<ol>\n<li>As an administrator, open <strong>Tools &gt; LinkPrune &gt; Settings</strong>.</li>\n<li>Choose a scan schedule or select <strong>Manual only</strong>. The default is daily.</li>\n<li>Adjust the batch size, request delays and row limit for your server. Add domains to exclude, one per line.</li>\n<li>Click <strong>Save Settings</strong>.</li>\n</ol>\n<h3>Usage</h3>\n<ol>\n<li>Click <strong>Scan Now</strong> and let WP-Cron process the queue. Check the pending count and last completion time for progress.</li>\n<li>On the <strong>Link Audit</strong> tab, filter results by status or search for a URL.</li>\n<li>Use <strong>Edit URL</strong> to replace a destination or <strong>Unlink</strong> to keep the text without the link. Use <strong>Recheck</strong> to verify a result or <strong>Ignore</strong> to skip future checks.</li>\n<li>Administrators can download a CSV or JSON report from <strong>Export</strong>.</li>\n</ol>\n<h3>Update Notes</h3>\n<h4>0.1.1</h4>\n<p>Scheduled and manual rescans now recheck previously checked links, so links that break later are found.</p>\n<h4>0.1.0</h4>\n<p>Initial release of LinkPrune.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/linkprune.0.1.1.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/linkprune/assets/screenshot-1.png?rev=3902904",
+            "caption": ""
+        },
+        {
+            "src": "https://ps.w.org/linkprune/assets/screenshot-2.png?rev=3902904",
+            "caption": ""
+        },
+        {
+            "src": "https://ps.w.org/linkprune/assets/screenshot-3.png?rev=3902904",
+            "caption": ""
+        }
+    ],
+    "tags": {
+        "404-links": "404 links",
+        "broken-link-checker": "Broken Link Checker",
+        "broken-links": "broken links",
+        "dead-links": "dead links",
+        "link-checker": "link checker"
+    },
+    "stable_tag": "0.1.1",
+    "versions": {
+        "0.1.1": "https://downloads.wordpress.org/plugin/linkprune.0.1.1.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/linkprune.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/linkprune/assets/banner-772x250.png?rev=3902904",
+        "high": "https://ps.w.org/linkprune/assets/banner-1544x500.png?rev=3902904"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/linkprune/assets/icon-128x128.png?rev=3902904",
+        "2x": "https://ps.w.org/linkprune/assets/icon-256x256.png?rev=3902904"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
