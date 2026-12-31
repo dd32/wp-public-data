@@ -1,7 +1,7 @@
 {
-    "name": "Ronsel",
+    "name": "Ronsel – Microblog Notes and Social Sharing",
     "slug": "ronsel",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "<a href=\"https://profiles.wordpress.org/amieiro/\">Jesús Amieiro</a>",
     "author_profile": "https://profiles.wordpress.org/amieiro/",
     "contributors": {
@@ -29,20 +29,20 @@
     "support_threads": 0,
     "support_threads_resolved": 0,
     "active_installs": 0,
-    "last_updated": "2026-12-28 23:34:00",
+    "last_updated": "2026-12-31 02:32:00",
     "added": "2026-12-28",
     "homepage": "",
     "sections": {
         "description": "<p>Ronsel keeps short social notes in a post type of its own, apart from your blog posts. Notes do not appear on the blog home page, in the main feed or in search. They have their own archive (<code>/social/</code> by default), a page for each note and a feed for the archive (<code>/social/feed/</code>).</p>\n<p>A note has no title, so its address is built from its first words, for example <code>/social/my-first-note/</code>. You can change it in the editor like any other slug.</p>\n<p>Notes can be written in the block editor, or created from outside with the WordPress REST API and an application password, for example by a script or a bot.</p>\n<p><strong>Sharing.</strong> Each note has share buttons for X, LinkedIn, Facebook and Instagram, in three places:</p>\n<ul>\n<li>on the note itself, on your site;</li>\n<li>in the notes list in the admin screens;</li>\n<li>in the editor, below the content.</li>\n</ul>\n<p>Each note has one text. You can also set a different text for each network, which replaces the note&#8217;s text on that network. The counter shows the limit of the network you are editing.</p>\n<ul>\n<li>X opens with the text and the link already filled in.</li>\n<li>LinkedIn opens its composer with the text and the link already filled in.</li>\n<li>Facebook can only be given a link, so the text is copied to your clipboard and you paste it in its window.</li>\n<li>Instagram has no share page on the web. Its button copies the text and opens instagram.com, and the note&#8217;s images are offered to download. Instagram needs an image, so on a note without one the button is disabled.</li>\n<li>&#8220;Copy link&#8221; copies the address of the note and &#8220;Copy text&#8221; copies its text, to paste them anywhere else.</li>\n<li>On a note with images, where the browser can share files (most phones and tablets), a separate &#8220;Share…&#8221; button opens the system share sheet with the text and the images, so you can pick the Instagram app or any other. This button does not record the share.</li>\n</ul>\n<p>When you are logged in, Ronsel remembers which networks you shared each note on and shows them on the note. If you paste the address of your copy, the note links to it (&#8220;Also on X&#8221;). If you are not logged in you can still share (unless you turn off &#8220;Show the share buttons to visitors&#8221;), but nothing is stored.</p>\n<p><strong>Formats.</strong> Notes are marked up with microformats2 (<code>h-entry</code>, with no <code>p-name</code>, because a note has no title), and have Open Graph and X card tags, schema.org JSON-LD and a feed. If an SEO plugin already prints Open Graph tags, Ronsel leaves its own out.</p>\n<p><strong>Blocks.</strong> Two blocks are included, <code>ronsel/note</code> (one note) and <code>ronsel/notes</code> (a list of notes). They are rendered by PHP. They work in block themes. In classic themes the notes and the archive use your theme&#8217;s own templates.</p>\n<p><strong>Privacy and external requests.</strong> This plugin makes no external requests. The share buttons are links to each network&#8217;s own share page, opened only when you press them. It loads no third-party scripts, sets no cookies and collects no data. The only personal data it stores is the ID of the user who shared a note, kept with the note.</p>\n<p><strong>For developers.</strong></p>\n<ul>\n<li><code>ronsel_networks</code> filters the list of networks. A network added by other code must be hooked before <code>init</code> priority 10.</li>\n<li><code>ronsel_note_slug</code> filters the slug built from the text of a note.</li>\n<li><code>ronsel_note_type_args</code>, <code>ronsel_allowed_blocks</code>, <code>ronsel_seo_plugin_active</code> and <code>ronsel_is_app_password_request</code> filter, respectively, the post type arguments, the blocks allowed in a note, whether Ronsel should skip its Open Graph tags, and whether a REST request counts as an application-password request.</li>\n</ul>\n",
         "installation": "<ol>\n<li>Upload the <code>ronsel</code> folder to <code>/wp-content/plugins/</code>, or install the plugin from the Plugins screen.</li>\n<li>Activate it.</li>\n<li>Go to Ronsel <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings to choose the URL prefix, the networks and the other options.</li>\n<li>Add notes under Ronsel in the admin menu. Your notes are at <code>/social/</code>.</li>\n</ol>\n",
         "faq": "\n<h4>\nHow do I create notes with the REST API?\n</h4>\n<p>\n<p>Create an application password for a user who can publish posts (Users <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Profile <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Application Passwords). Then send a request to <code>/wp-json/wp/v2/ronsel-notes</code>:</p>\n<pre><code>curl -u \"username:application password\" -H \"Content-Type: application/json\" -d '{\"content\":\"Hello from the bot\",\"meta\":{\"_ronsel_text_x\":\"Hello, X\"}}' https://example.com/wp-json/wp/v2/ronsel-notes\n</code></pre>\n<p>If the request has no <code>status</code>, the note is published. The setting &#8220;Hold notes created with an application password as drafts&#8221; makes such notes drafts instead. To add an image, upload it to <code>/wp-json/wp/v2/media</code> with the same credentials and put it in the note&#8217;s content or set it as the featured image. <code>_ronsel_text_x</code>, <code>_ronsel_text_linkedin</code>, <code>_ronsel_text_facebook</code> and <code>_ronsel_text_instagram</code> hold the text for each network.</p>\n</p>\n<h4>\nWhy do I have to paste the text on Facebook?\n</h4>\n<p>\n<p>Facebook&#8217;s share page accepts a link and nothing else. Ronsel copies the text to your clipboard, opens its window with the link, and you paste the text there.</p>\n</p>\n<h4>\nHow do I share a note on Instagram?\n</h4>\n<p>\n<p>Instagram has no web page for sharing. The Instagram button copies the text and opens instagram.com; download the images from the note and post them with the text you copied. On a phone or tablet whose browser can share files, the &#8220;Share…&#8221; button opens the system share sheet with the text and the images, and you can choose the Instagram app there. The &#8220;Share…&#8221; button does not record the share, so press the Instagram button too if you want it remembered.</p>\n</p>\n<h4>\nHow do I change the URL prefix?\n</h4>\n<p>\n<p>In Ronsel <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings, change &#8220;URL prefix of the notes section&#8221;. The default is <code>social</code>. The rewrite rules are flushed when you save it. If the new prefix is empty, is only digits, is a WordPress base such as <code>author</code> or <code>category</code>, or is already used by a page, Ronsel goes back to <code>social</code> and tells you so.</p>\n</p>\n<h4>\nWhat happens to my notes if I delete the plugin?\n</h4>\n<p>\n<p>Nothing, unless &#8220;Remove all notes and settings when the plugin is deleted&#8221; is on in Ronsel <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> Settings. If it is on, the notes and the settings are deleted with the plugin.</p>\n</p>\n\n",
-        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
+        "changelog": "<h4>1.0.1</h4>\n<ul>\n<li>The plugin&#8217;s full name is now &#8220;Ronsel – Microblog Notes and Social Sharing&#8221;. Nothing else changes.</li>\n</ul>\n<h4>1.0.0</h4>\n<ul>\n<li>First release.</li>\n</ul>\n"
     },
     "short_description": "Short notes in their own section of your site, with buttons to share each one on X, LinkedIn, Facebook and Instagram.",
     "description": "<p>Ronsel keeps short social notes in a post type of its own, apart from your blog posts. Notes do not appear on the blog home page, in the main feed or in search. They have their own archive (<code>/social/</code> by default), a page for each note and a feed for the archive (<code>/social/feed/</code>).</p>\n<p>A note has no title, so its address is built from its first words, for example <code>/social/my-first-note/</code>. You can change it in the editor like any other slug.</p>\n<p>Notes can be written in the block editor, or created from outside with the WordPress REST API and an application password, for example by a script or a bot.</p>\n<p><strong>Sharing.</strong> Each note has share buttons for X, LinkedIn, Facebook and Instagram, in three places:</p>\n<ul>\n<li>on the note itself, on your site;</li>\n<li>in the notes list in the admin screens;</li>\n<li>in the editor, below the content.</li>\n</ul>\n<p>Each note has one text. You can also set a different text for each network, which replaces the note&#8217;s text on that network. The counter shows the limit of the network you are editing.</p>\n<ul>\n<li>X opens with the text and the link already filled in.</li>\n<li>LinkedIn opens its composer with the text and the link already filled in.</li>\n<li>Facebook can only be given a link, so the text is copied to your clipboard and you paste it in its window.</li>\n<li>Instagram has no share page on the web. Its button copies the text and opens instagram.com, and the note&#8217;s images are offered to download. Instagram needs an image, so on a note without one the button is disabled.</li>\n<li>&#8220;Copy link&#8221; copies the address of the note and &#8220;Copy text&#8221; copies its text, to paste them anywhere else.</li>\n<li>On a note with images, where the browser can share files (most phones and tablets), a separate &#8220;Share…&#8221; button opens the system share sheet with the text and the images, so you can pick the Instagram app or any other. This button does not record the share.</li>\n</ul>\n<p>When you are logged in, Ronsel remembers which networks you shared each note on and shows them on the note. If you paste the address of your copy, the note links to it (&#8220;Also on X&#8221;). If you are not logged in you can still share (unless you turn off &#8220;Show the share buttons to visitors&#8221;), but nothing is stored.</p>\n<p><strong>Formats.</strong> Notes are marked up with microformats2 (<code>h-entry</code>, with no <code>p-name</code>, because a note has no title), and have Open Graph and X card tags, schema.org JSON-LD and a feed. If an SEO plugin already prints Open Graph tags, Ronsel leaves its own out.</p>\n<p><strong>Blocks.</strong> Two blocks are included, <code>ronsel/note</code> (one note) and <code>ronsel/notes</code> (a list of notes). They are rendered by PHP. They work in block themes. In classic themes the notes and the archive use your theme&#8217;s own templates.</p>\n<p><strong>Privacy and external requests.</strong> This plugin makes no external requests. The share buttons are links to each network&#8217;s own share page, opened only when you press them. It loads no third-party scripts, sets no cookies and collects no data. The only personal data it stores is the ID of the user who shared a note, kept with the note.</p>\n<p><strong>For developers.</strong></p>\n<ul>\n<li><code>ronsel_networks</code> filters the list of networks. A network added by other code must be hooked before <code>init</code> priority 10.</li>\n<li><code>ronsel_note_slug</code> filters the slug built from the text of a note.</li>\n<li><code>ronsel_note_type_args</code>, <code>ronsel_allowed_blocks</code>, <code>ronsel_seo_plugin_active</code> and <code>ronsel_is_app_password_request</code> filter, respectively, the post type arguments, the blocks allowed in a note, whether Ronsel should skip its Open Graph tags, and whether a REST request counts as an application-password request.</li>\n</ul>\n",
-    "download_link": "https://downloads.wordpress.org/plugin/ronsel.1.0.0.zip",
+    "download_link": "https://downloads.wordpress.org/plugin/ronsel.1.0.1.zip",
     "upgrade_notice": {
-        "1.0.0": "<p>First release.</p>"
+        "1.0.1": "<p>Only the plugin&#039;s display name changes.</p>"
     },
     "screenshots": [
         {
@@ -73,9 +73,10 @@
         "notes": "notes",
         "social": "social"
     },
-    "stable_tag": "1.0.0",
+    "stable_tag": "1.0.1",
     "versions": {
         "1.0.0": "https://downloads.wordpress.org/plugin/ronsel.1.0.0.zip",
+        "1.0.1": "https://downloads.wordpress.org/plugin/ronsel.1.0.1.zip",
         "trunk": "https://downloads.wordpress.org/plugin/ronsel.zip"
     },
     "business_model": false,
@@ -141,5 +142,62 @@
     "author_block_rating": 0,
     "blueprints": [],
     "preview_link": "",
-    "language_packs": []
+    "language_packs": [
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "en_GB",
+            "version": "1.0.0",
+            "updated": "2026-12-29 04:07:08",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/en_GB.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "es_CL",
+            "version": "1.0.0",
+            "updated": "2026-12-29 01:12:00",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/es_CL.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "es_ES",
+            "version": "1.0.0",
+            "updated": "2026-12-29 13:28:55",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/es_ES.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "gl_ES",
+            "version": "1.0.0",
+            "updated": "2026-12-30 21:04:10",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/gl_ES.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "nl_NL",
+            "version": "1.0.0",
+            "updated": "2026-12-29 07:41:54",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/nl_NL.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "sr_RS",
+            "version": "1.0.0",
+            "updated": "2026-12-30 12:55:57",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/sr_RS.zip"
+        },
+        {
+            "type": "plugin",
+            "slug": "ronsel",
+            "language": "sv_SE",
+            "version": "1.0.0",
+            "updated": "2026-12-30 11:55:46",
+            "package": "https://downloads.wordpress.org/translation/plugin/ronsel/1.0.0/sv_SE.zip"
+        }
+    ]
 }
