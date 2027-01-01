@@ -1,0 +1,91 @@
+{
+    "name": "KirpDev Chain Check &#8211; P-256 Certificate Chain Check for Chrome and Safari",
+    "slug": "kirpdev-chain-check",
+    "version": "1.0.0",
+    "author": "<a href=\"https://profiles.wordpress.org/kirpdev/\">kirpdev</a>",
+    "author_profile": "https://profiles.wordpress.org/kirpdev/",
+    "contributors": {
+        "kirpdev": {
+            "profile": "https://profiles.wordpress.org/kirpdev/",
+            "avatar": "https://secure.gravatar.com/avatar/edfa587b1022f1fc1005ee82d37ea29ae30560a0276b28e405ef091c39bb02b3?s=96&d=monsterid&r=g",
+            "display_name": "kirpdev"
+        }
+    },
+    "requires": "6.5",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/kirpdev-chain-check/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2027-01-01 21:28:00",
+    "added": "2027-01-01",
+    "homepage": "https://kirpdev.com/plugins/chain-check/",
+    "sections": {
+        "description": "<p>On 3 December 2026 the Chrome Security Team announced that from 15 March 2027 Chrome intends to stop trusting certificate authority (CA) keys that use ECDSA P-256 in certificate chains that lead to a publicly trusted root. Visitors of a site with such a chain would see a full-page warning instead of the site.</p>\n<p>On 10 December 2026 Apple announced the same rule for its root program, with the same date, so Safari on iPhone, iPad and Mac is affected as well. Mozilla and Microsoft have announced the same date for Firefox and Edge.</p>\n<p>What counts is the key of every CA in the chain: the intermediates and the root. The key of your own site certificate is not part of the rule. You cannot see the keys of the CAs in the WordPress admin area or in most hosting panels, so this plugin reads the chain and tells you.</p>\n<h4>What it does</h4>\n<ul>\n<li><strong>Site Health test.</strong> Adds a test to Tools &gt; Site Health with one of these results: no CA in the chain uses P-256; a CA uses P-256 and your certificate is still valid on 15 March 2027; a CA uses P-256 but the certificate expires earlier, so the next certificate has to come from another chain; the chain could not be checked, with the reason.</li>\n<li><strong>Certificate chain.</strong> Tools &gt; Chain Check shows every certificate your server sends: position, name, issuer, key type and curve, end of validity.</li>\n<li><strong>Additional hosts.</strong> Check up to 10 more hosts, such as a shop, CDN, media or checkout subdomain whose certificate is installed somewhere else.</li>\n<li><strong>Daily re-check.</strong> A renewed certificate can come from a different chain, so the check repeats once a day.</li>\n<li><strong>Admin notice and email</strong> only when a host is affected. The notice is shown to administrators and can be hidden for 30 days.</li>\n<li><strong>What to do.</strong> Short instructions that fit the certificate authority found in the chain.</li>\n</ul>\n<h4>What it changes on your site</h4>\n<p>Nothing. The plugin only reads certificates. It does not touch the web server, the certificates or the site address.</p>\n<h4>External connections</h4>\n<p>The plugin opens a TLS connection to port 443 of your own site address and of the additional hosts you enter, reads the certificates and closes the connection. No request is sent over it and no data about your site is transmitted. This happens when you run the check, when the Site Health test runs, and once a day. The plugin contacts no other server and loads nothing from a CDN.</p>\n<h4>Privacy</h4>\n<ul>\n<li>No tracking and no cookies.</li>\n<li>The last results (host names and certificate fields) are stored in your database.</li>\n<li>The email alert is sent with your site&#8217;s own mail function to the address you set.</li>\n<li>Everything is removed when you delete the plugin.</li>\n</ul>\n<h4>Limits</h4>\n<ul>\n<li>The check sees the chain that your server sends to the server WordPress runs on. Chrome can build a different chain to another root, and it has not published a list of affected certificate authorities. Treat the result as a strong hint, not as a guarantee.</li>\n<li>Servers usually do not send the root certificate. The plugin knows the three roots with a P-256 key in the Chrome Root Store (Amazon Root CA 3, GlobalSign ECC Root CA &#8211; R4 and e-Szigno Root CA 2017) and recognizes them as the issuer of the last certificate the server sends.</li>\n<li>If the server sends only the site certificate without its intermediate certificates, the keys of the certificate authorities cannot be read. The plugin reports this and asks you to install the full chain; it does not download missing certificates.</li>\n<li>If WordPress reaches the site by a private address, for example behind a proxy or CDN, the check sees the local server and says so.</li>\n<li>The plugin follows the announcements of Chrome and Apple. Mozilla and Microsoft have announced the same date for Firefox and Edge.</li>\n<li>Chrome and Apple describe dates that may still change. If the date or the rule changes, the plugin will be updated.</li>\n</ul>\n",
+        "installation": "<ol>\n<li>Upload the plugin to the <code>/wp-content/plugins/</code> directory, or install it from the Plugins screen in WordPress.</li>\n<li>Activate it on the Plugins screen.</li>\n<li>Open Tools &gt; Chain Check and press &#8220;Check now&#8221;.</li>\n<li>Optional: add more hosts on the Settings tab.</li>\n</ol>\n",
+        "faq": "\n<h4>\nMy own certificate uses a P-256 key. Is that a problem?\n</h4>\n<p>\n<p>Not for this rule. Only the keys of certificate authorities count. Chrome recommends moving server keys away from P-256 as well, but it has not announced a date for that.</p>\n</p>\n<h4>\nThe result says &#8220;Watch the renewal&#8221;. What does it mean?\n</h4>\n<p>\n<p>A certificate authority in your chain uses P-256, but your certificate expires before 15 March 2027. It will be replaced in time; what matters is the chain of the next certificate. A 90-day certificate issued by the same authority on or after 15 December 2026 is still valid on 15 March 2027.</p>\n</p>\n<h4>\nThe site is behind Cloudflare or another CDN. What is checked?\n</h4>\n<p>\n<p>Whatever answers on port 443 for the host name when asked from your server. Normally that is the CDN, which is also what visitors get.</p>\n</p>\n<h4>\nMy site is behind Cloudflare and the check says the chain is affected. What should I do?\n</h4>\n<p>\n<p>It depends on who manages the certificate that visitors receive.</p>\n<ul>\n<li><strong>Certificate managed by Cloudflare</strong> (Universal SSL, Advanced Certificate Manager and other certificates that Cloudflare issues for you): on 11 December 2026 Cloudflare announced that it will reissue all of them from chains without P-256 keys by 15 January 2027, without waiting for renewal. You do not need to do anything. The plugin checks again on its schedule; if the chain is still affected after 15 January 2027, contact Cloudflare support.</li>\n<li><strong>Your own certificate uploaded to Cloudflare</strong> (Custom certificate): reissue it from a chain without P-256 keys, or switch to a Cloudflare-managed certificate, before 23 February 2027.</li>\n</ul>\n<p>You can see which type you use in the Cloudflare dashboard under SSL/TLS &gt; Edge Certificates.</p>\n</p>\n<h4>\nThe check could not connect. Why?\n</h4>\n<p>\n<p>Some hosts block outgoing connections from PHP, or the OpenSSL extension is missing. You can check by hand with <code>openssl s_client -connect example.com:443 -servername example.com -showcerts</code> and look at the key of every certificate after the first.</p>\n</p>\n<h4>\nDoes it work on multisite?\n</h4>\n<p>\n<p>Yes. Each site checks its own address and keeps its own settings.</p>\n</p>\n\n",
+        "changelog": "<h4>1.0.0</h4>\n<ul>\n<li>Initial release. Covers the rule announced by Chrome and Apple, with advice for sites behind Cloudflare.</li>\n</ul>\n"
+    },
+    "short_description": "Checks whether your certificate chain has a CA with an ECDSA P-256 key, which Chrome and Safari intend to stop trusting on 15 March 2027.",
+    "description": "<p>On 3 December 2026 the Chrome Security Team announced that from 15 March 2027 Chrome intends to stop trusting certificate authority (CA) keys that use ECDSA P-256 in certificate chains that lead to a publicly trusted root. Visitors of a site with such a chain would see a full-page warning instead of the site.</p>\n<p>On 10 December 2026 Apple announced the same rule for its root program, with the same date, so Safari on iPhone, iPad and Mac is affected as well. Mozilla and Microsoft have announced the same date for Firefox and Edge.</p>\n<p>What counts is the key of every CA in the chain: the intermediates and the root. The key of your own site certificate is not part of the rule. You cannot see the keys of the CAs in the WordPress admin area or in most hosting panels, so this plugin reads the chain and tells you.</p>\n<h4>What it does</h4>\n<ul>\n<li><strong>Site Health test.</strong> Adds a test to Tools &gt; Site Health with one of these results: no CA in the chain uses P-256; a CA uses P-256 and your certificate is still valid on 15 March 2027; a CA uses P-256 but the certificate expires earlier, so the next certificate has to come from another chain; the chain could not be checked, with the reason.</li>\n<li><strong>Certificate chain.</strong> Tools &gt; Chain Check shows every certificate your server sends: position, name, issuer, key type and curve, end of validity.</li>\n<li><strong>Additional hosts.</strong> Check up to 10 more hosts, such as a shop, CDN, media or checkout subdomain whose certificate is installed somewhere else.</li>\n<li><strong>Daily re-check.</strong> A renewed certificate can come from a different chain, so the check repeats once a day.</li>\n<li><strong>Admin notice and email</strong> only when a host is affected. The notice is shown to administrators and can be hidden for 30 days.</li>\n<li><strong>What to do.</strong> Short instructions that fit the certificate authority found in the chain.</li>\n</ul>\n<h4>What it changes on your site</h4>\n<p>Nothing. The plugin only reads certificates. It does not touch the web server, the certificates or the site address.</p>\n<h4>External connections</h4>\n<p>The plugin opens a TLS connection to port 443 of your own site address and of the additional hosts you enter, reads the certificates and closes the connection. No request is sent over it and no data about your site is transmitted. This happens when you run the check, when the Site Health test runs, and once a day. The plugin contacts no other server and loads nothing from a CDN.</p>\n<h4>Privacy</h4>\n<ul>\n<li>No tracking and no cookies.</li>\n<li>The last results (host names and certificate fields) are stored in your database.</li>\n<li>The email alert is sent with your site&#8217;s own mail function to the address you set.</li>\n<li>Everything is removed when you delete the plugin.</li>\n</ul>\n<h4>Limits</h4>\n<ul>\n<li>The check sees the chain that your server sends to the server WordPress runs on. Chrome can build a different chain to another root, and it has not published a list of affected certificate authorities. Treat the result as a strong hint, not as a guarantee.</li>\n<li>Servers usually do not send the root certificate. The plugin knows the three roots with a P-256 key in the Chrome Root Store (Amazon Root CA 3, GlobalSign ECC Root CA &#8211; R4 and e-Szigno Root CA 2017) and recognizes them as the issuer of the last certificate the server sends.</li>\n<li>If the server sends only the site certificate without its intermediate certificates, the keys of the certificate authorities cannot be read. The plugin reports this and asks you to install the full chain; it does not download missing certificates.</li>\n<li>If WordPress reaches the site by a private address, for example behind a proxy or CDN, the check sees the local server and says so.</li>\n<li>The plugin follows the announcements of Chrome and Apple. Mozilla and Microsoft have announced the same date for Firefox and Edge.</li>\n<li>Chrome and Apple describe dates that may still change. If the date or the rule changes, the plugin will be updated.</li>\n</ul>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/kirpdev-chain-check.1.0.0.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/kirpdev-chain-check/assets/screenshot-1.png?rev=3908313",
+            "caption": "Check: days left, the result for each host and the certificate chain."
+        },
+        {
+            "src": "https://ps.w.org/kirpdev-chain-check/assets/screenshot-2.png?rev=3908313",
+            "caption": "Settings: additional hosts and the email alert."
+        },
+        {
+            "src": "https://ps.w.org/kirpdev-chain-check/assets/screenshot-3.png?rev=3908313",
+            "caption": "The test in Tools &gt; Site Health."
+        }
+    ],
+    "tags": {
+        "certificate": "certificate",
+        "https": "https",
+        "security": "security",
+        "site-health": "site health",
+        "ssl": "ssl"
+    },
+    "stable_tag": "1.0.0",
+    "versions": {
+        "1.0.0": "https://downloads.wordpress.org/plugin/kirpdev-chain-check.1.0.0.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/kirpdev-chain-check.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/kirpdev-chain-check/assets/banner-772x250.png?rev=3908313",
+        "high": "https://ps.w.org/kirpdev-chain-check/assets/banner-1544x500.png?rev=3908313"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/kirpdev-chain-check/assets/icon.svg?rev=3908313",
+        "svg": "https://ps.w.org/kirpdev-chain-check/assets/icon.svg?rev=3908313"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
