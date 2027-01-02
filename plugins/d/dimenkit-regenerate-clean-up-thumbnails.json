@@ -1,0 +1,99 @@
+{
+    "name": "DimenKit – Regenerate &amp; Clean Up Thumbnails",
+    "slug": "dimenkit-regenerate-clean-up-thumbnails",
+    "version": "0.1.2",
+    "author": "<a href=\"https://profiles.wordpress.org/chriskatzer/\">chriskatzer</a>",
+    "author_profile": "https://profiles.wordpress.org/chriskatzer/",
+    "contributors": {
+        "chriskatzer": {
+            "profile": "https://profiles.wordpress.org/chriskatzer/",
+            "avatar": "https://secure.gravatar.com/avatar/1c88c4b35493541a9c3c37b0f528c2c1ca3d06ccfa91fe839c3eaba0e6c183b7?s=96&d=monsterid&r=g",
+            "display_name": "chriskatzer"
+        }
+    },
+    "requires": "6.4",
+    "tested": "7.2",
+    "requires_php": "7.4",
+    "requires_plugins": [],
+    "compatibility": [],
+    "rating": 0,
+    "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+    },
+    "num_ratings": 0,
+    "support_url": "https://wordpress.org/support/plugin/dimenkit-regenerate-clean-up-thumbnails/",
+    "support_threads": 0,
+    "support_threads_resolved": 0,
+    "active_installs": 0,
+    "last_updated": "2027-01-02 02:33:00",
+    "added": "2027-01-02",
+    "homepage": "",
+    "sections": {
+        "description": "<p>Every theme and plugin you&#8217;ve ever used left image sizes behind. DimenKit rebuilds the sizes your site needs now, and finds the ones it doesn&#8217;t.</p>\n<p><strong>Regenerate</strong></p>\n<ul>\n<li>All images, a selection (Bulk actions in the Media Library list), or one image (row action, or the button on the image&#8217;s edit screen).</li>\n<li>&#8220;Missing and outdated sizes only&#8221; (default): skips images that already have every registered size at the right dimensions. Catches sizes whose dimensions changed, not just missing ones.</li>\n<li>&#8220;All sizes&#8221;: rebuilds everything from the original upload, not from the &#8220;-scaled&#8221; copy.</li>\n<li>Uses WordPress&#8217;s own resizing (<code>wp_generate_attachment_metadata</code>, <code>wp_update_image_subsizes</code>). No custom image code, so image optimizers hooked into WordPress keep working.</li>\n<li>Runs in batches with a progress bar, pause, resume and cancel. On sites with Action Scheduler (WooCommerce includes it), jobs keep running after you close the tab.</li>\n<li>One broken image doesn&#8217;t stall a job: if a batch dies on an image (out of memory, timeout), DimenKit skips it, reports it, and carries on.</li>\n</ul>\n<p><strong>Clean up unused sizes</strong></p>\n<ul>\n<li>Scans the uploads folder for thumbnail files that no currently registered size uses.</li>\n<li>The scan is a dry run: it shows how many files and how many MB, with a sample list. Nothing is deleted until you confirm the exact count and size.</li>\n<li>Never deletes the original upload, the &#8220;-scaled&#8221; or &#8220;-rotated&#8221; copy, image-editor backups, or a file that is itself another attachment.</li>\n<li>Keeps any file a post&#8217;s content or Elementor data links to directly, and lists it as &#8220;in use&#8221; so you can see why.</li>\n<li>Before deleting, writes every file to a JSON manifest (<code>wp-content/uploads/dimenkit-logs/</code>) with its path, size and attachment ID, so a backup can be restored selectively. Manifests get random file names, so visitors cannot find them.</li>\n<li>Re-checks each file immediately before deleting it. Refuses to delete if the scan was incomplete or if the registered sizes changed since it ran.</li>\n<li>Removes deleted sizes from the image metadata, so WordPress never points at a missing file.</li>\n</ul>\n<p><strong>WP-CLI</strong></p>\n<pre><code>wp dimenkit regenerate [--missing] [--ids=&lt;ids&gt;]\nwp dimenkit cleanup [--dry-run] [--ids=&lt;ids&gt;] [--yes]\n</code></pre>\n<p><strong>No settings needed.</strong> Tools <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> DimenKit, pick what to do.</p>\n<h4>Migrating from Regenerate Thumbnails, Force Regenerate Thumbnails or reGenerate Thumbnails Advanced</h4>\n<p>None of them stores data DimenKit needs, so there is nothing to import. Install DimenKit, deactivate the old plugin, done. DimenKit shows a note on its screen while one of them is still active.</p>\n",
+        "installation": "<ol>\n<li>Install and activate DimenKit.</li>\n<li>Go to Tools <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> DimenKit.</li>\n<li>Regenerate, or run a scan to see what cleanup would remove.</li>\n</ol>\n",
+        "faq": "\n<h4>\nShould I back up first?\n</h4>\n<p>\n<p>Before deleting files, yes. Deletion is permanent. DimenKit is careful (dry run, in-use checks, manifest), but a backup of <code>wp-content/uploads</code> is what lets you undo.</p>\n</p>\n<h4>\nIn which order should I regenerate and clean up?\n</h4>\n<p>\n<p>Regenerate first, then scan. While an image still lists an old-dimension file for a registered size, cleanup keeps that file.</p>\n</p>\n<h4>\nWhich files count as &#8220;in use&#8221;?\n</h4>\n<p>\n<p>A file is kept if a registered size of its image uses it, if it is an original, scaled copy or editor backup, if it is another attachment&#8217;s file, or if a post&#8217;s content or Elementor data contains its file name. Developers can protect more with the <code>dimenkit_file_in_use</code> and <code>dimenkit_files_to_keep</code> filters, and add page-builder meta keys with <code>dimenkit_reference_meta_keys</code>.</p>\n<p>Widgets, the Customizer and theme options are not searched. If one of them links to an old thumbnail size directly, check the dry-run list before deleting.</p>\n</p>\n<h4>\nMy images are offloaded to S3 / a CDN\n</h4>\n<p>\n<p>DimenKit works on files in the local uploads folder. Images whose file isn&#8217;t on the server are skipped and counted as such.</p>\n</p>\n<h4>\nDoes it compress or convert images?\n</h4>\n<p>\n<p>No. Compression needs a service or heavy server tools; that&#8217;s a different plugin&#8217;s job.</p>\n</p>\n<h4>\nDoes it work on shared hosting?\n</h4>\n<p>\n<p>Yes. Batches stop after 20 seconds and continue in the next request, so no single request times out. Batch size and time can be changed with the <code>dimenkit_batch_size</code> and <code>dimenkit_batch_seconds</code> filters.</p>\n</p>\n\n",
+        "changelog": "<h4>0.1.2</h4>\n<ul>\n<li>Deletion manifests get a random, unguessable file name, also when created with WP-CLI.</li>\n<li>Loads only the WordPress image functions it uses, right where it uses them.</li>\n</ul>\n<h4>0.1.1</h4>\n<ul>\n<li>First release under the name DimenKit.</li>\n</ul>\n<h4>0.1.0</h4>\n<ul>\n<li>First release: regenerate (missing/outdated or all sizes), cleanup with dry run and manifest, Media Library row and bulk actions, WP-CLI, German translation.</li>\n</ul>\n"
+    },
+    "short_description": "Regenerate thumbnails in the background, and delete the thumbnail files nothing uses. Free, both.",
+    "description": "<p>Every theme and plugin you&#8217;ve ever used left image sizes behind. DimenKit rebuilds the sizes your site needs now, and finds the ones it doesn&#8217;t.</p>\n<p><strong>Regenerate</strong></p>\n<ul>\n<li>All images, a selection (Bulk actions in the Media Library list), or one image (row action, or the button on the image&#8217;s edit screen).</li>\n<li>&#8220;Missing and outdated sizes only&#8221; (default): skips images that already have every registered size at the right dimensions. Catches sizes whose dimensions changed, not just missing ones.</li>\n<li>&#8220;All sizes&#8221;: rebuilds everything from the original upload, not from the &#8220;-scaled&#8221; copy.</li>\n<li>Uses WordPress&#8217;s own resizing (<code>wp_generate_attachment_metadata</code>, <code>wp_update_image_subsizes</code>). No custom image code, so image optimizers hooked into WordPress keep working.</li>\n<li>Runs in batches with a progress bar, pause, resume and cancel. On sites with Action Scheduler (WooCommerce includes it), jobs keep running after you close the tab.</li>\n<li>One broken image doesn&#8217;t stall a job: if a batch dies on an image (out of memory, timeout), DimenKit skips it, reports it, and carries on.</li>\n</ul>\n<p><strong>Clean up unused sizes</strong></p>\n<ul>\n<li>Scans the uploads folder for thumbnail files that no currently registered size uses.</li>\n<li>The scan is a dry run: it shows how many files and how many MB, with a sample list. Nothing is deleted until you confirm the exact count and size.</li>\n<li>Never deletes the original upload, the &#8220;-scaled&#8221; or &#8220;-rotated&#8221; copy, image-editor backups, or a file that is itself another attachment.</li>\n<li>Keeps any file a post&#8217;s content or Elementor data links to directly, and lists it as &#8220;in use&#8221; so you can see why.</li>\n<li>Before deleting, writes every file to a JSON manifest (<code>wp-content/uploads/dimenkit-logs/</code>) with its path, size and attachment ID, so a backup can be restored selectively. Manifests get random file names, so visitors cannot find them.</li>\n<li>Re-checks each file immediately before deleting it. Refuses to delete if the scan was incomplete or if the registered sizes changed since it ran.</li>\n<li>Removes deleted sizes from the image metadata, so WordPress never points at a missing file.</li>\n</ul>\n<p><strong>WP-CLI</strong></p>\n<pre><code>wp dimenkit regenerate [--missing] [--ids=&lt;ids&gt;]\nwp dimenkit cleanup [--dry-run] [--ids=&lt;ids&gt;] [--yes]\n</code></pre>\n<p><strong>No settings needed.</strong> Tools <span aria-hidden=\"true\" class=\"wp-exclude-emoji\">→</span> DimenKit, pick what to do.</p>\n<h4>Migrating from Regenerate Thumbnails, Force Regenerate Thumbnails or reGenerate Thumbnails Advanced</h4>\n<p>None of them stores data DimenKit needs, so there is nothing to import. Install DimenKit, deactivate the old plugin, done. DimenKit shows a note on its screen while one of them is still active.</p>\n",
+    "download_link": "https://downloads.wordpress.org/plugin/dimenkit-regenerate-clean-up-thumbnails.0.1.2.zip",
+    "upgrade_notice": [],
+    "screenshots": [
+        {
+            "src": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/screenshot-1.png?rev=3908574",
+            "caption": "Tools → DimenKit after a scan: regenerate options on the left, the dry-run list of unused files on the right."
+        },
+        {
+            "src": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/screenshot-2.png?rev=3908574",
+            "caption": "Regenerating in batches, with progress, pause and cancel."
+        },
+        {
+            "src": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/screenshot-3.png?rev=3908574",
+            "caption": "The dry run keeps files that a post links to directly, and shows where they're used."
+        },
+        {
+            "src": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/screenshot-4.png?rev=3908574",
+            "caption": "After cleanup: files deleted, space freed, and the manifest that lists every deleted file."
+        },
+        {
+            "src": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/screenshot-5.png?rev=3908574",
+            "caption": "Regenerate one image from its row in the Media Library, or several at once with Bulk actions."
+        }
+    ],
+    "tags": {
+        "cleanup": "cleanup",
+        "image-sizes": "image sizes",
+        "media": "media",
+        "regenerate-thumbnails": "regenerate thumbnails",
+        "thumbnails": "thumbnails"
+    },
+    "stable_tag": "0.1.2",
+    "versions": {
+        "0.1.2": "https://downloads.wordpress.org/plugin/dimenkit-regenerate-clean-up-thumbnails.0.1.2.zip",
+        "trunk": "https://downloads.wordpress.org/plugin/dimenkit-regenerate-clean-up-thumbnails.zip"
+    },
+    "business_model": false,
+    "repository_url": "",
+    "commercial_support_url": "",
+    "guideline_labels": [],
+    "donate_link": "",
+    "banners": {
+        "low": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/banner-772x250.png?rev=3908574",
+        "high": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/banner-1544x500.png?rev=3908574"
+    },
+    "icons": {
+        "1x": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/icon-128x128.png?rev=3908574",
+        "2x": "https://ps.w.org/dimenkit-regenerate-clean-up-thumbnails/assets/icon-256x256.png?rev=3908574"
+    },
+    "blocks": [],
+    "block_assets": [],
+    "author_block_count": 0,
+    "author_block_rating": 0,
+    "blueprints": [],
+    "preview_link": "",
+    "language_packs": []
+}
